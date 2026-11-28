@@ -53,6 +53,8 @@ export interface LeadPipelineItem {
   pendingRequestType?: "none" | "won" | "edit" | "delete";
   pendingEditData?: Partial<LeadPipelineItem>;
   pendingReason?: string;
+  demoCounted?: boolean;
+  dealType?: "project" | "subscription" | "physical";
 }
 
 export interface DailyChecklistItem {
@@ -325,6 +327,39 @@ export const INITIAL_EMPLOYEES: Employee[] = [
         status: "on_track",
         notes: "Accurate logging of all client conversation tokens, contact notes, and follow-up deadlines.",
       },
+      {
+        id: "kpi-bdi-won",
+        title: "Won Deal Targets (Closed Won)",
+        target: 5,
+        current: 0,
+        unit: "Won Deals",
+        period: "Monthly (November 2026)",
+        weight: 20,
+        status: "needs_attention",
+        notes: "Target: 5 Closed Won deals per month with 10% commission incentive on each won deal.",
+      },
+      {
+        id: "kpi-bdi-sub",
+        title: "Subscription Packages Purchased",
+        target: 5,
+        current: 0,
+        unit: "Subscriptions",
+        period: "Monthly (November 2026)",
+        weight: 10,
+        status: "needs_attention",
+        notes: "Recurring SaaS, CreativeOS, or AI automation subscription packages closed & activated.",
+      },
+      {
+        id: "kpi-bdi-phys",
+        title: "Physical Items Sold",
+        target: 10,
+        current: 0,
+        unit: "Units Sold",
+        period: "Monthly (November 2026)",
+        weight: 10,
+        status: "needs_attention",
+        notes: "Hardware, IoT devices, POS terminals, or physical product units sold & fulfilled.",
+      },
     ],
     weeklyReviews: [
       {
@@ -576,29 +611,70 @@ export function getStoredEmployees(): Employee[] {
   return INITIAL_EMPLOYEES;
 }
 
+const STORAGE_KEY_PENDING_SYNC = "creativex_ems_pending_sync_ts";
+
+export function hasPendingEmployeeSync(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return Boolean(localStorage.getItem(STORAGE_KEY_PENDING_SYNC));
+  } catch {
+    return false;
+  }
+}
+
+async function pushEmployeesToSupabase(employees: Employee[], syncToken?: string): Promise<boolean> {
+  if (typeof window === "undefined" || typeof fetch !== "function") return false;
+  try {
+    const res = await fetch("/api/employee/sync", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ employees }),
+    });
+    if (!res.ok) return false;
+    await res.json().catch(() => null);
+    try {
+      const currentToken = localStorage.getItem(STORAGE_KEY_PENDING_SYNC);
+      if (!syncToken || currentToken === syncToken) {
+        localStorage.removeItem(STORAGE_KEY_PENDING_SYNC);
+      }
+    } catch {}
+    return true;
+  } catch (err) {
+    console.warn("[ems] Supabase background sync notice:", err);
+    return false;
+  }
+}
+
 export function saveStoredEmployees(employees: Employee[]): void {
   if (typeof window === "undefined") return;
+  const syncToken = String(Date.now());
   try {
     localStorage.setItem(STORAGE_KEY_EMPLOYEES, JSON.stringify(employees));
+    localStorage.setItem(STORAGE_KEY_PENDING_SYNC, syncToken);
     window.dispatchEvent(new CustomEvent("ems_local_sync", { detail: employees }));
   } catch (err) {
     console.error("Failed to persist employees to storage", err);
   }
 
-  // Asynchronously sync with Supabase database
-  if (typeof window !== "undefined" && typeof fetch === "function") {
-    fetch("/api/employee/sync", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ employees }),
-    }).catch((err) => {
-      console.warn("[ems] Supabase background sync notice:", err);
-    });
-  }
+  // Asynchronously sync with Supabase database (with keepalive so immediate refreshes don't abort)
+  void pushEmployeesToSupabase(employees, syncToken);
 }
 
 export async function fetchEmployeesFromSupabase(): Promise<Employee[] | null> {
   if (typeof window === "undefined") return null;
+
+  // If a local mutation (e.g. newly added lead) has not been confirmed persisted to Supabase,
+  // flush local state first so a fast page refresh never overwrites new leads with stale remote data.
+  if (hasPendingEmployeeSync()) {
+    const localEmployees = getStoredEmployees();
+    const token = localStorage.getItem(STORAGE_KEY_PENDING_SYNC) || undefined;
+    const flushed = await pushEmployeesToSupabase(localEmployees, token);
+    if (!flushed) {
+      return null;
+    }
+  }
+
   try {
     const res = await fetch("/api/employee/sync", { cache: "no-store" });
     if (!res.ok) return null;
@@ -865,5 +941,33 @@ export function formatLKR(amount: number): string {
     return `LKR ${inMillions.toFixed(2).replace(/\.00$/, "")}M`;
   }
   return `LKR ${amount.toLocaleString("en-US")}`;
+}
+
+/**
+ * Keeps deal-outcome KPIs (`kpi-bdi-won`, `kpi-bdi-sub`, `kpi-bdi-phys`) synchronized
+ * in real time with the employee's `Closed Won` pipeline deals.
+ */
+export function syncDealKpisFromLeads(kpis: EmployeeKPI[], leads: LeadPipelineItem[]): EmployeeKPI[] {
+  const closedWon = leads.filter((l) => l.stage === "Closed Won");
+  const wonCount = closedWon.length;
+  const subCount = closedWon.filter((l) => l.dealType === "subscription").length;
+  const physCount = closedWon.filter((l) => l.dealType === "physical").length;
+
+  return (kpis || []).map((k) => {
+    let nextCurrent: number | null = null;
+    if (k.id === "kpi-bdi-won") nextCurrent = wonCount;
+    else if (k.id === "kpi-bdi-sub") nextCurrent = subCount;
+    else if (k.id === "kpi-bdi-phys") nextCurrent = physCount;
+
+    if (nextCurrent === null) return k;
+    const target = Math.max(1, k.target || 1);
+    const nextStatus: EmployeeKPI["status"] =
+      nextCurrent >= target ? "exceeding" : nextCurrent >= target * 0.7 ? "on_track" : "needs_attention";
+    return {
+      ...k,
+      current: nextCurrent,
+      status: nextStatus,
+    };
+  });
 }
 

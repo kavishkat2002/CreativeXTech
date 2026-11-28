@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseSelect, supabaseUpsert, supabaseDelete } from "@/lib/supabase";
-import { Employee, INITIAL_EMPLOYEES } from "@/lib/employee-data";
+import { Employee, INITIAL_EMPLOYEES, syncDealKpisFromLeads } from "@/lib/employee-data";
 
 // In-memory cache to guarantee state consistency across rapid reads/writes
 let inMemoryEmployeeCache: Employee[] | null = null;
@@ -116,11 +116,148 @@ export async function GET() {
         }
       });
 
-      inMemoryEmployeeCache = employees;
+      // Also pull standalone EOD reports from ems_eod_reports so supervisor always receives them
+      let remoteEodRows: Array<Record<string, unknown>> = [];
+      try {
+        remoteEodRows = await supabaseSelect<Record<string, unknown>>("ems_eod_reports", {
+          order: "submitted_at.desc",
+        });
+      } catch {}
+
+      // Merge any EOD reports from ems_eod_reports & inMemoryEmployeeCache so supervisor never misses pending items
+      const mergedEmployees = employees.map((emp) => {
+        const cachedEmp = inMemoryEmployeeCache?.find((ce) => ce.id === emp.id);
+        const eodMap = new Map<string, NonNullable<Employee["eodReports"]>[number]>();
+        (emp.eodReports || []).forEach((rep) => eodMap.set(rep.id, rep));
+
+        remoteEodRows
+          .filter((row) => String(row.employee_id || "") === emp.id)
+          .forEach((row) => {
+            const repId = String(row.id);
+            if (!eodMap.has(repId)) {
+              const submittedIso = String(row.submitted_at || new Date().toISOString());
+              eodMap.set(repId, {
+                id: repId,
+                date: row.date ? String(row.date) : submittedIso.slice(0, 10),
+                submittedAt: new Date(submittedIso).toLocaleTimeString("en-US", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }),
+                deliverablesCount: String(row.deliverables_count || "0/0"),
+                accomplishments: String(row.accomplishments || ""),
+                blockers: row.blockers ? String(row.blockers) : undefined,
+                status: row.status === "signed_off" ? "signed_off" : "pending_review",
+                signedOffBy: row.signed_off_by ? String(row.signed_off_by) : undefined,
+                signedOffAt: row.signed_off_at ? String(row.signed_off_at) : undefined,
+                supervisorNotes: row.supervisor_notes ? String(row.supervisor_notes) : undefined,
+              });
+            }
+          });
+
+        (cachedEmp?.eodReports || []).forEach((rep) => {
+          const existing = eodMap.get(rep.id);
+          if (!existing || (existing.status !== "signed_off" && rep.status === "signed_off")) {
+            eodMap.set(rep.id, rep);
+          }
+        });
+
+        const leadMap = new Map<string, NonNullable<Employee["leads"]>[number]>();
+        (emp.leads || []).forEach((l) => leadMap.set(l.id, l));
+        (cachedEmp?.leads || []).forEach((cl) => {
+          const existing = leadMap.get(cl.id);
+          if (!existing || (cl.approvalStatus === "pending" && existing.approvalStatus !== "pending")) {
+            leadMap.set(cl.id, cl);
+          }
+        });
+
+        const kpiMap = new Map<string, NonNullable<Employee["kpis"]>[number]>();
+        (emp.kpis || []).forEach((k) => kpiMap.set(k.id, k));
+        (cachedEmp?.kpis || []).forEach((ck) => {
+          const existing = kpiMap.get(ck.id);
+          if (
+            !existing ||
+            (ck.notes && ck.notes.includes("updated by supervisor") && existing.notes !== ck.notes) ||
+            ck.target !== existing.target ||
+            ck.current !== existing.current
+          ) {
+            kpiMap.set(ck.id, ck);
+          }
+        });
+
+        const finalLeads = Array.from(leadMap.values());
+        let finalKpis = Array.from(kpiMap.values()).filter(
+          (k) => k.title !== "20 Days Probation Challenge" && k.title !== "B2B Sales"
+        );
+        if (emp.id === "emp-bdi-001") {
+          const wonCount = finalLeads.filter((l) => l.stage === "Closed Won").length;
+          const seedProfile = INITIAL_EMPLOYEES.find((e) => e.id === emp.id);
+          const hasWonKpi = finalKpis.some((k) => k.id === "kpi-bdi-won");
+          if (!hasWonKpi) {
+            const seedWon = seedProfile?.kpis?.find((k) => k.id === "kpi-bdi-won");
+            if (seedWon) {
+              finalKpis = [
+                ...finalKpis,
+                {
+                  ...seedWon,
+                  current: wonCount,
+                  status: wonCount >= seedWon.target ? "exceeding" : wonCount >= seedWon.target * 0.7 ? "on_track" : "needs_attention",
+                },
+              ];
+            }
+          }
+          for (const extraKpiId of ["kpi-bdi-sub", "kpi-bdi-phys"]) {
+            if (!finalKpis.some((k) => k.id === extraKpiId)) {
+              const seedExtra = seedProfile?.kpis?.find((k) => k.id === extraKpiId);
+              if (seedExtra) {
+                finalKpis = [...finalKpis, seedExtra];
+              }
+            }
+          }
+          finalKpis = syncDealKpisFromLeads(finalKpis, finalLeads);
+        }
+
+        const reviewMap = new Map<string, NonNullable<Employee["weeklyReviews"]>[number]>();
+        (emp.weeklyReviews || []).forEach((rev) => reviewMap.set(rev.id, rev));
+        (cachedEmp?.weeklyReviews || []).forEach((crev) => {
+          if (!reviewMap.has(crev.id)) {
+            reviewMap.set(crev.id, crev);
+          }
+        });
+
+        const attendanceMap = new Map<string, NonNullable<Employee["attendance"]>[number]>();
+        (emp.attendance || []).forEach((att) => attendanceMap.set(att.date, att));
+        (cachedEmp?.attendance || []).forEach((catt) => {
+          const existing = attendanceMap.get(catt.date);
+          if (!existing || (!existing.checkOut && catt.checkOut)) {
+            attendanceMap.set(catt.date, catt);
+          }
+        });
+
+        const checklistMap = new Map<string, NonNullable<Employee["checklist"]>[number]>();
+        (emp.checklist || []).forEach((chk) => checklistMap.set(chk.id, chk));
+        (cachedEmp?.checklist || []).forEach((cchk) => {
+          const existing = checklistMap.get(cchk.id);
+          if (!existing || (!existing.completed && cchk.completed)) {
+            checklistMap.set(cchk.id, cchk);
+          }
+        });
+
+        return {
+          ...emp,
+          kpis: finalKpis,
+          leads: finalLeads,
+          attendance: Array.from(attendanceMap.values()),
+          checklist: Array.from(checklistMap.values()),
+          eodReports: Array.from(eodMap.values()),
+          weeklyReviews: Array.from(reviewMap.values()),
+        };
+      });
+
+      inMemoryEmployeeCache = mergedEmployees;
       return NextResponse.json({
         success: true,
         source: "supabase",
-        employees,
+        employees: mergedEmployees,
       });
     }
   } catch (err: any) {

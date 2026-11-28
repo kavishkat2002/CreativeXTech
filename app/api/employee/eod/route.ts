@@ -1,21 +1,63 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseInsert } from "@/lib/supabase";
+import { supabaseInsert, supabaseSelect, supabaseUpdate } from "@/lib/supabase";
 
-let cachedEodReports: Array<{
+export interface CachedEodRecord {
   id: string;
   employeeId: string;
   employeeName: string;
   supervisorName: string;
+  date?: string;
   deliverablesCount: string;
   accomplishments: string;
   blockers?: string | null;
   submittedAt: string;
   status: "pending_review" | "signed_off";
-}> = [];
+  signedOffBy?: string;
+  signedOffAt?: string;
+  supervisorNotes?: string;
+}
+
+let cachedEodReports: CachedEodRecord[] = [];
 
 export async function GET() {
+  try {
+    const rows = await supabaseSelect<Record<string, unknown>>("ems_eod_reports", {
+      order: "submitted_at.desc",
+    });
+    if (rows && rows.length > 0) {
+      const dbReports: CachedEodRecord[] = rows.map((r) => ({
+        id: String(r.id),
+        employeeId: String(r.employee_id || ""),
+        employeeName: String(r.employee_name || "Employee"),
+        supervisorName: String(r.supervisor_name || "Supervisor"),
+        date: r.date ? String(r.date) : String(r.submitted_at || "").slice(0, 10),
+        deliverablesCount: String(r.deliverables_count || "0/0"),
+        accomplishments: String(r.accomplishments || ""),
+        blockers: r.blockers ? String(r.blockers) : null,
+        submittedAt: String(r.submitted_at || new Date().toISOString()),
+        status: r.status === "signed_off" ? "signed_off" : "pending_review",
+        signedOffBy: r.signed_off_by ? String(r.signed_off_by) : undefined,
+        signedOffAt: r.signed_off_at ? String(r.signed_off_at) : undefined,
+        supervisorNotes: r.supervisor_notes ? String(r.supervisor_notes) : undefined,
+      }));
+      const mergedMap = new Map<string, CachedEodRecord>();
+      dbReports.forEach((r) => mergedMap.set(r.id, r));
+      cachedEodReports.forEach((r) => {
+        if (!mergedMap.has(r.id)) mergedMap.set(r.id, r);
+      });
+      return NextResponse.json({
+        success: true,
+        source: "supabase",
+        reports: Array.from(mergedMap.values()),
+      });
+    }
+  } catch (err) {
+    console.warn("[ems-eod] Supabase read note:", err);
+  }
+
   return NextResponse.json({
     success: true,
+    source: "cache",
     reports: cachedEodReports,
   });
 }
@@ -23,7 +65,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { employeeId, employeeName, supervisorName, deliverablesCount, accomplishments, blockers } = body;
+    const { id, date, employeeId, employeeName, supervisorName, deliverablesCount, accomplishments, blockers } = body;
 
     if (!employeeId || !accomplishments) {
       return NextResponse.json(
@@ -32,20 +74,22 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const reportId = `eod-${Date.now()}`;
-    const newReport = {
+    const reportId = id ? String(id) : `eod-${Date.now()}`;
+    const submittedIso = new Date().toISOString();
+    const newReport: CachedEodRecord = {
       id: reportId,
       employeeId,
       employeeName: employeeName || "Employee",
       supervisorName: supervisorName || "Supervisor",
+      date: date || submittedIso.slice(0, 10),
       deliverablesCount: deliverablesCount || "0/0",
       accomplishments: String(accomplishments).trim(),
       blockers: blockers ? String(blockers).trim() : null,
-      submittedAt: new Date().toISOString(),
+      submittedAt: submittedIso,
       status: "pending_review" as const,
     };
 
-    cachedEodReports.unshift(newReport);
+    cachedEodReports = [newReport, ...cachedEodReports.filter((r) => r.id !== reportId)];
 
     const insertError = await supabaseInsert("ems_eod_reports", {
       id: reportId,
@@ -70,10 +114,11 @@ export async function POST(req: NextRequest) {
         ? "EOD report logged locally (Supabase table setup pending)"
         : "EOD report securely stored in Supabase database",
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Failed to submit EOD report";
     console.error("[ems-eod] Error:", err);
     return NextResponse.json(
-      { error: err.message || "Failed to submit EOD report" },
+      { error: message },
       { status: 500 }
     );
   }
@@ -100,9 +145,17 @@ export async function PATCH(req: NextRequest) {
       return r;
     });
 
+    await supabaseUpdate("ems_eod_reports", "id", String(reportId), {
+      status: status || "signed_off",
+      signed_off_by: signedOffBy || "Supervisor",
+      signed_off_at: signedOffAt || new Date().toISOString(),
+      supervisor_notes: supervisorNotes || null,
+    }).catch(() => null);
+
     return NextResponse.json({ success: true, updatedReportId: reportId });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Failed to update EOD report";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 

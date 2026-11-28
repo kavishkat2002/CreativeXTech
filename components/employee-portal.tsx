@@ -22,6 +22,8 @@ import {
   Edit,
   Trash2,
   Lock,
+  Eye,
+  EyeOff,
   LogIn,
   LogOut,
   UserCheck,
@@ -69,6 +71,7 @@ import {
   INITIAL_EMPLOYEES,
   parseDealValueToLKR,
   formatLKR,
+  syncDealKpisFromLeads,
 } from "@/lib/employee-data";
 import { getSupabaseClient } from "@/lib/supabase-client";
 
@@ -153,10 +156,14 @@ export function EmployeePortal() {
 
   // ── Quick Add Lead Modal State
   const [showAddLeadModal, setShowAddLeadModal] = useState(false);
+  const [showProfileDrawer, setShowProfileDrawer] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [newLeadClient, setNewLeadClient] = useState("");
   const [newLeadContact, setNewLeadContact] = useState("");
   const [newLeadChannel, setNewLeadChannel] = useState<LeadPipelineItem["channel"]>("WhatsApp");
   const [newLeadCorridor, setNewLeadCorridor] = useState<LeadPipelineItem["corridor"]>("Sri Lanka SME");
+  const [newLeadDealType, setNewLeadDealType] = useState<NonNullable<LeadPipelineItem["dealType"]>>("project");
   const [newLeadValue, setNewLeadValue] = useState("LKR 850,000");
   const [newLeadNotes, setNewLeadNotes] = useState("");
   const [assigneeEmpId, setAssigneeEmpId] = useState<string>("emp-bdi-001");
@@ -168,6 +175,7 @@ export function EmployeePortal() {
   const [editLeadContact, setEditLeadContact] = useState("");
   const [editLeadChannel, setEditLeadChannel] = useState<LeadPipelineItem["channel"]>("WhatsApp");
   const [editLeadCorridor, setEditLeadCorridor] = useState<LeadPipelineItem["corridor"]>("Sri Lanka SME");
+  const [editLeadDealType, setEditLeadDealType] = useState<NonNullable<LeadPipelineItem["dealType"]>>("project");
   const [editLeadValue, setEditLeadValue] = useState("LKR 850,000");
   const [editLeadStage, setEditLeadStage] = useState<LeadPipelineItem["stage"]>("New Lead");
   const [editLeadFollowUp, setEditLeadFollowUp] = useState("");
@@ -258,7 +266,7 @@ export function EmployeePortal() {
         return {
           ...emp,
           checklist: emp.checklist.map((c) => {
-            const taskDate = c.date || targetDate;
+            const taskDate = resolveChecklistItemDate(c, targetDate);
             if (selectedTaskDate === "all" || taskDate === targetDate) {
               return {
                 ...c,
@@ -338,8 +346,10 @@ export function EmployeePortal() {
     if (typeof fetch === "function") {
       fetch("/api/employee/eod", {
         method: "POST",
+        keepalive: true,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          id: newReport.id,
           employeeId: currentViewEmp.id,
           employeeName: currentViewEmp.name,
           supervisorName: currentViewEmp.supervisorName,
@@ -377,6 +387,8 @@ export function EmployeePortal() {
     let nextStageName: LeadPipelineItem["stage"] = "Contacted";
     let isPendingApproval = false;
     let isApprovedWon = false;
+    let shouldIncrementDemoKpi = false;
+    let shouldIncrementWonLeadKpi = false;
     let commissionLKR = 0;
 
     const updated: Employee[] = employees.map((emp) => {
@@ -403,6 +415,9 @@ export function EmployeePortal() {
                 };
               } else {
                 isApprovedWon = true;
+                if (lead.stage !== "Closed Won") {
+                  shouldIncrementWonLeadKpi = true;
+                }
                 return {
                   ...lead,
                   stage: "Closed Won",
@@ -413,23 +428,27 @@ export function EmployeePortal() {
                 };
               }
             }
+            if (nextStageName === "Demo Booked" && lead.stage !== "Demo Booked" && !lead.demoCounted) {
+              shouldIncrementDemoKpi = true;
+              return { ...lead, stage: nextStageName, demoCounted: true, approvalStatus: undefined };
+            }
             return { ...lead, stage: nextStageName, approvalStatus: undefined };
           }
           return lead;
         });
 
         let nextKpis = emp.kpis;
-        if (nextStageName === "Demo Booked") {
+        if (shouldIncrementDemoKpi) {
           nextKpis = emp.kpis.map((k) =>
             k.id === "kpi-bdi-2" ? { ...k, current: k.current + 1 } : k
           );
-        } else if (isApprovedWon) {
+        } else if (shouldIncrementWonLeadKpi) {
           nextKpis = emp.kpis.map((k) =>
             k.id === "kpi-bdi-1" ? { ...k, current: k.current + 1 } : k
           );
         }
 
-        return { ...emp, leads: nextLeads, kpis: nextKpis };
+        return { ...emp, leads: nextLeads, kpis: syncDealKpisFromLeads(nextKpis, nextLeads) };
       }
       return emp;
     });
@@ -451,10 +470,17 @@ export function EmployeePortal() {
   };
 
   const handleSetLeadStage = (leadId: string, targetStage: LeadPipelineItem["stage"]) => {
+    const existingLead = (currentViewEmp?.leads || []).find((l) => l.id === leadId);
+    if (!existingLead || existingLead.stage === targetStage) {
+      return;
+    }
+
     lastLocalActionRef.current = Date.now();
     let clientName = "";
     let isPendingApproval = false;
     let isApprovedWon = false;
+    let shouldIncrementDemoKpi = false;
+    let shouldIncrementWonLeadKpi = false;
     let commissionLKR = 0;
 
     const updated: Employee[] = employees.map((emp) => {
@@ -478,6 +504,7 @@ export function EmployeePortal() {
                 };
               } else {
                 isApprovedWon = true;
+                shouldIncrementWonLeadKpi = true;
                 return {
                   ...lead,
                   stage: "Closed Won",
@@ -487,6 +514,12 @@ export function EmployeePortal() {
                   commissionLKR,
                 };
               }
+            } else if (targetStage === "Demo Booked") {
+              if (!lead.demoCounted) {
+                shouldIncrementDemoKpi = true;
+                return { ...lead, stage: targetStage, demoCounted: true, approvalStatus: undefined };
+              }
+              return { ...lead, stage: targetStage, approvalStatus: undefined };
             } else {
               return { ...lead, stage: targetStage, approvalStatus: undefined };
             }
@@ -495,17 +528,17 @@ export function EmployeePortal() {
         });
 
         let nextKpis = emp.kpis;
-        if (targetStage === "Demo Booked") {
+        if (shouldIncrementDemoKpi) {
           nextKpis = emp.kpis.map((k) =>
             k.id === "kpi-bdi-2" ? { ...k, current: k.current + 1 } : k
           );
-        } else if (isApprovedWon) {
+        } else if (shouldIncrementWonLeadKpi) {
           nextKpis = emp.kpis.map((k) =>
             k.id === "kpi-bdi-1" ? { ...k, current: k.current + 1 } : k
           );
         }
 
-        return { ...emp, leads: nextLeads, kpis: nextKpis };
+        return { ...emp, leads: nextLeads, kpis: syncDealKpisFromLeads(nextKpis, nextLeads) };
       }
       return emp;
     });
@@ -772,6 +805,7 @@ export function EmployeePortal() {
       contactPerson: newLeadContact.trim() || "Decision Maker",
       channel: newLeadChannel,
       corridor: newLeadCorridor,
+      dealType: newLeadDealType,
       dealValue: newLeadValue.trim() || "LKR 750,000",
       stage: "New Lead",
       nextFollowUp: "Today · Pending Outreach",
@@ -802,6 +836,7 @@ export function EmployeePortal() {
     setShowAddLeadModal(false);
     setNewLeadClient("");
     setNewLeadContact("");
+    setNewLeadDealType("project");
     setNewLeadValue("LKR 850,000");
     setNewLeadNotes("");
     showToast(
@@ -817,6 +852,7 @@ export function EmployeePortal() {
     setEditLeadContact(lead.contactPerson || "");
     setEditLeadChannel(lead.channel || "WhatsApp");
     setEditLeadCorridor(lead.corridor || "Sri Lanka SME");
+    setEditLeadDealType(lead.dealType || "project");
     setEditLeadValue(lead.dealValue || "LKR 850,000");
     setEditLeadStage(lead.stage || "New Lead");
     setEditLeadFollowUp(lead.nextFollowUp || "Today · Pending Outreach");
@@ -841,6 +877,7 @@ export function EmployeePortal() {
       contactPerson: editLeadContact.trim() || "Decision Maker",
       channel: editLeadChannel,
       corridor: editLeadCorridor,
+      dealType: editLeadDealType,
       dealValue: editLeadValue.trim() || "LKR 850,000",
       stage: editLeadStage,
       nextFollowUp: editLeadFollowUp.trim() || "Today · Pending Outreach",
@@ -872,10 +909,12 @@ export function EmployeePortal() {
             if (editLeadStage === "Closed Won") {
               isApprovedWon = true;
             }
+            const countedDemoNow = oldStage !== "Demo Booked" && editLeadStage === "Demo Booked" && !l.demoCounted;
 
             return {
               ...l,
               ...proposedEditData,
+              demoCounted: l.demoCounted || editLeadStage === "Demo Booked" || countedDemoNow,
               approvalStatus: editLeadStage === "Closed Won" ? ("approved" as const) : undefined,
               approvedBy: session?.employee.name || "Supervisor Thimathi Dissanayaka",
               approvedAt: new Date().toISOString(),
@@ -892,13 +931,15 @@ export function EmployeePortal() {
           nextKpis = emp.kpis.map((k) =>
             k.id === "kpi-bdi-1" ? { ...k, current: k.current + 1 } : k
           );
-        } else if (oldStage !== "Demo Booked" && editLeadStage === "Demo Booked") {
-          nextKpis = emp.kpis.map((k) =>
+        }
+        const editedLeadAfter = nextLeads.find((nl) => nl.id === editingLeadId);
+        if (!isEditRequested && oldStage !== "Demo Booked" && editLeadStage === "Demo Booked" && editedLeadAfter && !emp.leads.find((ol) => ol.id === editingLeadId)?.demoCounted) {
+          nextKpis = nextKpis.map((k) =>
             k.id === "kpi-bdi-2" ? { ...k, current: k.current + 1 } : k
           );
         }
 
-        return { ...emp, leads: nextLeads, kpis: nextKpis };
+        return { ...emp, leads: nextLeads, kpis: syncDealKpisFromLeads(nextKpis, nextLeads) };
       }
       return emp;
     });
@@ -1088,6 +1129,40 @@ export function EmployeePortal() {
     return `${y}-${m}-${day}`;
   };
 
+  const isWeekendIsoDate = (iso: string): boolean => {
+    if (!iso || iso === "all") return false;
+    const [y, m, d] = iso.split("-").map(Number);
+    if (!y || !m || !d) return false;
+    const day = new Date(y, m - 1, d).getDay();
+    return day === 0 || day === 6;
+  };
+
+  const getNextWorkingDayIso = (iso: string): string => {
+    const [y, m, d] = iso.split("-").map(Number);
+    const next = new Date(y, m - 1, d);
+    do {
+      next.setDate(next.getDate() + 1);
+    } while (next.getDay() === 0 || next.getDay() === 6);
+    return formatLocalDate(next);
+  };
+
+  /**
+   * Resolves a checklist item's shift date.
+   * Uses explicit `item.date` first, then extracts creation date from `chk-<epochMs>` IDs
+   * so dateless created tasks stay pinned to their original day instead of rolling onto Today.
+   */
+  const resolveChecklistItemDate = (item: DailyChecklistItem, fallbackDate: string): string => {
+    if (item.date) return item.date;
+    const match = /^chk-(\d{13})(?:-|$)/.exec(item.id || "");
+    if (match) {
+      const ts = Number(match[1]);
+      if (Number.isFinite(ts) && ts > 0) {
+        return formatLocalDate(new Date(ts));
+      }
+    }
+    return fallbackDate;
+  };
+
   // ── Remote Attendance Clock IN
   const handleRemoteClockIn = () => {
     lastLocalActionRef.current = Date.now();
@@ -1110,12 +1185,12 @@ export function EmployeePortal() {
             attendance: existing.map((a) =>
               a.date === dateStr
                 ? {
-                    ...a,
-                    checkIn: a.checkIn || timeStr,
-                    checkOut: "Active",
-                    workMode: "Remote" as const,
-                    status: punctualityStatus,
-                  }
+                  ...a,
+                  checkIn: a.checkIn || timeStr,
+                  checkOut: "Active",
+                  workMode: "Remote" as const,
+                  status: punctualityStatus,
+                }
                 : a
             ),
           };
@@ -1271,6 +1346,15 @@ export function EmployeePortal() {
             });
             const mergedEodReports = Array.from(eodMap.values());
 
+            const reviewMap = new Map<string, SupervisorReview>();
+            (e.weeklyReviews || []).forEach((rev) => reviewMap.set(rev.id, rev));
+            (localEmp?.weeklyReviews || []).forEach((lrev) => {
+              if (!reviewMap.has(lrev.id)) {
+                reviewMap.set(lrev.id, lrev);
+              }
+            });
+            const mergedWeeklyReviews = Array.from(reviewMap.values());
+
             const isIkram =
               e.id === "emp-bdi-001" ||
               e.name === "Kavindu Senanayake" ||
@@ -1285,12 +1369,12 @@ export function EmployeePortal() {
             const cleanedSup = isThimathi
               ? ""
               : (e.supervisorName || "")
-                  .replace(/Dinithi\s*Perera(\s*\(Lead\s*BD\s*Manager\))?/gi, "Thimathi Dissanayaka (Head Of Engineering and Business Development)")
-                  .replace(/Dinithi/gi, "Thimathi Dissanayaka")
-                  .replace(/Lead\s*BD\s*Manager/gi, "Head Of Engineering and Business Development")
-                  .replace(/\s*&\s*Kavishka\s*(T\.|Thilakarathna)?/gi, "")
-                  .replace(/^Kavishka\s*(T\.|Thilakarathna)?$/gi, "")
-                  .trim();
+                .replace(/Dinithi\s*Perera(\s*\(Lead\s*BD\s*Manager\))?/gi, "Thimathi Dissanayaka (Head Of Engineering and Business Development)")
+                .replace(/Dinithi/gi, "Thimathi Dissanayaka")
+                .replace(/Lead\s*BD\s*Manager/gi, "Head Of Engineering and Business Development")
+                .replace(/\s*&\s*Kavishka\s*(T\.|Thilakarathna)?/gi, "")
+                .replace(/^Kavishka\s*(T\.|Thilakarathna)?$/gi, "")
+                .trim();
 
             return {
               ...e,
@@ -1303,15 +1387,16 @@ export function EmployeePortal() {
               supervisorName: isThimathi
                 ? ""
                 : isIkram
-                ? (cleanedSup || "Thimathi Dissanayaka (Head Of Engineering and Business Development)")
-                : cleanedSup,
+                  ? (cleanedSup || "Thimathi Dissanayaka (Head Of Engineering and Business Development)")
+                  : cleanedSup,
               eodReports: mergedEodReports,
+              weeklyReviews: mergedWeeklyReviews,
             };
           });
           setEmployees(sanitized);
           try {
             localStorage.setItem("creativex_ems_employees_v4", JSON.stringify(sanitized));
-          } catch {}
+          } catch { }
 
           // Refresh session employee if profile data was updated in Supabase
           setSession((prev) => {
@@ -1372,7 +1457,7 @@ export function EmployeePortal() {
             .subscribe();
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     // 3. Proactive heartbeat polling (every 4 seconds) for continuous real-time sync across devices
     const pollInterval = setInterval(() => {
@@ -1390,12 +1475,12 @@ export function EmployeePortal() {
               const cleanedSupervisor = isThim
                 ? ""
                 : (emp.supervisorName || "")
-                    .replace(/Dinithi\s*Perera(\s*\(Lead\s*BD\s*Manager\))?/gi, "Thimathi Dissanayaka (Head Of Engineering and Business Development)")
-                    .replace(/Dinithi/gi, "Thimathi Dissanayaka")
-                    .replace(/Lead\s*BD\s*Manager/gi, "Head Of Engineering and Business Development")
-                    .replace(/\s*&\s*Kavishka\s*(T\.|Thilakarathna)?/gi, "")
-                    .replace(/^Kavishka\s*(T\.|Thilakarathna)?$/gi, "")
-                    .trim();
+                  .replace(/Dinithi\s*Perera(\s*\(Lead\s*BD\s*Manager\))?/gi, "Thimathi Dissanayaka (Head Of Engineering and Business Development)")
+                  .replace(/Dinithi/gi, "Thimathi Dissanayaka")
+                  .replace(/Lead\s*BD\s*Manager/gi, "Head Of Engineering and Business Development")
+                  .replace(/\s*&\s*Kavishka\s*(T\.|Thilakarathna)?/gi, "")
+                  .replace(/^Kavishka\s*(T\.|Thilakarathna)?$/gi, "")
+                  .trim();
 
               if (
                 emp.id === "emp-bdi-001" ||
@@ -1429,7 +1514,7 @@ export function EmployeePortal() {
             });
             setEmployees(sanitized);
           }
-        } catch {}
+        } catch { }
       }
     };
 
@@ -1441,12 +1526,12 @@ export function EmployeePortal() {
           const cleanedSupervisor = isThim
             ? ""
             : (emp.supervisorName || "")
-                .replace(/Dinithi\s*Perera(\s*\(Lead\s*BD\s*Manager\))?/gi, "Thimathi Dissanayaka (Head Of Engineering and Business Development)")
-                .replace(/Dinithi/gi, "Thimathi Dissanayaka")
-                .replace(/Lead\s*BD\s*Manager/gi, "Head Of Engineering and Business Development")
-                .replace(/\s*&\s*Kavishka\s*(T\.|Thilakarathna)?/gi, "")
-                .replace(/^Kavishka\s*(T\.|Thilakarathna)?$/gi, "")
-                .trim();
+              .replace(/Dinithi\s*Perera(\s*\(Lead\s*BD\s*Manager\))?/gi, "Thimathi Dissanayaka (Head Of Engineering and Business Development)")
+              .replace(/Dinithi/gi, "Thimathi Dissanayaka")
+              .replace(/Lead\s*BD\s*Manager/gi, "Head Of Engineering and Business Development")
+              .replace(/\s*&\s*Kavishka\s*(T\.|Thilakarathna)?/gi, "")
+              .replace(/^Kavishka\s*(T\.|Thilakarathna)?$/gi, "")
+              .trim();
 
           if (
             emp.id === "emp-bdi-001" ||
@@ -1660,7 +1745,7 @@ export function EmployeePortal() {
       if (emp.id === targetEmpId) {
         return {
           ...emp,
-          weeklyReviews: [newRev, ...emp.weeklyReviews],
+          weeklyReviews: [newRev, ...(emp.weeklyReviews || [])],
         };
       }
       return emp;
@@ -1772,6 +1857,22 @@ export function EmployeePortal() {
     showToast(`Updated "${kpi.title}": ${newVal} / ${newTarget} ${kpi.unit}.`);
   };
 
+  const handleDeleteKpi = (kpiId: string, kpiTitle: string, empId: string) => {
+    lastLocalActionRef.current = Date.now();
+    const updated = employees.map((emp) => {
+      if (emp.id === empId) {
+        return {
+          ...emp,
+          kpis: (emp.kpis || []).filter((k) => k.id !== kpiId),
+        };
+      }
+      return emp;
+    });
+    setEmployees(updated);
+    saveStoredEmployees(updated);
+    showToast(`Removed KPI "${kpiTitle}".`);
+  };
+
   // Find currently viewed employee (supervisors can only view their own account or intern profiles)
   const rawViewEmp = useMemo(() => {
     let emp = employees.find((e) => e.id === selectedEmpId);
@@ -1864,24 +1965,34 @@ export function EmployeePortal() {
   const pendingDeleteLeads = empLeads.filter(
     (l) => l.approvalStatus === "pending" && l.pendingRequestType === "delete"
   );
-  const activeLeads = empLeads.filter(
-    (l) => l.stage !== "Closed Won" || l.approvalStatus === "pending"
-  );
+  const activeLeads = empLeads.filter((l) => l.stage !== "Closed Won");
 
   const activePipelineValue = activeLeads.reduce(
     (sum, lead) => sum + parseDealValueToLKR(lead.dealValue),
     0
   );
+  const pipelineTargetLKR = 3000000;
+  const activePipelinePct = Math.min(
+    100,
+    Math.round((activePipelineValue / pipelineTargetLKR) * 100)
+  );
+  const lateStageLeadsCount = activeLeads.filter(
+    (l) => l.stage === "Demo Booked" || l.stage === "Proposal Sent"
+  ).length;
   const wonPipelineValue = wonLeads.reduce(
     (sum, lead) => sum + parseDealValueToLKR(lead.dealValue),
     0
   );
-  // Estimated incentive: 10% commission on approved closed won project/deal value
+  // Estimated incentive: 10% commission on closed won project/deal value (includes employee-won pending sign-off)
   const estimatedIncentive = Math.round(wonPipelineValue * 0.10);
   const pendingCommission = pendingWonLeads.reduce(
     (sum, lead) => sum + Math.round(parseDealValueToLKR(lead.dealValue) * 0.10),
     0
   );
+  const totalWonIncentive = estimatedIncentive + pendingCommission;
+  const allClosedWonCount = empLeads.filter((l) => l.stage === "Closed Won").length;
+  const kpiWonTarget = currentViewEmp?.kpis?.find((k) => k.id === "kpi-bdi-won")?.target ?? 5;
+  const wonTargetPct = Math.min(100, Math.round((allClosedWonCount / Math.max(1, kpiWonTarget)) * 100));
 
   const isAdmin = session?.role === "admin";
   const isSupervisor = session?.role === "supervisor" || session?.role === "admin";
@@ -1974,7 +2085,7 @@ export function EmployeePortal() {
       const dayDate = new Date(monday);
       dayDate.setDate(monday.getDate() + i);
       const iso = formatLocalDate(dayDate);
-      const dayTasks = checklist.filter((item) => (item.date || todayIsoDate) === iso);
+      const dayTasks = checklist.filter((item) => resolveChecklistItemDate(item, todayIsoDate) === iso);
       const completedTasks = dayTasks.filter((item) => item.completed);
       const dayShort = dayDate.toLocaleDateString("en-US", { weekday: "short" });
       const dayNum = dayDate.getDate();
@@ -1997,7 +2108,7 @@ export function EmployeePortal() {
   const activeDayTasks = useMemo(() => {
     const all = currentViewEmp?.checklist || [];
     if (activeTaskDate === "all") return all;
-    return all.filter((item) => (item.date || todayIsoDate) === activeTaskDate);
+    return all.filter((item) => resolveChecklistItemDate(item, todayIsoDate) === activeTaskDate);
   }, [currentViewEmp?.checklist, activeTaskDate, todayIsoDate]);
 
   const activeDayCompletedCount = activeDayTasks.filter((c) => c.completed).length;
@@ -2009,12 +2120,13 @@ export function EmployeePortal() {
     if (activeTaskDate === "all") return 0;
     const all = currentViewEmp?.checklist || [];
     return all.filter((c) => {
-      const d = c.date || todayIsoDate;
+      const d = resolveChecklistItemDate(c, todayIsoDate);
       return !c.completed && d < activeTaskDate;
     }).length;
   }, [currentViewEmp?.checklist, activeTaskDate, todayIsoDate]);
 
   const isPastShift = activeTaskDate !== "all" && activeTaskDate < todayIsoDate;
+  const isActiveDayWeekend = activeTaskDate !== "all" && isWeekendIsoDate(activeTaskDate);
   const canAddTasksForShift = isSupervisor || !isPastShift;
 
   const formattedActiveTaskDay = useMemo(() => {
@@ -2036,7 +2148,7 @@ export function EmployeePortal() {
     const all = currentViewEmp?.checklist || [];
     const targetDate = activeTaskDate !== "all" ? activeTaskDate : todayIsoDate;
     const pendingPastTasks = all.filter((c) => {
-      const d = c.date || todayIsoDate;
+      const d = resolveChecklistItemDate(c, todayIsoDate);
       return !c.completed && d < targetDate;
     });
 
@@ -2411,7 +2523,7 @@ export function EmployeePortal() {
   }
 
   return (
-    <div className="ems-app-container">
+    <div className={session ? "ems-app-container pb-10" : "ems-app-container min-h-screen bg-[#F7F6F3]"}>
       {/* ── Toast Notification ── */}
       {toastMessage && (
         <div className="ems-toast-banner" role="alert">
@@ -2420,157 +2532,313 @@ export function EmployeePortal() {
         </div>
       )}
 
-      {/* ── Top Header Bar ── */}
-      <header className="ems-top-bar">
-        <div className="site-width ems-top-bar-inner">
-          <div className="ems-top-brand">
-            <Link href="/" className="ems-brand-link">
-              <span className="ems-brand-tag">Creativex EMS</span>
-            </Link>
-            <span className="ems-bar-divider" />
-            <span className="ems-system-title">Enterprise Employee Management System</span>
-          </div>
-
-          <div className="ems-top-controls">
-            <div className="ems-hq-clock">
-              <span>Colombo HQ · IST 09:00–18:00</span>
+      {/* ── Top Header Bar (Only shown when authenticated) ── */}
+      {session && (
+        <header className="ems-top-bar">
+          <div className="site-width ems-top-bar-inner">
+            <div className="ems-top-brand">
+              <Link href="/" className="ems-brand-link">
+                <span className="ems-brand-tag">Creativex EMS</span>
+              </Link>
+              <span className="ems-bar-divider" />
+              <span className="ems-system-title">Enterprise Employee Management System</span>
             </div>
 
-            {session ? (
+            <div className="ems-top-controls">
+              <div className="ems-hq-clock">
+                <span>Colombo HQ · IST 09:00–18:00</span>
+              </div>
+
               <div className="ems-session-pill">
-                <span className={`ems-role-tag role-${session.role}`}>
-                  {session.role === "employee" ? "INTERN" : session.role.toUpperCase()}
-                </span>
-                <span className="ems-user-name">{session.employee.name}</span>
+                <button
+                  type="button"
+                  onClick={() => setShowProfileDrawer(true)}
+                  className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-white/10 transition-colors cursor-pointer"
+                  title="Open HR Profile & Governance Dossier"
+                >
+                  <span className={`ems-role-tag role-${session.role}`}>
+                    {session.role === "employee" ? "INTERN" : session.role.toUpperCase()}
+                  </span>
+                  <span className="ems-user-name">{session.employee.name}</span>
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-white/55 border border-white/15 rounded px-1.5 py-0.5">
+                    Profile
+                  </span>
+                </button>
                 <button type="button" onClick={handleLogout} className="ems-btn-logout" title="Sign Out">
                   <LogOut size={14} />
                   <span>Sign Out</span>
                 </button>
               </div>
-            ) : (
-              <div className="ems-login-status-badge">
-                <Lock size={13} />
-                <span>Secure Authentication Required</span>
-              </div>
-            )}
-          </div>
-        </div>
-      </header>
-
-      {/* ── MAIN CONTENT AREA ── */}
-      <main className="site-width ems-main-content">
-        {!session ? (
-          /* ─────────────────────────────────────────────────────────────
-             1. SECURE LOGIN SCREEN
-          ───────────────────────────────────────────────────────────── */
-          <div className="ems-login-wrapper">
-            <div className="ems-login-card">
-              <div className="ems-login-head">
-                <div className="ems-login-brand">
-                  <img
-                    src="/brand/creativex-logo-light.png"
-                    alt="Creativex Technology"
-                    width={220}
-                    height={58}
-                    className="ems-login-logo"
-                  />
-                </div>
-                <h2>Creativex Employee Portal</h2>
-                <p>
-                  Sign in with your authorized corporate email to access your workspace, supervisor KPI evaluations,
-                  and company performance records.
-                </p>
-              </div>
-
-              {loginError && (
-                <div className="ems-auth-error">
-                  <AlertCircle size={16} />
-                  <span>{loginError}</span>
-                </div>
-              )}
-
-              <form onSubmit={handleLoginSubmit} className="ems-login-form">
-                <div className="ems-form-group">
-                  <label htmlFor="ems-email">Work Email Address</label>
-                  <input
-                    id="ems-email"
-                    type="email"
-                    required
-                    value={emailInput}
-                    onChange={(e) => setEmailInput(e.target.value)}
-                  />
-                </div>
-
-                <div className="ems-form-group">
-                  <label htmlFor="ems-pwd">Password</label>
-                  <input
-                    id="ems-pwd"
-                    type="password"
-                    required
-                    placeholder="Enter account security password"
-                    value={passwordInput}
-                    onChange={(e) => setPasswordInput(e.target.value)}
-                  />
-                </div>
-
-                <button type="submit" disabled={isSubmitting} className="ems-btn-primary w-full">
-                  {isSubmitting ? "Authenticating..." : "Sign In to Employee Portal"} <ChevronRight size={16} />
-                </button>
-              </form>
-
-              {/* ── Quick Access Demo Credentials Helper ── */}
-              <div className="ems-demo-logins-box">
-                <div className="ems-demo-head">
-                  <Sparkles size={14} className="text-[#ff5a36]" />
-                  <span>Authorized Accounts (Click to Log In):</span>
-                </div>
-
-                <div className="ems-demo-buttons-grid">
-                  {/* Master Admin Button */}
-                  <button
-                    type="button"
-                    onClick={() => handleQuickLogin("tkavishka101@gmail.com", "@Kavishka2002")}
-                    className="ems-demo-account-btn highlight-admin"
-                    title="Click to instant sign-in as Master Admin"
-                  >
-                    <div className="ems-acc-role">
-                      <span className="badge-admin">MASTER ADMIN</span>
-                      <strong className="text-white">Kavishka Thilakarathna</strong>
-                    </div>
-                    <small>tkavishka101@gmail.com · Full Access &amp; Management</small>
-                  </button>
-
-                  {/* Business Development Intern Button */}
-                  <button
-                    type="button"
-                    onClick={() => handleQuickLogin("ikram@creativex.online", "CreativexIkram041")}
-                    className="ems-demo-account-btn"
-                    title="Click to instant sign-in as BD Intern (Ikram Lantra)"
-                  >
-                    <div className="ems-acc-role">
-                      <span className="badge-emp">BD INTERN</span>
-                      <strong className="text-white">Ikram Lantra</strong>
-                    </div>
-                    <small>ikram@creativex.online · Live KPI Tracking</small>
-                  </button>
-
-                  {/* Supervisor Button */}
-                  <button
-                    type="button"
-                    onClick={() => handleQuickLogin("thimathi@creativexlab.online", "thimathi@2001")}
-                    className="ems-demo-account-btn"
-                    title="Click to instant sign-in as Supervisor"
-                  >
-                    <div className="ems-acc-role">
-                      <span className="badge-sup">SUPERVISOR</span>
-                      <strong className="text-white">Thimathi Dissanayaka</strong>
-                    </div>
-                    <small>thimathi@creativexlab.online · Head Of Engineering &amp; BD</small>
-                  </button>
-                </div>
-              </div>
             </div>
           </div>
+        </header>
+      )}
+
+      {/* ── MAIN CONTENT AREA ── */}
+      <main className={session ? "site-width ems-main-content" : "flex-1 relative overflow-hidden bg-[#F7F6F3] min-h-screen flex flex-col items-center justify-center px-3 py-4 sm:px-6 sm:py-8 lg:px-8"}>
+        {!session ? (
+          /* ─────────────────────────────────────────────────────────────
+             1. SECURE LOGIN SCREEN (EXECUTIVE SPLIT LIGHT STUDIO)
+          ───────────────────────────────────────────────────────────── */
+          <>
+            {/* Ambient sweeping coral-orange studio ribbons matching brand reference */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-28 -right-28 w-[360px] h-[360px] sm:w-[460px] sm:h-[460px] rounded-full opacity-55 blur-3xl"
+              style={{
+                background: "radial-gradient(circle, rgba(255,75,35,0.28) 0%, rgba(255,122,61,0.12) 45%, transparent 72%)",
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-32 -left-24 w-[380px] h-[380px] sm:w-[520px] sm:h-[520px] rounded-full opacity-65 blur-3xl"
+              style={{
+                background: "radial-gradient(circle, rgba(255,75,35,0.34) 0%, rgba(255,122,61,0.14) 48%, transparent 74%)",
+              }}
+            />
+
+            {/* Proper Top-Left Back to Home Button (Fixed/Corner on Desktop, Inline Above Card on Mobile) */}
+            <div className="relative z-20 w-full max-w-[980px] xl:max-w-[1040px] lg:static">
+              <div className="mb-3 lg:mb-0 lg:fixed lg:top-6 lg:left-6 z-30">
+                <Link
+                  href="/"
+                  style={{ color: "#151515" }}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#151515]/14 bg-white/95 backdrop-blur-xs px-4 py-2 text-xs font-semibold shadow-sm hover:border-[#FF4B23] hover:!text-[#FF4B23] transition-all"
+                >
+                  <ChevronLeft size={14} className="text-[#FF4B23]" aria-hidden="true" />
+                  <span>Back to Creativex Home</span>
+                </Link>
+              </div>
+            </div>
+
+            <div className="relative z-10 w-full max-w-[980px] xl:max-w-[1040px]">
+              <div className="w-full rounded-2xl sm:rounded-[28px] bg-white border border-[#151515]/[0.08] shadow-[0_32px_90px_-24px_rgba(21,21,21,0.18)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+                {/* Mobile / Tablet Top HQ Banner (< lg) */}
+                <div className="lg:hidden relative h-28 sm:h-40 w-full overflow-hidden bg-[#151515]">
+                  <img
+                    src="/images/ems-hq-building.jpg"
+                    alt="Creativex Technology Headquarters"
+                    className="h-full w-full object-cover object-center"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-white via-white/75 to-transparent"
+                  />
+                </div>
+
+                {/* Left Panel: Clean Form */}
+                <div className="lg:col-span-6 p-5 sm:p-8 lg:p-10 flex flex-col justify-between bg-white relative z-10">
+                  <div>
+                    <div className="flex justify-center mb-5 sm:mb-6">
+                      <img
+                        src="/brand/creativex-wordmark.webp"
+                        alt="Creativex Technology"
+                        width={260}
+                        height={64}
+                        className="h-12 sm:h-14 w-auto object-contain"
+                      />
+                    </div>
+
+                  <div className="flex items-center gap-2.5 mb-2.5">
+                    <span className="w-7 h-[2px] bg-[#FF4B23] rounded-full" aria-hidden="true" />
+                    <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#151515]/55">
+                      Employee Portal (EMS)
+                    </span>
+                  </div>
+
+                  <h1 className="text-[1.85rem] sm:text-[2.15rem] font-extrabold tracking-[-0.03em] leading-tight text-[#151515] m-0">
+                    Employee Sign In
+                  </h1>
+                  <p className="text-[14.5px] text-[#151515]/60 mt-1.5 mb-6">
+                    Access your CreativeX EMS account.
+                  </p>
+
+                  {loginError && (
+                    <div className="mb-5 flex items-center gap-2.5 rounded-xl border border-red-500/25 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                      <AlertCircle size={15} className="shrink-0 text-red-600" />
+                      <span>{loginError}</span>
+                    </div>
+                  )}
+
+                  <form onSubmit={handleLoginSubmit} className="space-y-3.5">
+                    <div>
+                      <label htmlFor="ems-email" className="sr-only">Work Email Address</label>
+                      <div className="flex items-center gap-3 rounded-xl border border-[#151515]/14 bg-[#FAF9F7] px-3.5 py-3 transition-all focus-within:border-[#FF4B23] focus-within:bg-white focus-within:ring-3 focus-within:ring-[#FF4B23]/12">
+                        <Mail size={17} className="text-[#151515]/45 shrink-0" aria-hidden="true" />
+                        <input
+                          id="ems-email"
+                          type="email"
+                          required
+                          autoComplete="email"
+                          placeholder="Enter your work email"
+                          value={emailInput}
+                          onChange={(e) => setEmailInput(e.target.value)}
+                          className="w-full bg-transparent text-sm text-[#151515] placeholder:text-[#151515]/40 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="ems-pwd" className="sr-only">Password</label>
+                      <div className="flex items-center gap-3 rounded-xl border border-[#151515]/14 bg-[#FAF9F7] px-3.5 py-3 transition-all focus-within:border-[#FF4B23] focus-within:bg-white focus-within:ring-3 focus-within:ring-[#FF4B23]/12">
+                        <Lock size={17} className="text-[#151515]/45 shrink-0" aria-hidden="true" />
+                        <input
+                          id="ems-pwd"
+                          type={showLoginPassword ? "text" : "password"}
+                          required
+                          autoComplete="current-password"
+                          placeholder="Enter your password"
+                          value={passwordInput}
+                          onChange={(e) => setPasswordInput(e.target.value)}
+                          className="w-full bg-transparent text-sm text-[#151515] placeholder:text-[#151515]/40 focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowLoginPassword((prev) => !prev)}
+                          className="text-[#151515]/45 hover:text-[#151515] transition-colors shrink-0 p-0.5"
+                          aria-label={showLoginPassword ? "Hide password" : "Show password"}
+                        >
+                          {showLoginPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-0.5 pb-1 text-xs">
+                      <label className="inline-flex items-center gap-2 text-[#151515]/75 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={rememberMe}
+                          onChange={(e) => setRememberMe(e.target.checked)}
+                          className="h-4 w-4 rounded border-[#151515]/25 accent-[#FF4B23] cursor-pointer"
+                        />
+                        <span>Remember me</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          showToast("Contact your Supervisor or HR (info@creativexlab.online) to reset your EMS password.")
+                        }
+                        className="font-semibold text-[#FF4B23] hover:text-[#e03d18] transition-colors cursor-pointer"
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF4B23] hover:bg-[#e53e19] disabled:opacity-60 text-white font-semibold text-sm py-3.5 px-6 shadow-[0_14px_30px_-10px_rgba(255,75,35,0.55)] transition-all hover:-translate-y-0.5 cursor-pointer"
+                    >
+                      <span>{isSubmitting ? "Authenticating..." : "Sign In to Employee Portal"}</span>
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </button>
+                  </form>
+
+                  {/* Quick-Access Authorized Accounts */}
+                  <div className="mt-5 pt-4 border-t border-[#151515]/8">
+                    <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#151515]/50 mb-2.5">
+                      <Sparkles size={12} className="text-[#FF4B23]" />
+                      <span>Quick Access Accounts</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleQuickLogin("tkavishka101@gmail.com", "@Kavishka2002")}
+                        className="text-left rounded-xl border border-[#FF4B23]/25 bg-[#FF4B23]/[0.04] hover:bg-[#FF4B23]/[0.09] px-2.5 py-2 transition-colors cursor-pointer"
+                        title="Instant sign-in as Master Admin"
+                      >
+                        <span className="block text-[9.5px] font-mono font-bold uppercase tracking-wider text-[#FF4B23]">
+                          Master Admin
+                        </span>
+                        <strong className="block text-xs font-semibold text-[#151515] truncate mt-0.5">
+                          Kavishka T.
+                        </strong>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleQuickLogin("ikram@creativex.online", "CreativexIkram041")}
+                        className="text-left rounded-xl border border-[#151515]/10 bg-[#FAF9F7] hover:border-[#FF4B23]/40 px-2.5 py-2 transition-colors cursor-pointer"
+                        title="Instant sign-in as BD Intern"
+                      >
+                        <span className="block text-[9.5px] font-mono font-bold uppercase tracking-wider text-[#151515]/55">
+                          BD Intern
+                        </span>
+                        <strong className="block text-xs font-semibold text-[#151515] truncate mt-0.5">
+                          Ikram Lantra
+                        </strong>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleQuickLogin("thimathi@creativexlab.online", "thimathi@2001")}
+                        className="text-left rounded-xl border border-[#151515]/10 bg-[#FAF9F7] hover:border-[#FF4B23]/40 px-2.5 py-2 transition-colors cursor-pointer"
+                        title="Instant sign-in as Supervisor"
+                      >
+                        <span className="block text-[9.5px] font-mono font-bold uppercase tracking-wider text-[#151515]/55">
+                          Supervisor
+                        </span>
+                        <strong className="block text-xs font-semibold text-[#151515] truncate mt-0.5">
+                          Thimathi D.
+                        </strong>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom 3-Feature Strip */}
+                <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-5 sm:pt-6 mt-6 border-t border-[#151515]/10">
+                  <div className="flex flex-col sm:flex-row items-start gap-1.5 sm:gap-2">
+                    <Layers size={15} className="text-[#FF4B23] shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <strong className="block text-[11px] sm:text-xs font-bold text-[#151515] leading-tight">Workspace</strong>
+                      <span className="block text-[9.5px] sm:text-[10.5px] text-[#151515]/55 leading-snug">Tasks &amp; updates</span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-start gap-1.5 sm:gap-2">
+                    <BarChart3 size={15} className="text-[#FF4B23] shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <strong className="block text-[11px] sm:text-xs font-bold text-[#151515] leading-tight">KPI Reviews</strong>
+                      <span className="block text-[9.5px] sm:text-[10.5px] text-[#151515]/55 leading-snug">Performance</span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-start gap-1.5 sm:gap-2">
+                    <Calendar size={15} className="text-[#FF4B23] shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <strong className="block text-[11px] sm:text-xs font-bold text-[#151515] leading-tight">Attendance</strong>
+                      <span className="block text-[9.5px] sm:text-[10.5px] text-[#151515]/55 leading-snug">Clock-in &amp; EOD</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Panel: Curved CreativeX HQ Architectural Visual */}
+              <div className="hidden lg:block lg:col-span-6 relative min-h-[540px] overflow-hidden bg-[#151515]">
+                <img
+                  src="/images/ems-hq-building.jpg"
+                  alt="Creativex Technology Headquarters"
+                  className="h-full w-full object-cover object-center"
+                />
+                {/* Soft white curved sweep blending left form into right architectural panel */}
+                <svg
+                  viewBox="0 0 120 600"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 -left-px h-full w-24 text-white"
+                >
+                  <path
+                    d="M0 0H74C38 140 24 310 58 465C72 525 90 565 104 600H0V0Z"
+                    fill="currentColor"
+                  />
+                </svg>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-white/75 via-white/20 to-transparent"
+                />
+              </div>
+              </div>
+            </div>
+          </>
         ) : (
           /* ─────────────────────────────────────────────────────────────
              2. LOGGED-IN EMS PORTAL & DASHBOARD
@@ -2732,284 +3000,6 @@ export function EmployeePortal() {
                         </button>
                       </div>
                     )}
-                  </div>
-                </div>
-
-                {/* ─────────────────────────────────────────────────────────────
-                   ENTERPRISE HR SYSTEM PROFILE DOSSIER (WORKDAY / DEEL STYLE)
-                ───────────────────────────────────────────────────────────── */}
-                <div className="ems-hr-profile-hero">
-                  {/* Top Identity & HR Header */}
-                  <div className="ems-hr-identity-header">
-                    <div className="flex items-start gap-4 flex-1 min-w-0">
-                      <div className="ems-hr-avatar-wrap">
-                        <div className="ems-hr-avatar">
-                          {currentViewEmp.name
-                            .split(" ")
-                            .map((n) => n[0])
-                            .join("")}
-                        </div>
-                      </div>
-
-                      <div className="ems-hr-meta-main">
-                        <div className="ems-hr-title-wrap">
-                          <h2>{currentViewEmp.name}</h2>
-                          <span className="ems-hr-badge-id">{currentViewEmp.employeeId}</span>
-                          <span className="ems-hr-status-pill">
-                            {currentViewEmp.role === "employee" ? "Active · Internship" : "Full-Time Active"}
-                          </span>
-                          <span className="ems-hr-band-pill">
-                            {currentViewEmp.role === "admin"
-                              ? "Executive Tier · L5"
-                              : currentViewEmp.role === "supervisor"
-                              ? "Band L3 · Management"
-                              : "Band L1 · Associate"}
-                          </span>
-                        </div>
-
-                        <div className="ems-hr-designation-line">
-                          <span className="ems-hr-designation-text">{currentViewEmp.designation}</span>
-                          <span className="text-white/30">·</span>
-                          <span className="ems-hr-department-text">{currentViewEmp.department}</span>
-                        </div>
-
-                        {/* Corporate Contact & Tenure Strip */}
-                        <div className="ems-hr-contact-strip">
-                          <div className="ems-hr-contact-item">
-                            <Mail size={13} className="text-[#a1a1aa]" />
-                            <a href={`mailto:${currentViewEmp.email}`} className="ems-hr-contact-item text-link">
-                              {currentViewEmp.email}
-                            </a>
-                          </div>
-                          {currentViewEmp.phone && (
-                            <div className="ems-hr-contact-item">
-                              <Phone size={13} className="text-[#a1a1aa]" />
-                              <a href={`tel:${currentViewEmp.phone.replace(/\s+/g, '')}`} className="ems-hr-contact-item text-link">
-                                {currentViewEmp.phone}
-                              </a>
-                            </div>
-                          )}
-                          <div className="ems-hr-contact-item">
-                            <MapPin size={13} className="text-[#a1a1aa]" />
-                            <span>Colombo Operations Center (UTC+05:30)</span>
-                          </div>
-                          <div className="ems-hr-contact-item">
-                            <Calendar size={13} className="text-[#a1a1aa]" />
-                            <span>
-                              {(() => {
-                                if (!currentViewEmp.joiningDate) return "Active Standing";
-                                const start = new Date(currentViewEmp.joiningDate);
-                                const now = new Date();
-                                const diffMonths = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
-                                if (diffMonths < 1) {
-                                  const diffDays = Math.max(1, Math.floor((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
-                                  return `${diffDays} days active (Joined ${currentViewEmp.joiningDate})`;
-                                }
-                                const years = Math.floor(diffMonths / 12);
-                                const months = diffMonths % 12;
-                                if (years === 0) return `${months} mos active (Joined ${currentViewEmp.joiningDate})`;
-                                if (months === 0) return `${years} yr${years > 1 ? "s" : ""} tenure (Joined ${currentViewEmp.joiningDate})`;
-                                return `${years} yr${years > 1 ? "s" : ""} ${months} mo${months > 1 ? "s" : ""} tenure (Joined ${currentViewEmp.joiningDate})`;
-                              })()}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Performance & Appraisal Summary Card */}
-                    <div className="ems-hr-appraisal-box">
-                      <div className="ems-hr-appraisal-top">
-                        <div>
-                          <div className="ems-hr-appraisal-val">{overallKpiScore}%</div>
-                          <div className="ems-hr-appraisal-lbl">Appraisal KPI Score</div>
-                        </div>
-                        <div className="ems-hr-appraisal-grade">
-                          <strong>{overallKpiScore >= 100 ? "Grade A+" : overallKpiScore >= 85 ? "Grade A" : "Grade B"}</strong>
-                          <small>{overallKpiScore >= 100 ? "Exceeding Expectations" : "Target Achieved"}</small>
-                        </div>
-                      </div>
-                      <div className="ems-hr-appraisal-footer">
-                        <span>Q4 2026 Appraisal Cycle</span>
-                        <span className="ems-hr-appraisal-tag">Evaluation Active</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Executive 2-Column HR Dossier Specification (Linear / Stripe Grade) */}
-                  <div className="ems-hr-exec-grid">
-                    {/* Panel 1: Organizational & Employment Structure */}
-                    <div className="ems-hr-exec-panel">
-                      <div className="ems-hr-exec-panel-head">
-                        <div className="ems-hr-exec-panel-title">
-                          <Building size={14} />
-                          <span>Organizational &amp; Employment Structure</span>
-                        </div>
-                        <span className="ems-hr-exec-panel-tag">
-                          {currentViewEmp.role === "admin" ? "CC-EXEC-01" : "CC-BD-04"}
-                        </span>
-                      </div>
-                      <div className="ems-hr-exec-rows">
-                        <div className="ems-hr-exec-row">
-                          <span className="ems-hr-exec-label">Reporting Line</span>
-                          <div className="ems-hr-exec-value">
-                            {(() => {
-                              let cleanedSupervisor = (currentViewEmp.supervisorName || "")
-                                .replace(/Dinithi\s*Perera(\s*\(Lead\s*BD\s*Manager\))?/gi, "Thimathi Dissanayaka (Head Of Engineering and Business Development)")
-                                .replace(/Dinithi/gi, "Thimathi Dissanayaka")
-                                .replace(/Lead\s*BD\s*Manager/gi, "Head Of Engineering and Business Development")
-                                .replace(/\s*&\s*Kavishka\s*(T\.|Thilakarathna)?/gi, "")
-                                .replace(/^Kavishka\s*(T\.|Thilakarathna)?$/gi, "")
-                                .trim();
-                              if (currentViewEmp.id === "emp-bdi-001" && (!cleanedSupervisor || cleanedSupervisor.toLowerCase().includes("dinithi"))) {
-                                cleanedSupervisor = "Thimathi Dissanayaka (Head Of Engineering and Business Development)";
-                              }
-                              return cleanedSupervisor ? (
-                                <>
-                                  <div>{cleanedSupervisor}</div>
-                                  <span className="ems-hr-exec-sub">
-                                    {currentViewEmp.role === "admin"
-                                      ? "Creativex Technology Board of Directors"
-                                      : "Strategic Leadership & Solutions Engineering"}
-                                  </span>
-                                </>
-                              ) : (
-                                <div>
-                                  {currentViewEmp.role === "admin"
-                                    ? "Creativex Technology Board of Directors"
-                                    : "Strategic Leadership & Solutions Engineering"}
-                                </div>
-                              );
-                            })()}
-                          </div>
-                        </div>
-                        <div className="ems-hr-exec-row">
-                          <span className="ems-hr-exec-label">Department &amp; Unit</span>
-                          <div className="ems-hr-exec-value">
-                            <div>{currentViewEmp.department}</div>
-                            <span className="ems-hr-exec-sub">Colombo Operations Hub</span>
-                          </div>
-                        </div>
-                        <div className="ems-hr-exec-row">
-                          <span className="ems-hr-exec-label">Employment Agreement</span>
-                          <div className="ems-hr-exec-value">
-                            <div>{currentViewEmp.contractType}</div>
-                          </div>
-                        </div>
-                        <div className="ems-hr-exec-row">
-                          <span className="ems-hr-exec-label">Operating Schedule</span>
-                          <div className="ems-hr-exec-value">
-                            <div>09:00 – 18:00 (Colombo Time)</div>
-                            <span className="ems-hr-exec-sub">Monday to Friday · Standard 40h/wk</span>
-                          </div>
-                        </div>
-                        <div className="ems-hr-exec-row">
-                          <span className="ems-hr-exec-label">Work Location</span>
-                          <div className="ems-hr-exec-value">
-                            <div>{currentViewEmp.workLocation}</div>
-                          </div>
-                        </div>
-                        <div className="ems-hr-exec-row">
-                          <span className="ems-hr-exec-label">Assigned Corridors</span>
-                          <div className="ems-hr-exec-value">
-                            <div>{currentViewEmp.allocatedTerritory || "Sri Lanka SMEs, Australia & UK Tech"}</div>
-                            <span className="ems-hr-exec-sub">Outbound B2B Discovery &amp; Solution Scoping</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Panel 2: Compensation, Clearances & Authority */}
-                    <div className="ems-hr-exec-panel">
-                      <div className="ems-hr-exec-panel-head">
-                        <div className="ems-hr-exec-panel-title">
-                          <ShieldCheck size={14} />
-                          <span>Compensation, Governance &amp; Clearances</span>
-                        </div>
-                        <span className="ems-hr-exec-panel-tag">Clearance Level 2</span>
-                      </div>
-                      <div className="ems-hr-exec-rows">
-                        <div className="ems-hr-exec-row">
-                          <span className="ems-hr-exec-label">Remuneration Model</span>
-                          <div className="ems-hr-exec-value">
-                            <div>
-                              {currentViewEmp.role === "employee"
-                                ? "Monthly Corporate Stipend + 10% Closed-Won Commission"
-                                : currentViewEmp.role === "supervisor"
-                                ? "Executive Monthly Salary + Team Overrides"
-                                : "Executive Director Remuneration"}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="ems-hr-exec-row">
-                          <span className="ems-hr-exec-label">Disbursement Cycle</span>
-                          <div className="ems-hr-exec-value">
-                            <div>Monthly Direct Wire · Disbursed on 28th</div>
-                            <span className="ems-hr-exec-sub">LKR / Direct Bank Transfer</span>
-                          </div>
-                        </div>
-                        <div className="ems-hr-exec-row">
-                          <span className="ems-hr-exec-label">Leave Entitlement</span>
-                          <div className="ems-hr-exec-value">
-                            <div>
-                              {currentViewEmp.role === "employee"
-                                ? "Study & Exam Leave (3 Days Available)"
-                                : "14 Annual (11 Avail) · 7 Casual (5 Avail)"}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="ems-hr-exec-row">
-                          <span className="ems-hr-exec-label">Sign-Off &amp; Authority</span>
-                          <div className="ems-hr-exec-value">
-                            <div>
-                              {currentViewEmp.role === "supervisor"
-                                ? "Up to LKR 2,500,000 Milestone Authority"
-                                : currentViewEmp.role === "admin"
-                                ? "Unrestricted Executive Board Authority"
-                                : "Milestone Intake & Discovery Scoping"}
-                            </div>
-                            <span className="ems-hr-exec-sub">
-                              Escalation: Executive Office · Same-Day Resolution
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Security & Compliance Clearance Grid */}
-                      <div className="ems-hr-clearance-section">
-                        <div className="ems-hr-clearance-head">Active Clearances &amp; Legal Undertakings</div>
-                        <div className="ems-hr-clearance-grid">
-                          <div className="ems-hr-clearance-item">
-                            <CheckCircle2 size={14} />
-                            <div className="ems-hr-clearance-text">
-                              <strong>Corporate NDA</strong>
-                              <span>Active on File</span>
-                            </div>
-                          </div>
-                          <div className="ems-hr-clearance-item">
-                            <CheckCircle2 size={14} />
-                            <div className="ems-hr-clearance-text">
-                              <strong>IP Assignment</strong>
-                              <span>100% Creativex Technology</span>
-                            </div>
-                          </div>
-                          <div className="ems-hr-clearance-item">
-                            <CheckCircle2 size={14} />
-                            <div className="ems-hr-clearance-text">
-                              <strong>PDPA Level 2</strong>
-                              <span>Operator Clearance</span>
-                            </div>
-                          </div>
-                          <div className="ems-hr-clearance-item">
-                            <CheckCircle2 size={14} />
-                            <div className="ems-hr-clearance-text">
-                              <strong>Workstation</strong>
-                              <span>Encrypted Profile</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 </div>
 
@@ -3374,11 +3364,10 @@ export function EmployeePortal() {
                                         <span className="text-zinc-400">·</span>
                                         <span className="text-zinc-300 font-mono text-[11px]">{report.date}</span>
                                         <span
-                                          className={`text-[10px] px-1.5 py-0.2 rounded border font-medium ${
-                                            isPending
-                                              ? "bg-amber-950/40 border-amber-500/30 text-amber-300"
-                                              : "bg-emerald-950/40 border-emerald-500/30 text-emerald-300"
-                                          }`}
+                                          className={`text-[10px] px-1.5 py-0.2 rounded border font-medium ${isPending
+                                            ? "bg-amber-950/40 border-amber-500/30 text-amber-300"
+                                            : "bg-emerald-950/40 border-emerald-500/30 text-emerald-300"
+                                            }`}
                                         >
                                           {isPending ? "Pending Review" : "Signed Off ✓"}
                                         </span>
@@ -3607,14 +3596,18 @@ export function EmployeePortal() {
                             <strong className="ems-stat-val tabular-nums">
                               {activePipelineValue > 0 ? formatLKR(activePipelineValue) : "LKR 0"}
                             </strong>
-                            <span className="ems-stat-sub">
-                              {activeLeads.length} {activeLeads.length === 1 ? "Active Deal" : "Active Deals"}
+                            <span className="ems-stat-target">
+                              {activeLeads.length} {activeLeads.length === 1 ? "Open Deal" : "Open Deals"}
                             </span>
+                            <span className="ems-stat-pct text-emerald">{activePipelinePct}%</span>
                           </div>
-                          <small className="text-[#a0a5a0] text-xs">
+                          <div className="ems-stat-progressbar">
+                            <div className="ems-bar-fill" style={{ width: `${activePipelinePct}%` }} />
+                          </div>
+                          <small className="text-[#a0a5a0] text-xs mt-1 block">
                             {activeLeads.length > 0
-                              ? Array.from(new Set(activeLeads.map((l) => l.corridor || "Sri Lanka SME"))).join(" · ")
-                              : "No active pipeline deals"}
+                              ? `${Array.from(new Set(activeLeads.map((l) => l.corridor || "Sri Lanka SME"))).join(" · ")}${lateStageLeadsCount > 0 ? ` · ${lateStageLeadsCount} Demo/Proposal` : ""}`
+                              : "No open pipeline deals"}
                           </small>
                         </div>
                       </div>
@@ -3625,33 +3618,62 @@ export function EmployeePortal() {
                         </div>
                         <div className="ems-stat-info">
                           <div className="ems-card-header-row">
-                            <span className="ems-stat-label">Estimated Incentive</span>
-                            {isSupervisor && estimatedIncentive > 0 && (
-                              <button
-                                type="button"
-                                onClick={handleResetPipelineDeals}
-                                className="ems-card-reset-btn"
-                                title="Supervisor: Reset won deals"
-                              >
-                                <RotateCcw size={10} /> Reset
-                              </button>
+                            <span className="ems-stat-label">Won Targets &amp; 10% Incentive</span>
+                            {isSupervisor && (
+                              <div className="ems-card-actions-group">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const existingWonKpi = currentViewEmp?.kpis?.find((k) => k.id === "kpi-bdi-won");
+                                    setKpiUpdateVal(existingWonKpi?.current ?? allClosedWonCount);
+                                    setKpiUpdateTargetVal(kpiWonTarget);
+                                    setShowUpdateKpiModal({
+                                      kpi: existingWonKpi || {
+                                        id: "kpi-bdi-won",
+                                        title: "Won Deal Targets (Closed Won)",
+                                        target: kpiWonTarget,
+                                        current: allClosedWonCount,
+                                        unit: "Won Deals",
+                                        weight: 20,
+                                        period: "Monthly (November 2026)",
+                                        status: wonTargetPct >= 100 ? "exceeding" : wonTargetPct >= 70 ? "on_track" : "needs_attention",
+                                      },
+                                      empId: currentViewEmp.id,
+                                    });
+                                  }}
+                                  className="ems-card-assign-btn"
+                                  title="Supervisor: Assign Won Deals Target"
+                                >
+                                  <SlidersHorizontal size={10} /> Assign
+                                </button>
+                                {totalWonIncentive > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={handleResetPipelineDeals}
+                                    className="ems-card-reset-btn"
+                                    title="Supervisor: Reset won deals"
+                                  >
+                                    <RotateCcw size={10} /> Reset
+                                  </button>
+                                )}
+                              </div>
                             )}
                           </div>
                           <div className="ems-stat-val-row">
                             <strong className="ems-stat-val text-emerald tabular-nums">
-                              {estimatedIncentive > 0 ? `+${formatLKR(estimatedIncentive)}` : "LKR 0"}
+                              {totalWonIncentive > 0 ? `+${formatLKR(totalWonIncentive)}` : "LKR 0"}
                             </strong>
-                            {pendingCommission > 0 && (
-                              <span className="text-[11px] text-amber-400 font-mono ml-2">
-                                (+{formatLKR(pendingCommission)} pending sign-off)
-                              </span>
-                            )}
+                            <span className="ems-stat-target">
+                              {allClosedWonCount} / {kpiWonTarget} Won
+                            </span>
+                            <span className="ems-stat-pct text-emerald">{wonTargetPct}%</span>
                           </div>
-                          <small className="text-[#a0a5a0] text-xs">
-                            {wonLeads.length > 0
-                              ? `10% Commission Assigned (${wonLeads.length} Approved Won ${wonLeads.length === 1 ? "Deal" : "Deals"})`
-                              : pendingCommission > 0
-                              ? `10% Commission Awaiting Supervisor Sign-Off`
+                          <div className="ems-stat-progressbar">
+                            <div className="ems-bar-fill" style={{ width: `${wonTargetPct}%` }} />
+                          </div>
+                          <small className="text-[#a0a5a0] text-xs mt-1 block">
+                            {allClosedWonCount > 0
+                              ? `10% Commission (${allClosedWonCount} Won ${allClosedWonCount === 1 ? "Deal" : "Deals"})${pendingCommission > 0 ? ` · ${formatLKR(pendingCommission)} awaiting sign-off` : ""}`
                               : "10% Commission on Won Deals"}
                           </small>
                         </div>
@@ -3918,23 +3940,22 @@ export function EmployeePortal() {
                                   </div>
                                   <div className="ems-lead-top-actions-wrapper">
                                     <span
-                                      className={`ems-stage-badge ${
-                                        isPendingDelete
-                                          ? "stage-danger"
-                                          : isPendingEdit
+                                      className={`ems-stage-badge ${isPendingDelete
+                                        ? "stage-danger"
+                                        : isPendingEdit
                                           ? "stage-purple"
                                           : isPendingWon
-                                          ? "stage-pending"
-                                          : stageColors[lead.stage] || "stage-blue"
-                                      }`}
+                                            ? "stage-pending"
+                                            : stageColors[lead.stage] || "stage-blue"
+                                        }`}
                                     >
                                       {isPendingDelete
                                         ? "Deletion Pending Approval"
                                         : isPendingEdit
-                                        ? "Edit Pending Approval"
-                                        : isPendingWon
-                                        ? "Awaiting Won Approval"
-                                        : lead.stage}
+                                          ? "Edit Pending Approval"
+                                          : isPendingWon
+                                            ? "Awaiting Won Approval"
+                                            : lead.stage}
                                     </span>
                                     <div className="ems-lead-card-actions">
                                       <button
@@ -3966,6 +3987,16 @@ export function EmployeePortal() {
                                   <div className="ems-lead-chip channel-chip">
                                     <MessageSquare size={12} /> {lead.channel}
                                   </div>
+                                  {lead.dealType === "subscription" && (
+                                    <div className="ems-lead-chip border-amber-500/30 text-amber-300 bg-amber-500/10">
+                                      Subscription Package
+                                    </div>
+                                  )}
+                                  {lead.dealType === "physical" && (
+                                    <div className="ems-lead-chip border-emerald-500/30 text-emerald-300 bg-emerald-500/10">
+                                      Physical Item
+                                    </div>
+                                  )}
                                   <div className="ems-lead-value-badge tabular-nums">
                                     {lead.dealValue}
                                   </div>
@@ -4055,11 +4086,10 @@ export function EmployeePortal() {
                                         onChange={(e) =>
                                           handleSetLeadStage(lead.id, e.target.value as LeadPipelineItem["stage"])
                                         }
-                                        className={`ems-stage-dropdown-menu ${
-                                          isPendingWon
-                                            ? "stage-pending"
-                                            : stageColors[lead.stage] || "stage-blue"
-                                        }`}
+                                        className={`ems-stage-dropdown-menu ${isPendingWon
+                                          ? "stage-pending"
+                                          : stageColors[lead.stage] || "stage-blue"
+                                          }`}
                                         title="Choose stage from dropdown menu"
                                       >
                                         <option value="New Lead">New Lead</option>
@@ -4070,8 +4100,8 @@ export function EmployeePortal() {
                                           {isSupervisor
                                             ? "Closed Won ✓"
                                             : isPendingWon
-                                            ? "Awaiting Supervisor Approval ⏳"
-                                            : "Closed Won (Requires Approval)"}
+                                              ? "Awaiting Supervisor Approval ⏳"
+                                              : "Closed Won (Requires Approval)"}
                                         </option>
                                       </select>
                                       <ChevronDown size={13} className="ems-dropdown-arrow" />
@@ -4111,11 +4141,10 @@ export function EmployeePortal() {
                                 <span className="ems-progress-lbl">Shift Progress</span>
                                 <div className="ems-progress-nums">
                                   <strong className="text-emerald tabular-nums">
-                                    {activeDayCompletedCount} of{" "}
-                                    {Math.max(1, activeDayTotalCount)}
+                                    {activeDayCompletedCount} of {activeDayTotalCount}
                                   </strong>
                                   <span className="ems-pct-sub">
-                                    ({activeDayProgressPct}%)
+                                    {activeDayTotalCount > 0 ? `(${activeDayProgressPct}%)` : "(No tasks)"}
                                   </span>
                                 </div>
                               </div>
@@ -4175,12 +4204,21 @@ export function EmployeePortal() {
                                 {formattedActiveTaskDay}
                               </span>
                               {activeTaskDate === todayIsoDate && (
-                                <span className="ems-badge-today">Active Shift</span>
+                                isActiveDayWeekend && activeDayTotalCount === 0 ? (
+                                  <span className="ems-badge-past">Weekend · Off Day</span>
+                                ) : isActiveDayWeekend ? (
+                                  <span className="ems-badge-today">Weekend Shift</span>
+                                ) : (
+                                  <span className="ems-badge-today">Active Shift</span>
+                                )
                               )}
-                              {activeTaskDate !== "all" && activeTaskDate < todayIsoDate && (
+                              {activeTaskDate !== "all" && activeTaskDate !== todayIsoDate && isActiveDayWeekend && (
+                                <span className="ems-badge-past">Weekend · Off Day</span>
+                              )}
+                              {activeTaskDate !== "all" && !isActiveDayWeekend && activeTaskDate < todayIsoDate && (
                                 <span className="ems-badge-past">Past Shift</span>
                               )}
-                              {activeTaskDate !== "all" && activeTaskDate > todayIsoDate && (
+                              {activeTaskDate !== "all" && !isActiveDayWeekend && activeTaskDate > todayIsoDate && (
                                 <span className="ems-badge-future">Upcoming</span>
                               )}
                             </div>
@@ -4250,6 +4288,8 @@ export function EmployeePortal() {
                                     ) : (
                                       <span>{d.completed}/{d.total}</span>
                                     )
+                                  ) : isWeekendIsoDate(d.iso) ? (
+                                    <span className="text-zinc-600">Off</span>
                                   ) : (
                                     <span className="text-zinc-600">—</span>
                                   )}
@@ -4360,16 +4400,29 @@ export function EmployeePortal() {
                           <div className="ems-workflow-empty-state">
                             <Calendar size={28} className="text-zinc-500 mb-2" />
                             <h4 className="text-white text-sm font-semibold m-0">
-                              No Tasks for {formattedActiveTaskDay}
+                              {isActiveDayWeekend && workflowFilter === "all"
+                                ? `Weekend Off Day — ${formattedActiveTaskDay}`
+                                : `No Tasks for ${formattedActiveTaskDay}`}
                             </h4>
                             <p className="text-xs text-[#a0a5a0] max-w-md text-center mt-1 mb-4">
                               {isPastShift && !isSupervisor
                                 ? "This shift is closed. Employees cannot add tasks to past shifts."
-                                : workflowFilter === "all"
-                                ? "No tasks have been scheduled for this shift yet. Organize outreach, meetings, and follow-ups by adding a task."
-                                : `No tasks match the "${workflowFilter}" filter on this day.`}
+                                : isActiveDayWeekend && workflowFilter === "all"
+                                  ? "Standard operations run Monday–Friday (09:00 – 18:00). No shift tasks are scheduled for this weekend day."
+                                  : workflowFilter === "all"
+                                    ? "No tasks have been scheduled for this shift yet. Organize outreach, meetings, and follow-ups by adding a task."
+                                    : `No tasks match the "${workflowFilter}" filter on this day.`}
                             </p>
                             <div className="flex gap-2 items-center flex-wrap justify-center">
+                              {isActiveDayWeekend && activeTaskDate !== "all" && (
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedTaskDate(getNextWorkingDayIso(activeTaskDate))}
+                                  className="ems-btn-secondary text-xs"
+                                >
+                                  Jump to Next Working Day
+                                </button>
+                              )}
                               {canAddTasksForShift ? (
                                 <button
                                   type="button"
@@ -4423,8 +4476,8 @@ export function EmployeePortal() {
                                   item.priority === "urgent"
                                     ? "priority-urgent"
                                     : item.priority === "high"
-                                    ? "priority-high"
-                                    : "priority-normal";
+                                      ? "priority-high"
+                                      : "priority-normal";
 
                                 return (
                                   <div
@@ -4449,9 +4502,8 @@ export function EmployeePortal() {
                                     >
                                       <div className="ems-task-title-row">
                                         <span
-                                          className={`ems-task-title ${
-                                            item.completed ? "line-through text-[#666]" : "text-white"
-                                          }`}
+                                          className={`ems-task-title ${item.completed ? "line-through text-[#666]" : "text-white"
+                                            }`}
                                         >
                                           {item.task}
                                         </span>
@@ -4519,7 +4571,7 @@ export function EmployeePortal() {
                                     </strong>
                                     <p className="ems-eod-desc text-zinc-300">
                                       Verified by <strong>{activeDayEodReport.signedOffBy || currentViewEmp.supervisorName}</strong>
-                                      {activeDayEodReport.signedOffAt ? ` (${activeDayEodReport.signedOffAt})` : ""}. 
+                                      {activeDayEodReport.signedOffAt ? ` (${activeDayEodReport.signedOffAt})` : ""}.
                                       Deliverables: <strong>{activeDayEodReport.deliverablesCount}</strong> verified.
                                     </p>
                                   </div>
@@ -4607,7 +4659,7 @@ export function EmployeePortal() {
                                         .replace(/\s*&\s*Kavishka\s*(T\.|Thilakarathna)?/gi, "")
                                         .replace(/^Kavishka\s*(T\.|Thilakarathna)?$/gi, "")
                                         .trim() || "Thimathi Dissanayaka"}
-                                    </strong>. 
+                                    </strong>.
                                     Completed tasks automatically map to monthly KPI weightings.
                                   </p>
                                 </div>
@@ -4743,18 +4795,29 @@ export function EmployeePortal() {
                             <span className="ems-kpi-weight">Weight: {kpi.weight}%</span>
                           </div>
                           {isSupervisor && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setShowUpdateKpiModal({ kpi, empId: currentViewEmp.id });
-                                setKpiUpdateVal(kpi.current);
-                                setKpiUpdateTargetVal(kpi.target);
-                              }}
-                              className="ems-kpi-edit-btn"
-                              title="Update Progress"
-                            >
-                              <Edit size={13} /> Update
-                            </button>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setShowUpdateKpiModal({ kpi, empId: currentViewEmp.id });
+                                  setKpiUpdateVal(kpi.current);
+                                  setKpiUpdateTargetVal(kpi.target);
+                                }}
+                                className="ems-kpi-edit-btn"
+                                title="Update Progress"
+                              >
+                                <Edit size={13} /> Update
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteKpi(kpi.id, kpi.title, currentViewEmp.id)}
+                                className="ems-kpi-edit-btn text-red-400 hover:text-red-300"
+                                title="Remove KPI"
+                                aria-label={`Remove ${kpi.title}`}
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </div>
                           )}
                         </div>
 
@@ -5027,8 +5090,8 @@ export function EmployeePortal() {
                           {!todayAttendance
                             ? "Standby · Not Clocked In Today"
                             : isCurrentlyClockedIn
-                            ? `Shift Active (${todayAttendance.workMode}) · In at ${todayAttendance.checkIn}`
-                            : `Shift Completed · In: ${todayAttendance.checkIn} — Out: ${todayAttendance.checkOut}`}
+                              ? `Shift Active (${todayAttendance.workMode}) · In at ${todayAttendance.checkIn}`
+                              : `Shift Completed · In: ${todayAttendance.checkIn} — Out: ${todayAttendance.checkOut}`}
                         </span>
                       </span>
                     </div>
@@ -5099,13 +5162,12 @@ export function EmployeePortal() {
                           </div>
                           <span className="text-xs text-[#a1a1aa] font-mono">09:00 – 18:00</span>
                           <span
-                            className={`text-xs ${
-                              day.isActiveNow
-                                ? "text-[#ff7a5c] font-semibold"
-                                : day.isToday
+                            className={`text-xs ${day.isActiveNow
+                              ? "text-[#ff7a5c] font-semibold"
+                              : day.isToday
                                 ? "text-white font-medium"
                                 : "text-white"
-                            }`}
+                              }`}
                           >
                             {day.statusText}
                           </span>
@@ -5171,22 +5233,20 @@ export function EmployeePortal() {
                       <button
                         type="button"
                         onClick={() => setAttendanceFilter("all")}
-                        className={`text-xs px-2.5 py-1 rounded transition-colors ${
-                          attendanceFilter === "all"
-                            ? "bg-[#ff5a36] text-white font-semibold"
-                            : "text-[#a0a5a0] hover:text-white"
-                        }`}
+                        className={`text-xs px-2.5 py-1 rounded transition-colors ${attendanceFilter === "all"
+                          ? "bg-[#ff5a36] text-white font-semibold"
+                          : "text-[#a0a5a0] hover:text-white"
+                          }`}
                       >
                         All ({currentViewEmp.attendance.length})
                       </button>
                       <button
                         type="button"
                         onClick={() => setAttendanceFilter("Remote")}
-                        className={`text-xs px-2.5 py-1 rounded transition-colors ${
-                          attendanceFilter === "Remote"
-                            ? "bg-[#ff5a36] text-white font-semibold"
-                            : "text-[#a0a5a0] hover:text-white"
-                        }`}
+                        className={`text-xs px-2.5 py-1 rounded transition-colors ${attendanceFilter === "Remote"
+                          ? "bg-[#ff5a36] text-white font-semibold"
+                          : "text-[#a0a5a0] hover:text-white"
+                          }`}
                       >
                         Remote
                       </button>
@@ -5235,24 +5295,23 @@ export function EmployeePortal() {
                               {rec.checkOut === "Active"
                                 ? "In Progress"
                                 : (() => {
-                                    const inM = parseTimeToMinutes(rec.checkIn);
-                                    const outM = parseTimeToMinutes(rec.checkOut);
-                                    const diff = Math.max(0, outM - inM);
-                                    const h = Math.floor(diff / 60);
-                                    const m = diff % 60;
-                                    return `${h}h ${String(m).padStart(2, "0")}m`;
-                                  })()}
+                                  const inM = parseTimeToMinutes(rec.checkIn);
+                                  const outM = parseTimeToMinutes(rec.checkOut);
+                                  const diff = Math.max(0, outM - inM);
+                                  const h = Math.floor(diff / 60);
+                                  const m = diff % 60;
+                                  return `${h}h ${String(m).padStart(2, "0")}m`;
+                                })()}
                             </td>
                             <td>
                               <span className="ems-workmode-tag">{rec.workMode}</span>
                             </td>
                             <td>
                               <span
-                                className={`text-xs px-2 py-0.5 rounded border font-medium ${
-                                  rec.status === "late"
-                                    ? "bg-amber-950/40 border-amber-500/30 text-amber-300"
-                                    : "bg-[#1b201b] border-[#2b332b] text-white"
-                                }`}
+                                className={`text-xs px-2 py-0.5 rounded border font-medium ${rec.status === "late"
+                                  ? "bg-amber-950/40 border-amber-500/30 text-amber-300"
+                                  : "bg-[#1b201b] border-[#2b332b] text-white"
+                                  }`}
                               >
                                 {rec.status === "late" ? "Late Check-in" : "On-Time ✓"}
                               </span>
@@ -5772,14 +5831,27 @@ export function EmployeePortal() {
                 </div>
               </div>
 
-              <div className="ems-form-group">
-                <label>Estimated Sprint Deal Value</label>
-                <input
-                  type="text"
-                  placeholder="e.g. LKR 850,000 or AUD 4,200"
-                  value={newLeadValue}
-                  onChange={(e) => setNewLeadValue(e.target.value)}
-                />
+              <div className="ems-form-grid-2">
+                <div className="ems-form-group">
+                  <label>Opportunity Category (KPI Sync)</label>
+                  <select
+                    value={newLeadDealType}
+                    onChange={(e) => setNewLeadDealType(e.target.value as NonNullable<LeadPipelineItem["dealType"]>)}
+                  >
+                    <option value="project">B2B Software / Project</option>
+                    <option value="subscription">Subscription Package</option>
+                    <option value="physical">Physical Item / Hardware</option>
+                  </select>
+                </div>
+                <div className="ems-form-group">
+                  <label>Estimated Sprint Deal Value</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. LKR 850,000 or AUD 4,200"
+                    value={newLeadValue}
+                    onChange={(e) => setNewLeadValue(e.target.value)}
+                  />
+                </div>
               </div>
 
               <div className="ems-form-group">
@@ -6297,12 +6369,12 @@ export function EmployeePortal() {
                   <span className="lbl">Deliverables Verified</span>
                   <strong className="val text-emerald tabular-nums">
                     {(currentViewEmp.checklist || []).filter((c) => {
-                      const d = c.date || todayIsoDate;
+                      const d = resolveChecklistItemDate(c, todayIsoDate);
                       const target = activeTaskDate !== "all" ? activeTaskDate : todayIsoDate;
                       return c.completed && d === target;
                     }).length} /{" "}
                     {(currentViewEmp.checklist || []).filter((c) => {
-                      const d = c.date || todayIsoDate;
+                      const d = resolveChecklistItemDate(c, todayIsoDate);
                       const target = activeTaskDate !== "all" ? activeTaskDate : todayIsoDate;
                       return d === target;
                     }).length}
@@ -6525,6 +6597,306 @@ export function EmployeePortal() {
           </div>
         );
       })()}
+
+      {/* ─────────────────────────────────────────────────────────────
+          RIGHT-SIDE DRAWER: HR PROFILE & GOVERNANCE DOSSIER
+      ───────────────────────────────────────────────────────────── */}
+      {showProfileDrawer && session && currentViewEmp && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-xs"
+          onClick={() => setShowProfileDrawer(false)}
+        >
+          <div
+            className="relative w-full max-w-4xl h-full overflow-y-auto bg-[#0b0c0b] border-l border-white/10 p-4 sm:p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
+              <div className="flex items-center gap-2.5">
+                <Briefcase size={17} className="text-[#ff5a36]" />
+                <h3 className="text-base font-semibold text-white m-0">
+                  Employee HR Profile &amp; Governance Dossier
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowProfileDrawer(false)}
+                className="ems-modal-close"
+                aria-label="Close Profile Drawer"
+              >
+                &times;
+              </button>
+            </div>
+
+            <div className="ems-hr-profile-hero">
+              <div className="ems-hr-identity-header">
+                <div className="flex items-start gap-4 flex-1 min-w-0">
+                  <div className="ems-hr-avatar-wrap">
+                    <div className="ems-hr-avatar">
+                      {currentViewEmp.name
+                        .split(" ")
+                        .map((n) => n[0])
+                        .join("")}
+                    </div>
+                  </div>
+
+                  <div className="ems-hr-meta-main">
+                    <div className="ems-hr-title-wrap">
+                      <h2>{currentViewEmp.name}</h2>
+                      <span className="ems-hr-badge-id">{currentViewEmp.employeeId}</span>
+                      <span className="ems-hr-status-pill">
+                        {currentViewEmp.role === "employee" ? "Active · Internship" : "Full-Time Active"}
+                      </span>
+                      <span className="ems-hr-band-pill">
+                        {currentViewEmp.role === "admin"
+                          ? "Executive Tier · L5"
+                          : currentViewEmp.role === "supervisor"
+                            ? "Band L3 · Management"
+                            : "Band L1 · Associate"}
+                      </span>
+                    </div>
+
+                    <div className="ems-hr-designation-line">
+                      <span className="ems-hr-designation-text">{currentViewEmp.designation}</span>
+                      <span className="text-white/30">·</span>
+                      <span className="ems-hr-department-text">{currentViewEmp.department}</span>
+                    </div>
+
+                    <div className="ems-hr-contact-strip">
+                      <div className="ems-hr-contact-item">
+                        <Mail size={13} className="text-[#a1a1aa]" />
+                        <a href={`mailto:${currentViewEmp.email}`} className="ems-hr-contact-item text-link">
+                          {currentViewEmp.email}
+                        </a>
+                      </div>
+                      {currentViewEmp.phone && (
+                        <div className="ems-hr-contact-item">
+                          <Phone size={13} className="text-[#a1a1aa]" />
+                          <a href={`tel:${currentViewEmp.phone.replace(/\s+/g, '')}`} className="ems-hr-contact-item text-link">
+                            {currentViewEmp.phone}
+                          </a>
+                        </div>
+                      )}
+                      <div className="ems-hr-contact-item">
+                        <MapPin size={13} className="text-[#a1a1aa]" />
+                        <span>Colombo Operations Center (UTC+05:30)</span>
+                      </div>
+                      <div className="ems-hr-contact-item">
+                        <Calendar size={13} className="text-[#a1a1aa]" />
+                        <span>
+                          {(() => {
+                            if (!currentViewEmp.joiningDate) return "Active Standing";
+                            const start = new Date(currentViewEmp.joiningDate);
+                            const now = new Date();
+                            const diffMonths = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
+                            if (diffMonths < 1) {
+                              const diffDays = Math.max(1, Math.floor((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
+                              return `${diffDays} days active (Joined ${currentViewEmp.joiningDate})`;
+                            }
+                            const years = Math.floor(diffMonths / 12);
+                            const months = diffMonths % 12;
+                            if (years === 0) return `${months} mos active (Joined ${currentViewEmp.joiningDate})`;
+                            if (months === 0) return `${years} yr${years > 1 ? "s" : ""} tenure (Joined ${currentViewEmp.joiningDate})`;
+                            return `${years} yr${years > 1 ? "s" : ""} ${months} mo${months > 1 ? "s" : ""} tenure (Joined ${currentViewEmp.joiningDate})`;
+                          })()}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ems-hr-appraisal-box">
+                  <div className="ems-hr-appraisal-top">
+                    <div>
+                      <div className="ems-hr-appraisal-val">{overallKpiScore}%</div>
+                      <div className="ems-hr-appraisal-lbl">Appraisal KPI Score</div>
+                    </div>
+                    <div className="ems-hr-appraisal-grade">
+                      <strong>{overallKpiScore >= 100 ? "Grade A+" : overallKpiScore >= 85 ? "Grade A" : "Grade B"}</strong>
+                      <small>{overallKpiScore >= 100 ? "Exceeding Expectations" : "Target Achieved"}</small>
+                    </div>
+                  </div>
+                  <div className="ems-hr-appraisal-footer">
+                    <span>Q4 2026 Appraisal Cycle</span>
+                    <span className="ems-hr-appraisal-tag">Evaluation Active</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="ems-hr-exec-grid">
+                <div className="ems-hr-exec-panel">
+                  <div className="ems-hr-exec-panel-head">
+                    <div className="ems-hr-exec-panel-title">
+                      <Building size={14} />
+                      <span>Organizational &amp; Employment Structure</span>
+                    </div>
+                    <span className="ems-hr-exec-panel-tag">
+                      {currentViewEmp.role === "admin" ? "CC-EXEC-01" : "CC-BD-04"}
+                    </span>
+                  </div>
+                  <div className="ems-hr-exec-rows">
+                    <div className="ems-hr-exec-row">
+                      <span className="ems-hr-exec-label">Reporting Line</span>
+                      <div className="ems-hr-exec-value">
+                        {(() => {
+                          let cleanedSupervisor = (currentViewEmp.supervisorName || "")
+                            .replace(/Dinithi\s*Perera(\s*\(Lead\s*BD\s*Manager\))?/gi, "Thimathi Dissanayaka (Head Of Engineering and Business Development)")
+                            .replace(/Dinithi/gi, "Thimathi Dissanayaka")
+                            .replace(/Lead\s*BD\s*Manager/gi, "Head Of Engineering and Business Development")
+                            .replace(/\s*&\s*Kavishka\s*(T\.|Thilakarathna)?/gi, "")
+                            .replace(/^Kavishka\s*(T\.|Thilakarathna)?$/gi, "")
+                            .trim();
+                          if (currentViewEmp.id === "emp-bdi-001" && (!cleanedSupervisor || cleanedSupervisor.toLowerCase().includes("dinithi"))) {
+                            cleanedSupervisor = "Thimathi Dissanayaka (Head Of Engineering and Business Development)";
+                          }
+                          return cleanedSupervisor ? (
+                            <>
+                              <div>{cleanedSupervisor}</div>
+                              <span className="ems-hr-exec-sub">
+                                {currentViewEmp.role === "admin"
+                                  ? "Creativex Technology Board of Directors"
+                                  : "Strategic Leadership & Solutions Engineering"}
+                              </span>
+                            </>
+                          ) : (
+                            <div>
+                              {currentViewEmp.role === "admin"
+                                ? "Creativex Technology Board of Directors"
+                                : "Strategic Leadership & Solutions Engineering"}
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    </div>
+                    <div className="ems-hr-exec-row">
+                      <span className="ems-hr-exec-label">Department &amp; Unit</span>
+                      <div className="ems-hr-exec-value">
+                        <div>{currentViewEmp.department}</div>
+                        <span className="ems-hr-exec-sub">Colombo Operations Hub</span>
+                      </div>
+                    </div>
+                    <div className="ems-hr-exec-row">
+                      <span className="ems-hr-exec-label">Employment Agreement</span>
+                      <div className="ems-hr-exec-value">
+                        <div>{currentViewEmp.contractType}</div>
+                      </div>
+                    </div>
+                    <div className="ems-hr-exec-row">
+                      <span className="ems-hr-exec-label">Operating Schedule</span>
+                      <div className="ems-hr-exec-value">
+                        <div>09:00 – 18:00 (Colombo Time)</div>
+                        <span className="ems-hr-exec-sub">Monday to Friday · Standard 40h/wk</span>
+                      </div>
+                    </div>
+                    <div className="ems-hr-exec-row">
+                      <span className="ems-hr-exec-label">Work Location</span>
+                      <div className="ems-hr-exec-value">
+                        <div>{currentViewEmp.workLocation}</div>
+                      </div>
+                    </div>
+                    <div className="ems-hr-exec-row">
+                      <span className="ems-hr-exec-label">Assigned Corridors</span>
+                      <div className="ems-hr-exec-value">
+                        <div>{currentViewEmp.allocatedTerritory || "Sri Lanka SMEs, Australia & UK Tech"}</div>
+                        <span className="ems-hr-exec-sub">Outbound B2B Discovery &amp; Solution Scoping</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ems-hr-exec-panel">
+                  <div className="ems-hr-exec-panel-head">
+                    <div className="ems-hr-exec-panel-title">
+                      <ShieldCheck size={14} />
+                      <span>Compensation, Governance &amp; Clearances</span>
+                    </div>
+                    <span className="ems-hr-exec-panel-tag">Clearance Level 2</span>
+                  </div>
+                  <div className="ems-hr-exec-rows">
+                    <div className="ems-hr-exec-row">
+                      <span className="ems-hr-exec-label">Remuneration Model</span>
+                      <div className="ems-hr-exec-value">
+                        <div>
+                          {currentViewEmp.role === "employee"
+                            ? "Monthly Corporate Stipend + 10% Closed-Won Commission"
+                            : currentViewEmp.role === "supervisor"
+                              ? "Executive Monthly Salary + Team Overrides"
+                              : "Executive Director Remuneration"}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="ems-hr-exec-row">
+                      <span className="ems-hr-exec-label">Disbursement Cycle</span>
+                      <div className="ems-hr-exec-value">
+                        <div>Monthly Direct Wire · Disbursed on 28th</div>
+                        <span className="ems-hr-exec-sub">LKR / Direct Bank Transfer</span>
+                      </div>
+                    </div>
+                    <div className="ems-hr-exec-row">
+                      <span className="ems-hr-exec-label">Leave Entitlement</span>
+                      <div className="ems-hr-exec-value">
+                        <div>
+                          {currentViewEmp.role === "employee"
+                            ? "Study & Exam Leave (3 Days Available)"
+                            : "14 Annual (11 Avail) · 7 Casual (5 Avail)"}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="ems-hr-exec-row">
+                      <span className="ems-hr-exec-label">Sign-Off &amp; Authority</span>
+                      <div className="ems-hr-exec-value">
+                        <div>
+                          {currentViewEmp.role === "supervisor"
+                            ? "Up to LKR 2,500,000 Milestone Authority"
+                            : currentViewEmp.role === "admin"
+                              ? "Unrestricted Executive Board Authority"
+                              : "Milestone Intake & Discovery Scoping"}
+                        </div>
+                        <span className="ems-hr-exec-sub">
+                          Escalation: Executive Office · Same-Day Resolution
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="ems-hr-clearance-section">
+                    <div className="ems-hr-clearance-head">Active Clearances &amp; Legal Undertakings</div>
+                    <div className="ems-hr-clearance-grid">
+                      <div className="ems-hr-clearance-item">
+                        <CheckCircle2 size={14} />
+                        <div className="ems-hr-clearance-text">
+                          <strong>Corporate NDA</strong>
+                          <span>Active on File</span>
+                        </div>
+                      </div>
+                      <div className="ems-hr-clearance-item">
+                        <CheckCircle2 size={14} />
+                        <div className="ems-hr-clearance-text">
+                          <strong>IP Assignment</strong>
+                          <span>100% Creativex Technology</span>
+                        </div>
+                      </div>
+                      <div className="ems-hr-clearance-item">
+                        <CheckCircle2 size={14} />
+                        <div className="ems-hr-clearance-text">
+                          <strong>PDPA Level 2</strong>
+                          <span>Operator Clearance</span>
+                        </div>
+                      </div>
+                      <div className="ems-hr-clearance-item">
+                        <CheckCircle2 size={14} />
+                        <div className="ems-hr-clearance-text">
+                          <strong>Workstation</strong>
+                          <span>Encrypted Profile</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
