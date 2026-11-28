@@ -15533,7 +15533,25 @@ article#retail-distribution {
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
+  .careers-page .site-width,
+  .career-detail-page .site-width {
+    width: calc(100% - 28px);
+  }
+
+  .careers-kicker {
+    display: inline-block;
+    max-width: 100%;
+    font-size: 9.5px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .careers-hero-inner > div > a {
+    width: 100%;
+    justify-content: space-between;
+    padding-block: 12px;
+  }
 
   .careers-principles-grid,
   .career-form-row {
@@ -15541,28 +15559,48 @@ article#retail-distribution {
   }
 
   .careers-principles-grid article {
-    padding: 24px 20px;
+    padding: 22px 18px;
+    border-right: 0;
   }
 
   .careers-hero-stats {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
-    margin-top: 34px;
+    margin-top: 32px;
+  }
+
+  .careers-hero-stats strong {
+    font-size: 20px;
   }
 
   .careers-filters {
-    gap: 6px;
-    margin-bottom: 26px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding-bottom: 4px;
+  }
+
+  .careers-filters::-webkit-scrollbar {
+    display: none;
   }
 
   .careers-filters button {
-    min-height: 36px;
-    padding: 0 12px;
-    font-size: 9.5px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 10px;
+  }
+
+  .careers-search-box input {
+    font-size: 16px;
   }
 
   .career-card {
-    grid-template-rows: 200px 1fr;
+    grid-template-rows: 196px 1fr;
   }
 
   .career-card:hover {
@@ -15571,12 +15609,12 @@ article#retail-distribution {
   }
 
   .career-card-body {
-    padding: 20px;
+    padding: 18px;
   }
 
   .career-card-body h3 {
-    margin-top: 16px;
-    font-size: clamp(1.5rem, 6.8vw, 2rem);
+    margin-top: 14px;
+    font-size: clamp(1.45rem, 6.4vw, 1.9rem);
   }
 
   .career-card-footer,
@@ -15588,12 +15626,84 @@ article#retail-distribution {
     margin-top: 18px;
   }
 
+  .career-card-footer strong,
+  .talent-pool-card-footer strong {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .talent-pool-card {
     padding: 20px;
   }
 
+  .talent-pool-card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .careers-cta-layout a {
+    width: 100%;
+    justify-content: space-between;
+    padding-block: 14px;
+  }
+
+  .career-detail-meta {
+    gap: 10px 14px;
+    margin-top: 20px;
+    padding-top: 16px;
+  }
+
+  .career-detail-meta span {
+    line-height: 1.4;
+  }
+
+  .career-detail-hero-media {
+    box-shadow: none;
+  }
+
+  .career-jd-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+    margin-bottom: 24px;
+  }
+
+  .career-jd-filter-tabs {
+    flex-wrap: wrap;
+  }
+
+  .career-jd-filter-tabs button {
+    flex: 1 1 auto;
+    min-height: 36px;
+    text-align: center;
+  }
+
+  .career-jd-block {
+    padding-bottom: 28px;
+    margin-bottom: 28px;
+  }
+
+  .career-jd-block h2 {
+    font-size: clamp(1.55rem, 6.5vw, 2.1rem);
+    margin-bottom: 14px;
+  }
+
+  .career-jd-prose {
+    font-size: 15px;
+    line-height: 1.68;
+  }
+
+  .career-jd-checklist li {
+    padding: 14px 10px;
+    gap: 10px;
+  }
+
+  .career-jd-checklist li p {
+    font-size: 14px;
+  }
+
   .career-apply-card {
-    box-shadow: 5px 5px 0 var(--signal);
+    box-shadow: 0 12px 28px rgba(11, 12, 11, 0.14);
   }
 
   .career-apply-card-head {
@@ -15602,13 +15712,51 @@ article#retail-distribution {
 
   .career-apply-form {
     padding: 18px;
+    gap: 14px;
+  }
+
+  .career-form-group input,
+  .career-form-group textarea,
+  .talent-pool-select {
+    font-size: 16px;
+  }
+
+  .career-file-drop {
+    padding: 12px 14px;
+  }
+
+  .career-submit-btn {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .career-ats-score-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .talent-pool-discipline-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .talent-pool-discipline-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .talent-pool-discipline-chips button {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 }
 
 @media (max-width: 440px) {
   .careers-hero-stats {
     grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    gap: 14px;
   }
 }
 
@@ -18904,7 +19052,7 @@ article#retail-distribution {
 
 /* ── EMS Root Container ── */
 .ems-root-wrapper {
-  background: #080908;
+  background: #f6f3eb;
   color: #E2E8F0;
   min-height: 100vh;
   padding-bottom: 0;
@@ -18933,12 +19081,12 @@ article#retail-distribution {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #111411;
-  border: 1px solid #10B981;
+  background: #111315;
+  border: 1px solid #27272a;
   color: #FFFFFF;
   padding: 12px 18px;
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
   font-size: 13.5px;
   animation: slideInToast 0.25s ease-out;
 }
@@ -19052,13 +19200,13 @@ article#retail-distribution {
 
 .ems-role-tag.role-supervisor {
   background: rgba(59, 130, 246, 0.18);
-  color: #60A5FA;
+  color: #1d4ed8;
   border: 1px solid rgba(59, 130, 246, 0.35);
 }
 
 .ems-role-tag.role-employee {
   background: rgba(16, 185, 129, 0.18);
-  color: #34D399;
+  color: #15803d;
   border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
@@ -19090,9 +19238,9 @@ article#retail-distribution {
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
-  background: #141614;
-  border: 1px solid #232723;
+  color: rgba(23, 24, 26, 0.58);
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
   padding: 5px 12px;
   border-radius: 9999px;
 }
@@ -19109,11 +19257,11 @@ article#retail-distribution {
 }
 
 .ems-login-card {
-  background: #101210;
-  border: 1px solid #242824;
+  background: #f6f3eb;
+  border: 1px solid #e6e1d5;
   border-radius: 12px;
   padding: 36px 32px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 1px 2px rgba(23, 24, 26, 0.06);
 }
 
 .ems-login-head {
@@ -19148,7 +19296,7 @@ article#retail-distribution {
 .ems-login-head h2 {
   font-size: 24px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: #17181a;
   margin: 0 0 10px;
   letter-spacing: -0.02em;
 }
@@ -19156,7 +19304,7 @@ article#retail-distribution {
 .ems-login-head p {
   font-size: 13.5px;
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(23, 24, 26, 0.65);
   margin: 0;
 }
 
@@ -19166,7 +19314,7 @@ article#retail-distribution {
   gap: 8px;
   background: rgba(239, 68, 68, 0.12);
   border: 1px solid rgba(239, 68, 68, 0.35);
-  color: #F87171;
+  color: #dc2626;
   padding: 10px 14px;
   border-radius: 6px;
   font-size: 13px;
@@ -19188,16 +19336,16 @@ article#retail-distribution {
 .ems-form-group label {
   font-size: 12px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.8);
+  color: #17181a;
   letter-spacing: 0.02em;
 }
 
 .ems-form-group input,
 .ems-form-group textarea,
 .ems-select-styled {
-  background: #080908;
-  border: 1px solid #262A26;
-  color: #FFFFFF;
+  background: #f6f3eb;
+  border: 1px solid #e6e1d5;
+  color: #17181a;
   padding: 10px 14px;
   border-radius: 6px;
   font-size: 13.5px;
@@ -19209,7 +19357,7 @@ article#retail-distribution {
 .ems-form-group textarea:focus,
 .ems-select-styled:focus {
   border-color: #ff5a36;
-  background: #0E100E;
+  background: #f6f3eb;
 }
 
 .ems-btn-primary {
@@ -19238,9 +19386,9 @@ article#retail-distribution {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #191C19;
-  color: #FFFFFF;
-  border: 1px solid #2B302B;
+  background: #ffffff;
+  color: #17181a;
+  border: 1px solid #e6e1d5;
   padding: 9px 16px;
   border-radius: 6px;
   font-size: 13px;
@@ -19250,7 +19398,7 @@ article#retail-distribution {
 }
 
 .ems-btn-secondary:hover {
-  background: #232823;
+  background: #ffffff;
   border-color: #3B423B;
 }
 
@@ -19258,7 +19406,7 @@ article#retail-distribution {
 .ems-demo-logins-box {
   margin-top: 28px;
   padding-top: 20px;
-  border-top: 1px solid #222622;
+  border-top: 1px solid #e6e1d5;
 }
 
 .ems-demo-head {
@@ -19267,7 +19415,7 @@ article#retail-distribution {
   gap: 8px;
   font-size: 12px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(23, 24, 26, 0.70);
   margin-bottom: 12px;
 }
 
@@ -19281,8 +19429,8 @@ article#retail-distribution {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  background: #141714;
-  border: 1px solid #242924;
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
   padding: 10px 14px;
   border-radius: 6px;
   text-align: left;
@@ -19294,7 +19442,7 @@ article#retail-distribution {
 }
 
 .ems-demo-account-btn:hover {
-  background: #1A1E1A;
+  background: #ffffff;
   border-color: #ff5a36;
   transform: translateY(-1px);
 }
@@ -19341,14 +19489,14 @@ article#retail-distribution {
   font-size: 9.5px;
   font-weight: 700;
   background: #3B82F6;
-  color: #FFFFFF;
+  color: #17181a;
   padding: 1.5px 6px;
   border-radius: 3px;
 }
 
 .ems-demo-account-btn small {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(23, 24, 26, 0.58);
 }
 
 /* ── Dashboard Views ── */
@@ -19365,7 +19513,7 @@ article#retail-distribution {
   flex-wrap: wrap;
   gap: 16px;
   padding-bottom: 20px;
-  border-bottom: 1px solid #1F221F;
+  border-bottom: 1px solid #e6e1d5;
 }
 
 .ems-dashboard-header-compact {
@@ -19384,7 +19532,7 @@ article#retail-distribution {
 .ems-header-title-row h1 {
   font-size: 26px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: #17181a;
   margin: 0;
   letter-spacing: -0.02em;
 }
@@ -19393,7 +19541,7 @@ article#retail-distribution {
   font-size: 11px;
   font-weight: 600;
   background: rgba(16, 185, 129, 0.15);
-  color: #10B981;
+  color: #15803d;
   border: 1px solid rgba(16, 185, 129, 0.35);
   padding: 2px 8px;
   border-radius: 9999px;
@@ -19403,7 +19551,7 @@ article#retail-distribution {
   font-size: 11px;
   font-weight: 600;
   background: rgba(59, 130, 246, 0.12);
-  color: #60a5fa;
+  color: #1d4ed8;
   border: 1px solid rgba(59, 130, 246, 0.32);
   padding: 3px 9px;
   border-radius: 9999px;
@@ -19417,7 +19565,7 @@ article#retail-distribution {
 .ems-tag-supabase:hover {
   background: rgba(59, 130, 246, 0.22);
   border-color: #60a5fa;
-  color: #FFFFFF;
+  color: #17181a;
 }
 
 .ems-supabase-dot {
@@ -19430,7 +19578,7 @@ article#retail-distribution {
 
 .ems-header-left p {
   font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(23, 24, 26, 0.65);
   margin: 6px 0 0;
 }
 
@@ -19442,7 +19590,7 @@ article#retail-distribution {
 
 .ems-employee-picker label {
   font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(23, 24, 26, 0.60);
 }
 
 /* ── Nav Tabs Bar ── */
@@ -19450,8 +19598,8 @@ article#retail-distribution {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  background: #111311;
-  border: 1px solid #202420;
+  background: #f6f3eb;
+  border: 1px solid #e6e1d5;
   padding: 6px;
   border-radius: 8px;
 }
@@ -19462,7 +19610,7 @@ article#retail-distribution {
   gap: 8px;
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(23, 24, 26, 0.65);
   font-size: 13px;
   font-weight: 500;
   padding: 9px 18px;
@@ -19472,8 +19620,8 @@ article#retail-distribution {
 }
 
 .ems-tab-btn:hover {
-  color: #FFFFFF;
-  background: #1A1D1A;
+  color: #17181a;
+  background: #ffffff;
 }
 
 .ems-tab-btn:disabled,
@@ -19493,8 +19641,8 @@ article#retail-distribution {
 .ems-tab-pill {
   font-size: 10.5px;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.2);
-  color: #FFFFFF;
+  background: rgba(23, 24, 26, 0.120);
+  color: #17181a;
   padding: 2px 6px;
   border-radius: 9999px;
 }
@@ -19505,17 +19653,17 @@ article#retail-distribution {
 
 /* ── EMS Card Base ── */
 .ems-card {
-  background: #101210;
-  border: 1px solid #222622;
+  background: #f6f3eb;
+  border: 1px solid #e6e1d5;
   border-radius: 10px;
   padding: 24px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 1px 2px rgba(23, 24, 26, 0.06);
 }
 
 /* ── Profile Hero Dossier (Executive Refined UI) ── */
 .ems-profile-hero {
-  background: #0d100d;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f6f3eb;
+  border: 1px solid rgba(23, 24, 26, 0.12);
   border-radius: 8px;
   padding: 24px;
   margin-bottom: 20px;
@@ -19526,7 +19674,7 @@ article#retail-distribution {
   align-items: center;
   gap: 20px;
   padding-bottom: 22px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(23, 24, 26, 0.11);
 }
 
 .ems-avatar-box {
@@ -19538,14 +19686,14 @@ article#retail-distribution {
   width: 60px;
   height: 60px;
   border-radius: 8px;
-  background: #191e19;
-  color: #FFFFFF;
+  background: #ffffff;
+  color: #17181a;
   font-size: 19px;
   font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(23, 24, 26, 0.18);
   letter-spacing: -0.01em;
 }
 
@@ -19573,7 +19721,7 @@ article#retail-distribution {
 .ems-title-row h2 {
   font-size: 21px;
   font-weight: 600;
-  color: #FFFFFF;
+  color: #17181a;
   margin: 0;
   letter-spacing: -0.02em;
 }
@@ -19582,9 +19730,9 @@ article#retail-distribution {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 11px;
   font-weight: 500;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #a1a1aa;
+  background: rgba(23, 24, 26, 0.024);
+  border: 1px solid rgba(23, 24, 26, 0.12);
+  color: #6b6b66;
   padding: 2px 7px;
   border-radius: 4px;
 }
@@ -19594,9 +19742,9 @@ article#retail-distribution {
   font-weight: 500;
   padding: 2px 9px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.04);
-  color: #e4e4e7;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(23, 24, 26, 0.024);
+  color: #2a2a27;
+  border: 1px solid rgba(23, 24, 26, 0.15);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -19610,9 +19758,9 @@ article#retail-distribution {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: #181d18;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.7);
+  background: #ffffff;
+  border: 1px solid rgba(23, 24, 26, 0.15);
+  color: rgba(23, 24, 26, 0.70);
   font-size: 11.5px;
   font-weight: 500;
   padding: 3px 8px;
@@ -19623,21 +19771,21 @@ article#retail-distribution {
 }
 
 .ems-profile-edit-trigger:hover {
-  background: #232a23;
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.25);
+  background: #ffffff;
+  color: #17181a;
+  border-color: rgba(23, 24, 26, 0.38);
 }
 
 .ems-designation-line {
   font-size: 13.5px;
-  color: #a1a1aa;
+  color: #6b6b66;
   margin-top: 3px;
   margin-bottom: 0;
 }
 
 .ems-dot-sep {
   margin: 0 8px;
-  color: rgba(255, 255, 255, 0.25);
+  color: rgba(23, 24, 26, 0.58);
 }
 
 .ems-profile-kpi-summary {
@@ -19648,8 +19796,8 @@ article#retail-distribution {
   display: flex;
   align-items: center;
   gap: 16px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(23, 24, 26, 0.012);
+  border: 1px solid rgba(23, 24, 26, 0.12);
   padding: 10px 18px;
   border-radius: 6px;
 }
@@ -19663,7 +19811,7 @@ article#retail-distribution {
 .ems-score-val {
   font-size: 22px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: #17181a;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
@@ -19673,7 +19821,7 @@ article#retail-distribution {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #71717a;
+  color: #85847d;
   margin-top: 3px;
   font-weight: 500;
 }
@@ -19681,19 +19829,19 @@ article#retail-distribution {
 .ems-gauge-grade {
   display: flex;
   flex-direction: column;
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 1px solid rgba(23, 24, 26, 0.12);
   padding-left: 14px;
 }
 
 .ems-gauge-grade strong {
   font-size: 13px;
   font-weight: 600;
-  color: #f4f4f5;
+  color: #2a2a27;
 }
 
 .ems-gauge-grade small {
   font-size: 11px;
-  color: #71717a;
+  color: #85847d;
   margin-top: 2px;
 }
 
@@ -19715,19 +19863,19 @@ article#retail-distribution {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #71717a;
+  color: #85847d;
 }
 
 .ems-detail-col strong {
   font-size: 13.5px;
   font-weight: 500;
-  color: #f4f4f5;
+  color: #2a2a27;
   line-height: 1.4;
 }
 
 .ems-detail-col small {
   font-size: 11.5px;
-  color: #71717a;
+  color: #85847d;
   line-height: 1.35;
 }
 
@@ -19735,12 +19883,12 @@ article#retail-distribution {
    ENTERPRISE HR PROFILE DOSSIER & SYSTEM RECORD STYLING (EXECUTIVE GRADE)
 ───────────────────────────────────────────────────────────── */
 .ems-hr-profile-hero {
-  background: #0d100d;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f6f3eb;
+  border: 1px solid rgba(23, 24, 26, 0.12);
   border-radius: 12px;
   padding: 24px;
   margin-bottom: 22px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 1px 2px rgba(23, 24, 26, 0.06);
 }
 
 .ems-hr-identity-header {
@@ -19749,7 +19897,7 @@ article#retail-distribution {
   justify-content: space-between;
   gap: 24px;
   padding-bottom: 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(23, 24, 26, 0.11);
 }
 
 @media (max-width: 900px) {
@@ -19768,14 +19916,14 @@ article#retail-distribution {
   width: 58px;
   height: 58px;
   border-radius: 10px;
-  background: #141814;
-  color: #FFFFFF;
+  background: #ffffff;
+  color: #17181a;
   font-size: 20px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(23, 24, 26, 0.18);
   letter-spacing: -0.02em;
 }
 
@@ -19799,7 +19947,7 @@ article#retail-distribution {
 .ems-hr-title-wrap h2 {
   font-size: 21px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: #17181a;
   margin: 0;
   letter-spacing: -0.02em;
 }
@@ -19808,9 +19956,9 @@ article#retail-distribution {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 11px;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #e4e4e7;
+  background: rgba(23, 24, 26, 0.030);
+  border: 1px solid rgba(23, 24, 26, 0.18);
+  color: #2a2a27;
   padding: 2px 7px;
   border-radius: 4px;
 }
@@ -19823,16 +19971,16 @@ article#retail-distribution {
   font-weight: 500;
   padding: 2px 9px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.04);
-  color: #e4e4e7;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(23, 24, 26, 0.024);
+  color: #2a2a27;
+  border: 1px solid rgba(23, 24, 26, 0.15);
 }
 
 .ems-hr-status-pill.status-active,
 .ems-hr-status-pill.status-probation {
-  background: rgba(255, 255, 255, 0.04);
-  color: #e4e4e7;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(23, 24, 26, 0.024);
+  color: #2a2a27;
+  border: 1px solid rgba(23, 24, 26, 0.15);
 }
 
 .ems-hr-pulse-dot {
@@ -19844,14 +19992,14 @@ article#retail-distribution {
   font-weight: 500;
   padding: 2px 8px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.03);
-  color: #a1a1aa;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(23, 24, 26, 0.018);
+  color: #6b6b66;
+  border: 1px solid rgba(23, 24, 26, 0.11);
 }
 
 .ems-hr-designation-line {
   font-size: 13.5px;
-  color: #d4d4d8;
+  color: #3f3f3b;
   margin-top: 3px;
   margin-bottom: 0;
   display: flex;
@@ -19862,11 +20010,11 @@ article#retail-distribution {
 
 .ems-hr-designation-text {
   font-weight: 500;
-  color: #f4f4f5;
+  color: #2a2a27;
 }
 
 .ems-hr-department-text {
-  color: #a1a1aa;
+  color: #6b6b66;
 }
 
 .ems-hr-contact-strip {
@@ -19876,34 +20024,34 @@ article#retail-distribution {
   gap: 16px;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  border-top: 1px dashed rgba(23, 24, 26, 0.12);
   font-size: 12px;
-  color: #a1a1aa;
+  color: #6b6b66;
 }
 
 .ems-hr-contact-item {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #d4d4d8;
+  color: #3f3f3b;
 }
 
 .ems-hr-contact-item.text-link {
-  color: #d4d4d8;
+  color: #3f3f3b;
   text-decoration: none;
   transition: color 150ms ease;
 }
 
 .ems-hr-contact-item.text-link:hover {
-  color: #ffffff;
+  color: #17181a;
   text-decoration: underline;
 }
 
 /* Executive Appraisal & Standing Tile */
 .ems-hr-appraisal-box {
   flex-shrink: 0;
-  background: #111411;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f6f3eb;
+  border: 1px solid rgba(23, 24, 26, 0.12);
   padding: 14px 18px;
   border-radius: 8px;
   display: flex;
@@ -19922,7 +20070,7 @@ article#retail-distribution {
 .ems-hr-appraisal-val {
   font-size: 24px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: #17181a;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
@@ -19932,14 +20080,14 @@ article#retail-distribution {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #71717a;
+  color: #85847d;
   font-weight: 600;
   margin-top: 3px;
 }
 
 .ems-hr-appraisal-grade {
   text-align: right;
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 1px solid rgba(23, 24, 26, 0.12);
   padding-left: 14px;
 }
 
@@ -19947,13 +20095,13 @@ article#retail-distribution {
   display: block;
   font-size: 13px;
   font-weight: 600;
-  color: #f4f4f5;
+  color: #2a2a27;
 }
 
 .ems-hr-appraisal-grade small {
   display: block;
   font-size: 11px;
-  color: #a1a1aa;
+  color: #6b6b66;
   margin-top: 1px;
 }
 
@@ -19961,14 +20109,14 @@ article#retail-distribution {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(23, 24, 26, 0.10);
   padding-top: 8px;
   font-size: 11px;
-  color: #71717a;
+  color: #85847d;
 }
 
 .ems-hr-appraisal-tag {
-  color: #d4d4d8;
+  color: #3f3f3b;
   font-weight: 500;
 }
 
@@ -19989,8 +20137,8 @@ article#retail-distribution {
 }
 
 .ems-hr-exec-panel {
-  background: #111411;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #f6f3eb;
+  border: 1px solid rgba(23, 24, 26, 0.11);
   border-radius: 8px;
   padding: 18px 20px;
   display: flex;
@@ -20003,7 +20151,7 @@ article#retail-distribution {
   align-items: center;
   justify-content: space-between;
   padding-bottom: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(23, 24, 26, 0.10);
 }
 
 .ems-hr-exec-panel-title {
@@ -20012,21 +20160,21 @@ article#retail-distribution {
   gap: 8px;
   font-size: 12px;
   font-weight: 600;
-  color: #e4e4e7;
+  color: #2a2a27;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .ems-hr-exec-panel-title svg {
-  color: #a1a1aa;
+  color: #6b6b66;
 }
 
 .ems-hr-exec-panel-tag {
   font-size: 10.5px;
-  color: #71717a;
+  color: #85847d;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(23, 24, 26, 0.018);
+  border: 1px solid rgba(23, 24, 26, 0.10);
   padding: 2px 7px;
   border-radius: 4px;
 }
@@ -20042,7 +20190,7 @@ article#retail-distribution {
   justify-content: space-between;
   gap: 16px;
   padding: 11px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(23, 24, 26, 0.10);
 }
 
 .ems-hr-exec-row:last-child {
@@ -20063,7 +20211,7 @@ article#retail-distribution {
 
 .ems-hr-exec-label {
   font-size: 12px;
-  color: #71717a;
+  color: #85847d;
   font-weight: 500;
   flex-shrink: 0;
   width: 155px;
@@ -20071,7 +20219,7 @@ article#retail-distribution {
 
 .ems-hr-exec-value {
   font-size: 13px;
-  color: #f4f4f5;
+  color: #2a2a27;
   font-weight: 500;
   text-align: right;
   flex: 1;
@@ -20088,7 +20236,7 @@ article#retail-distribution {
 .ems-hr-exec-sub {
   display: block;
   font-size: 11px;
-  color: #71717a;
+  color: #85847d;
   margin-top: 2px;
   font-weight: 400;
 }
@@ -20096,14 +20244,14 @@ article#retail-distribution {
 /* Security & Compliance Clearance Grid */
 .ems-hr-clearance-section {
   padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(23, 24, 26, 0.10);
 }
 
 .ems-hr-clearance-head {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #71717a;
+  color: #85847d;
   font-weight: 600;
   margin-bottom: 9px;
 }
@@ -20124,16 +20272,16 @@ article#retail-distribution {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(23, 24, 26, 0.015);
+  border: 1px solid rgba(23, 24, 26, 0.11);
   border-radius: 6px;
   padding: 8px 10px;
   font-size: 11.5px;
-  color: #d4d4d8;
+  color: #3f3f3b;
 }
 
 .ems-hr-clearance-item svg {
-  color: #a1a1aa;
+  color: #6b6b66;
   flex-shrink: 0;
 }
 
@@ -20146,21 +20294,21 @@ article#retail-distribution {
 .ems-hr-clearance-text strong {
   font-size: 11.5px;
   font-weight: 600;
-  color: #f4f4f5;
+  color: #2a2a27;
 }
 
 .ems-hr-clearance-text span {
   font-size: 10.5px;
-  color: #71717a;
+  color: #85847d;
 }
 
 /* ── Role Spotlight (Business Development Intern) ── */
 .ems-role-spotlight-card {
-  background: #111411;
+  background: #f6f3eb;
   border: 1px solid rgba(255, 90, 54, 0.3);
   border-radius: 10px;
   padding: 28px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 1px 2px rgba(23, 24, 26, 0.06);
 }
 
 .ems-spotlight-head {
@@ -20170,7 +20318,7 @@ article#retail-distribution {
   flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 24px;
-  border-bottom: 1px solid #232723;
+  border-bottom: 1px solid #e6e1d5;
   padding-bottom: 16px;
 }
 
@@ -20183,7 +20331,7 @@ article#retail-distribution {
 .ems-spotlight-title h3 {
   font-size: 18px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: #17181a;
   margin: 0;
 }
 
@@ -20206,7 +20354,7 @@ article#retail-distribution {
 .ems-spotlight-col h4 {
   font-size: 14.5px;
   font-weight: 600;
-  color: #FFFFFF;
+  color: #17181a;
   margin: 0 0 14px;
 }
 
@@ -20225,16 +20373,16 @@ article#retail-distribution {
   gap: 10px;
   font-size: 13px;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(23, 24, 26, 0.75);
 }
 
 .ems-spotlight-col li strong {
-  color: #FFFFFF;
+  color: #17181a;
 }
 
 .ems-comp-box {
-  background: #161916;
-  border: 1px solid #2A2F2A;
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
   border-radius: 8px;
   padding: 16px;
   display: flex;
@@ -20251,7 +20399,7 @@ article#retail-distribution {
 
 .ems-comp-row span {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(23, 24, 26, 0.58);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -20287,13 +20435,13 @@ article#retail-distribution {
 .ems-kpi-header-content h2 {
   font-size: 22px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: #17181a;
   margin: 0 0 8px;
 }
 
 .ems-kpi-header-content p {
   font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(23, 24, 26, 0.65);
   margin: 0;
   max-width: 640px;
 }
@@ -20308,12 +20456,12 @@ article#retail-distribution {
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 14px;
   padding-top: 20px;
-  border-top: 1px solid #1F231F;
+  border-top: 1px solid #e6e1d5;
 }
 
 .ems-kpi-pill-metric {
-  background: #141614;
-  border: 1px solid #232723;
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
   border-radius: 8px;
   padding: 14px 16px;
   display: flex;
@@ -20323,7 +20471,7 @@ article#retail-distribution {
 
 .ems-kpi-pill-metric .lbl {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(23, 24, 26, 0.58);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -20331,12 +20479,12 @@ article#retail-distribution {
 .ems-kpi-pill-metric .val {
   font-size: 20px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: #17181a;
 }
 
 .ems-kpi-pill-metric small {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(23, 24, 26, 0.58);
 }
 
 .ems-kpi-grid {
@@ -20374,13 +20522,13 @@ article#retail-distribution {
 
 .ems-kpi-badge.status-exceeding {
   background: rgba(16, 185, 129, 0.15);
-  color: #10B981;
+  color: #15803d;
   border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
 .ems-kpi-badge.status-on_track {
   background: rgba(59, 130, 246, 0.15);
-  color: #60A5FA;
+  color: #1d4ed8;
   border: 1px solid rgba(59, 130, 246, 0.35);
 }
 
@@ -20392,7 +20540,7 @@ article#retail-distribution {
 
 .ems-kpi-weight {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(23, 24, 26, 0.58);
 }
 
 .ems-kpi-edit-btn {
@@ -20400,9 +20548,9 @@ article#retail-distribution {
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.6);
-  background: #171A17;
-  border: 1px solid #2B302B;
+  color: rgba(23, 24, 26, 0.60);
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
   padding: 3px 8px;
   border-radius: 4px;
   cursor: pointer;
@@ -20410,14 +20558,14 @@ article#retail-distribution {
 }
 
 .ems-kpi-edit-btn:hover {
-  color: #FFFFFF;
+  color: #17181a;
   border-color: #ff5a36;
 }
 
 .ems-kpi-item-card h4 {
   font-size: 15px;
   font-weight: 600;
-  color: #FFFFFF;
+  color: #17181a;
   margin: 0 0 16px;
   line-height: 1.4;
 }
@@ -20429,7 +20577,7 @@ article#retail-distribution {
 .ems-kpi-bar-bg {
   width: 100%;
   height: 8px;
-  background: #1B1E1B;
+  background: #ffffff;
   border-radius: 9999px;
   overflow: hidden;
   margin-bottom: 6px;
@@ -20453,15 +20601,15 @@ article#retail-distribution {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(23, 24, 26, 0.65);
 }
 
 .ems-kpi-target-row {
   display: flex;
   justify-content: space-between;
   font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.5);
-  border-top: 1px solid #1C201C;
+  color: rgba(23, 24, 26, 0.58);
+  border-top: 1px solid #e6e1d5;
   padding-top: 10px;
   margin-top: auto;
 }
@@ -20469,7 +20617,7 @@ article#retail-distribution {
 .ems-kpi-notes {
   font-size: 11.5px;
   line-height: 1.45;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(23, 24, 26, 0.58);
   margin: 8px 0 0;
   font-style: italic;
 }
@@ -20484,7 +20632,7 @@ article#retail-distribution {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
-  border-bottom: 1px solid #1F231F;
+  border-bottom: 1px solid #e6e1d5;
   padding-bottom: 14px;
 }
 
@@ -20497,13 +20645,13 @@ article#retail-distribution {
 .ems-head-title h3 {
   font-size: 18px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: #17181a;
   margin: 0;
 }
 
 .ems-review-count {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(23, 24, 26, 0.58);
 }
 
 .ems-reviews-timeline {
@@ -20513,8 +20661,8 @@ article#retail-distribution {
 }
 
 .ems-review-entry {
-  background: #141714;
-  border: 1px solid #242924;
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
   border-radius: 8px;
   padding: 18px 20px;
   display: grid;
@@ -20526,7 +20674,7 @@ article#retail-distribution {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  border-right: 1px solid #232723;
+  border-right: 1px solid #e6e1d5;
   padding-right: 18px;
 }
 
@@ -20546,13 +20694,13 @@ article#retail-distribution {
 .ems-rating-num {
   font-size: 11.5px;
   font-weight: 700;
-  color: #FBBF24;
+  color: #b45309;
   margin-left: 4px;
 }
 
 .ems-reviewer-name {
   font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(23, 24, 26, 0.58);
 }
 
 .ems-review-body {
@@ -20577,7 +20725,7 @@ article#retail-distribution {
 .ems-rev-section p {
   font-size: 13px;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.8);
+  color: #17181a;
   margin: 0;
 }
 
@@ -20598,13 +20746,13 @@ article#retail-distribution {
 .ems-admin-header-row h2 {
   font-size: 22px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: #17181a;
   margin: 0 0 6px;
 }
 
 .ems-admin-header-row p {
   font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(23, 24, 26, 0.65);
   margin: 0;
   max-width: 640px;
 }
@@ -20613,7 +20761,7 @@ article#retail-distribution {
   display: flex;
   gap: 14px;
   flex-wrap: wrap;
-  border-top: 1px solid #1F231F;
+  border-top: 1px solid #e6e1d5;
   padding-top: 18px;
 }
 
@@ -20621,8 +20769,8 @@ article#retail-distribution {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #090A09;
-  border: 1px solid #232723;
+  background: #f6f3eb;
+  border: 1px solid #e6e1d5;
   padding: 8px 14px;
   border-radius: 6px;
   flex: 1;
@@ -20633,7 +20781,7 @@ article#retail-distribution {
   background: transparent;
   border: none;
   outline: none;
-  color: #FFFFFF;
+  color: #17181a;
   font-size: 13px;
   width: 100%;
 }
@@ -20647,8 +20795,8 @@ article#retail-distribution {
 /* ── EMS Tables ── */
 .ems-table-container {
   overflow-x: auto;
-  background: #101210;
-  border: 1px solid #222622;
+  background: #f6f3eb;
+  border: 1px solid #e6e1d5;
   border-radius: 10px;
 }
 
@@ -20660,11 +20808,11 @@ article#retail-distribution {
 }
 
 .ems-table th {
-  background: #141714;
-  color: rgba(255, 255, 255, 0.7);
+  background: #ffffff;
+  color: rgba(23, 24, 26, 0.70);
   font-weight: 600;
   padding: 12px 18px;
-  border-bottom: 1px solid #222622;
+  border-bottom: 1px solid #e6e1d5;
   font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -20673,8 +20821,8 @@ article#retail-distribution {
 
 .ems-table td {
   padding: 14px 18px;
-  border-bottom: 1px solid #1C201C;
-  color: rgba(255, 255, 255, 0.85);
+  border-bottom: 1px solid #e6e1d5;
+  color: #17181a;
   vertical-align: middle;
 }
 
@@ -20692,7 +20840,7 @@ article#retail-distribution {
   width: 38px;
   height: 38px;
   border-radius: 8px;
-  background: #252A25;
+  background: #ffffff;
   color: #ff5a36;
   font-weight: 700;
   font-size: 13px;
@@ -20709,12 +20857,12 @@ article#retail-distribution {
 
 .ems-cell-info strong {
   font-size: 13.5px;
-  color: #FFFFFF;
+  color: #17181a;
 }
 
 .ems-cell-email {
   font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(23, 24, 26, 0.58);
 }
 
 .ems-cell-badge {
@@ -20731,13 +20879,13 @@ article#retail-distribution {
 
 .ems-cell-desig {
   font-size: 12.5px;
-  color: #FFFFFF;
+  color: #17181a;
   font-weight: 500;
 }
 
 .ems-supervisor-cell {
   font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(23, 24, 26, 0.70);
 }
 
 .ems-score-cell {
@@ -20755,7 +20903,7 @@ article#retail-distribution {
 
 .ems-status-pill.status-active {
   background: rgba(16, 185, 129, 0.15);
-  color: #10B981;
+  color: #15803d;
   border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
@@ -20771,9 +20919,9 @@ article#retail-distribution {
 }
 
 .ems-action-btn {
-  background: #181B18;
-  border: 1px solid #2B302B;
-  color: rgba(255, 255, 255, 0.8);
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
+  color: #17181a;
   font-size: 11.5px;
   font-weight: 500;
   padding: 4px 10px;
@@ -20783,8 +20931,8 @@ article#retail-distribution {
 }
 
 .ems-action-btn:hover {
-  background: #222722;
-  color: #FFFFFF;
+  background: #ffffff;
+  color: #17181a;
 }
 
 .ems-action-btn.btn-warn:hover {
@@ -20795,7 +20943,7 @@ article#retail-distribution {
 
 .ems-action-btn.btn-reactivate:hover {
   background: rgba(16, 185, 129, 0.15);
-  color: #10B981;
+  color: #15803d;
   border-color: rgba(16, 185, 129, 0.4);
 }
 
@@ -20812,13 +20960,13 @@ article#retail-distribution {
 .ems-attendance-header-card h2 {
   font-size: 22px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: #17181a;
   margin: 0 0 6px;
 }
 
 .ems-attendance-header-card p {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(23, 24, 26, 0.65);
   margin: 0;
 }
 
@@ -20828,8 +20976,8 @@ article#retail-distribution {
 }
 
 .ems-stat-chip {
-  background: #141714;
-  border: 1px solid #242924;
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
   padding: 8px 14px;
   border-radius: 6px;
   display: flex;
@@ -20839,7 +20987,7 @@ article#retail-distribution {
 }
 
 .ems-stat-chip span {
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(23, 24, 26, 0.58);
   text-transform: uppercase;
 }
 
@@ -20849,11 +20997,11 @@ article#retail-distribution {
 
 .ems-workmode-tag {
   font-size: 11.5px;
-  background: #191D19;
-  color: rgba(255, 255, 255, 0.7);
+  background: #ffffff;
+  color: rgba(23, 24, 26, 0.70);
   padding: 3px 8px;
   border-radius: 4px;
-  border: 1px solid #252A25;
+  border: 1px solid #e6e1d5;
 }
 
 /* ── Modals ── */
@@ -20870,14 +21018,14 @@ article#retail-distribution {
 }
 
 .ems-modal-card {
-  background: #111411;
-  border: 1px solid #282D28;
+  background: #f6f3eb;
+  border: 1px solid #e6e1d5;
   border-radius: 12px;
   width: 100%;
   max-width: 600px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 1px 2px rgba(23, 24, 26, 0.06);
 }
 
 .ems-modal-card.modal-sm {
@@ -20889,20 +21037,20 @@ article#retail-distribution {
   justify-content: space-between;
   align-items: center;
   padding: 20px 24px;
-  border-bottom: 1px solid #222622;
+  border-bottom: 1px solid #e6e1d5;
 }
 
 .ems-modal-header h3 {
   font-size: 17px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: #17181a;
   margin: 0;
 }
 
 .ems-modal-close {
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(23, 24, 26, 0.58);
   font-size: 24px;
   cursor: pointer;
   line-height: 1;
@@ -20931,7 +21079,7 @@ article#retail-distribution {
   gap: 12px;
   margin-top: 12px;
   padding-top: 16px;
-  border-top: 1px solid #202420;
+  border-top: 1px solid #e6e1d5;
 }
 
 /* Rating selector */
@@ -20945,19 +21093,19 @@ article#retail-distribution {
   background: transparent;
   border: none;
   font-size: 24px;
-  color: rgba(255, 255, 255, 0.2);
+  color: rgba(23, 24, 26, 0.58);
   cursor: pointer;
   line-height: 1;
   transition: color 100ms ease;
 }
 
 .ems-star-btn.active {
-  color: #FBBF24;
+  color: #b45309;
 }
 
 .ems-star-label {
   font-size: 13px;
-  color: #FBBF24;
+  color: #b45309;
   font-weight: 700;
   margin-left: 6px;
 }
@@ -20975,7 +21123,7 @@ article#retail-distribution {
 
   .ems-review-meta {
     border-right: none;
-    border-bottom: 1px solid #232723;
+    border-bottom: 1px solid #e6e1d5;
     padding-right: 0;
     padding-bottom: 12px;
   }
@@ -21003,8 +21151,8 @@ article#retail-distribution {
 }
 
 .ems-bdi-stat-card {
-  background: #0d100d;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f6f3eb;
+  border: 1px solid rgba(23, 24, 26, 0.12);
   border-radius: 8px;
   padding: 16px 18px;
   display: flex;
@@ -21014,7 +21162,7 @@ article#retail-distribution {
 }
 
 .ems-bdi-stat-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(23, 24, 26, 0.24);
 }
 
 .ems-stat-icon-wrap {
@@ -21025,9 +21173,9 @@ article#retail-distribution {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #d4d4d8;
+  background: rgba(23, 24, 26, 0.024);
+  border: 1px solid rgba(23, 24, 26, 0.12);
+  color: #3f3f3b;
 }
 
 .ems-stat-info {
@@ -21055,7 +21203,7 @@ article#retail-distribution {
 .ems-card-assign-btn {
   background: rgba(255, 90, 54, 0.08);
   border: 1px solid rgba(255, 90, 54, 0.25);
-  color: #ff7a5c;
+  color: #e8421f;
   font-size: 10px;
   font-weight: 500;
   padding: 2px 6px;
@@ -21071,13 +21219,13 @@ article#retail-distribution {
 .ems-card-assign-btn:hover {
   background: rgba(255, 90, 54, 0.18);
   border-color: rgba(255, 90, 54, 0.45);
-  color: #ffffff;
+  color: #17181a;
 }
 
 .ems-card-reset-btn {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #a1a1aa;
+  background: rgba(23, 24, 26, 0.024);
+  border: 1px solid rgba(23, 24, 26, 0.12);
+  color: #6b6b66;
   font-size: 10px;
   font-weight: 500;
   padding: 2px 6px;
@@ -21093,14 +21241,14 @@ article#retail-distribution {
 .ems-card-reset-btn:hover {
   background: rgba(239, 68, 68, 0.15);
   border-color: rgba(239, 68, 68, 0.4);
-  color: #f87171;
+  color: #dc2626;
 }
 
 .ems-stat-label {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #71717a;
+  color: #85847d;
   font-weight: 600;
 }
 
@@ -21113,36 +21261,36 @@ article#retail-distribution {
 .ems-stat-val {
   font-size: 18px;
   font-weight: 600;
-  color: #FFFFFF;
+  color: #17181a;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
 
 .ems-stat-target {
   font-size: 12px;
-  color: #71717a;
+  color: #85847d;
 }
 
 .ems-stat-pct {
   font-size: 11.5px;
   font-weight: 600;
-  color: #a1a1aa;
+  color: #6b6b66;
   margin-left: auto;
 }
 
 .ems-stat-sub {
   font-size: 12px;
-  color: #71717a;
+  color: #85847d;
 }
 
 .ems-stat-caption {
   font-size: 11.5px;
-  color: #71717a;
+  color: #85847d;
 }
 
 .ems-stat-progressbar {
   height: 3px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(23, 24, 26, 0.042);
   border-radius: 999px;
   overflow: hidden;
   margin-top: 6px;
@@ -21161,8 +21309,8 @@ article#retail-distribution {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  background: #101310;
-  border: 1px solid #232823;
+  background: #f6f3eb;
+  border: 1px solid #e6e1d5;
   border-radius: 10px;
   padding: 12px 16px;
 }
@@ -21180,9 +21328,9 @@ article#retail-distribution {
 }
 
 .ems-btn-subtle {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid #262c26;
-  color: rgba(255, 255, 255, 0.82);
+  background: rgba(23, 24, 26, 0.024);
+  border: 1px solid #e6e1d5;
+  color: #17181a;
   border-radius: 6px;
   padding: 8px 12px;
   font-size: 12px;
@@ -21195,16 +21343,16 @@ article#retail-distribution {
 }
 
 .ems-btn-subtle:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(23, 24, 26, 0.048);
   border-color: #384238;
-  color: #FFFFFF;
+  color: #17181a;
 }
 
 /* 3. Sub-Nav (Clean Executive Matte Tabs with Touch Scroll) */
 .ems-bdi-subnav {
   display: flex;
   gap: 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(23, 24, 26, 0.12);
   padding-bottom: 10px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -21218,7 +21366,7 @@ article#retail-distribution {
 .ems-subnav-btn {
   background: transparent;
   border: 1px solid transparent;
-  color: #a1a1aa;
+  color: #6b6b66;
   padding: 8px 14px;
   font-size: 12.5px;
   font-weight: 500;
@@ -21233,24 +21381,24 @@ article#retail-distribution {
 }
 
 .ems-subnav-btn:hover {
-  color: #f4f4f5;
-  background: rgba(255, 255, 255, 0.04);
+  color: #2a2a27;
+  background: rgba(23, 24, 26, 0.024);
 }
 
 .ems-subnav-btn.active {
-  color: #ffffff;
-  background: #181d18;
-  border-color: rgba(255, 255, 255, 0.12);
+  color: #17181a;
+  background: #ffffff;
+  border-color: rgba(23, 24, 26, 0.18);
 }
 
 .ems-count-pill {
-  background: rgba(255, 255, 255, 0.06);
-  color: #d4d4d8;
+  background: rgba(23, 24, 26, 0.036);
+  color: #3f3f3b;
   font-size: 11px;
   font-weight: 600;
   padding: 2px 7px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(23, 24, 26, 0.12);
 }
 
 .ems-badge-hot {
@@ -21261,8 +21409,8 @@ article#retail-distribution {
 .ems-pipeline-container,
 .ems-checklist-container,
 .ems-playbook-container {
-  background: #101310;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f6f3eb;
+  border: 1px solid rgba(23, 24, 26, 0.12);
   border-radius: 12px;
   padding: 22px;
   display: flex;
@@ -21296,14 +21444,14 @@ article#retail-distribution {
 .ems-subview-title {
   font-size: 16px;
   font-weight: 600;
-  color: #f4f4f5;
+  color: #2a2a27;
   margin: 0 0 4px 0;
   letter-spacing: -0.01em;
 }
 
 .ems-subview-desc {
   font-size: 12.5px;
-  color: #a1a1aa;
+  color: #6b6b66;
   margin: 0;
   max-width: 680px;
   line-height: 1.5;
@@ -21317,8 +21465,8 @@ article#retail-distribution {
 }
 
 .ems-lead-card {
-  background: #141714;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #ffffff;
+  border: 1px solid rgba(23, 24, 26, 0.12);
   border-radius: 8px;
   padding: 16px;
   display: flex;
@@ -21329,28 +21477,28 @@ article#retail-distribution {
 }
 
 .ems-lead-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
-  background: #161a16;
+  border-color: rgba(23, 24, 26, 0.24);
+  background: #ffffff;
 }
 
 .ems-lead-card.lead-card-won {
   border-color: rgba(52, 211, 153, 0.35);
-  background: #121612;
+  background: #ffffff;
 }
 
 .ems-lead-card.lead-card-pending-approval {
   border-color: rgba(245, 158, 11, 0.35);
-  background: #151612;
+  background: #ffffff;
 }
 
 .ems-lead-card.lead-card-pending-edit {
   border-color: rgba(168, 85, 247, 0.35);
-  background: #151318;
+  background: #ffffff;
 }
 
 .ems-lead-card.lead-card-pending-delete {
   border-color: rgba(239, 68, 68, 0.35);
-  background: #171212;
+  background: #ffffff;
 }
 
 .ems-lead-card-top {
@@ -21368,7 +21516,7 @@ article#retail-distribution {
 .ems-lead-client {
   font-size: 15px;
   font-weight: 600;
-  color: #f4f4f5;
+  color: #2a2a27;
   margin: 0;
   letter-spacing: -0.01em;
   word-break: break-word;
@@ -21376,7 +21524,7 @@ article#retail-distribution {
 
 .ems-lead-contact {
   font-size: 12px;
-  color: #a1a1aa;
+  color: #6b6b66;
   display: block;
   margin-top: 2px;
 }
@@ -21397,9 +21545,9 @@ article#retail-distribution {
 .ems-lead-btn-action {
   width: 28px;
   height: 28px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #a1a1aa;
+  background: rgba(23, 24, 26, 0.024);
+  border: 1px solid rgba(23, 24, 26, 0.12);
+  color: #6b6b66;
   border-radius: 5px;
   cursor: pointer;
   display: inline-flex;
@@ -21409,13 +21557,13 @@ article#retail-distribution {
 }
 
 .ems-lead-btn-action:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
+  color: #17181a;
+  background: rgba(23, 24, 26, 0.060);
+  border-color: rgba(23, 24, 26, 0.30);
 }
 
 .ems-lead-btn-action.btn-danger:hover {
-  color: #f87171;
+  color: #dc2626;
   background: rgba(239, 68, 68, 0.12);
   border-color: rgba(239, 68, 68, 0.3);
 }
@@ -21451,19 +21599,19 @@ article#retail-distribution {
 
 .stage-amber {
   background: rgba(245, 158, 11, 0.1);
-  color: #fcd34d;
+  color: #b45309;
   border: 1px solid rgba(245, 158, 11, 0.22);
 }
 
 .stage-emerald {
   background: rgba(34, 197, 94, 0.1);
-  color: #86efac;
+  color: #15803d;
   border: 1px solid rgba(34, 197, 94, 0.25);
 }
 
 .stage-pending {
   background: rgba(245, 158, 11, 0.1);
-  color: #fcd34d;
+  color: #b45309;
   border: 1px solid rgba(245, 158, 11, 0.25);
 }
 
@@ -21487,12 +21635,12 @@ article#retail-distribution {
   padding: 2px 7px;
   border-radius: 4px;
   background: rgba(245, 158, 11, 0.15);
-  color: #fcd34d;
+  color: #b45309;
   border: 1px solid rgba(245, 158, 11, 0.25);
 }
 
 .ems-lead-approval-panel {
-  background: #181b18;
+  background: #ffffff;
   border: 1px dashed rgba(245, 158, 11, 0.3);
   border-radius: 6px;
   padding: 10px 12px;
@@ -21502,12 +21650,12 @@ article#retail-distribution {
 }
 
 .ems-lead-approval-panel.panel-danger {
-  background: #1a1515;
+  background: #ffffff;
   border-color: rgba(239, 68, 68, 0.3);
 }
 
 .ems-lead-approval-panel.panel-edit {
-  background: #17151a;
+  background: #ffffff;
   border-color: rgba(168, 85, 247, 0.3);
 }
 
@@ -21552,7 +21700,7 @@ article#retail-distribution {
 
 .ems-pending-edit-diff {
   background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(23, 24, 26, 0.10);
   border-radius: 4px;
   padding: 6px 8px;
   margin: 2px 0;
@@ -21569,7 +21717,7 @@ article#retail-distribution {
 .ems-approval-commission-pill {
   font-size: 11.5px;
   font-weight: 600;
-  color: #86efac;
+  color: #15803d;
   background: rgba(34, 197, 94, 0.1);
   border: 1px solid rgba(34, 197, 94, 0.2);
   padding: 2px 6px;
@@ -21579,7 +21727,7 @@ article#retail-distribution {
 
 .ems-approval-panel-note {
   font-size: 11.5px;
-  color: #a1a1aa;
+  color: #6b6b66;
   margin: 0;
   line-height: 1.4;
 }
@@ -21608,15 +21756,15 @@ article#retail-distribution {
 
 .ems-btn-approve-deal:hover {
   background: #16a34a;
-  color: #ffffff;
+  color: #17181a;
 }
 
 .ems-btn-reject-deal {
-  background: rgba(255, 255, 255, 0.04);
-  color: #d4d4d8;
+  background: rgba(23, 24, 26, 0.024);
+  color: #3f3f3b;
   font-size: 11.5px;
   font-weight: 500;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(23, 24, 26, 0.18);
   border-radius: 5px;
   padding: 6px 10px;
   cursor: pointer;
@@ -21628,7 +21776,7 @@ article#retail-distribution {
 
 .ems-btn-reject-deal:hover {
   background: rgba(239, 68, 68, 0.12);
-  color: #f87171;
+  color: #dc2626;
   border-color: rgba(239, 68, 68, 0.3);
 }
 
@@ -21637,7 +21785,7 @@ article#retail-distribution {
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  color: #fcd34d;
+  color: #b45309;
   background: rgba(245, 158, 11, 0.08);
   padding: 4px 8px;
   border-radius: 4px;
@@ -21659,32 +21807,32 @@ article#retail-distribution {
   font-size: 11.5px;
   padding: 3px 7px;
   border-radius: 4px;
-  background: #1a1e1a;
-  color: #d4d4d8;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #ffffff;
+  color: #3f3f3b;
+  border: 1px solid rgba(23, 24, 26, 0.11);
 }
 
 .ems-lead-value-badge {
   margin-left: auto;
   font-size: 12px;
   font-weight: 600;
-  color: #f4f4f5;
-  background: #1b201b;
+  color: #2a2a27;
+  background: #ffffff;
   padding: 3px 8px;
   border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(23, 24, 26, 0.15);
   font-family: ui-monospace, SFMono-Regular, monospace;
 }
 
 .ems-lead-notes {
   font-size: 12px;
-  color: #d4d4d8;
+  color: #3f3f3b;
   line-height: 1.45;
   margin: 0;
-  background: #111411;
+  background: #f6f3eb;
   padding: 9px 11px;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(23, 24, 26, 0.10);
 }
 
 /* Verified Complete Won Banner */
@@ -21694,7 +21842,7 @@ article#retail-distribution {
   border-radius: 6px;
   padding: 8px 10px;
   font-size: 11.5px;
-  color: #86efac;
+  color: #15803d;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -21706,7 +21854,7 @@ article#retail-distribution {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(23, 24, 26, 0.10);
   padding-top: 10px;
   margin-top: auto;
 }
@@ -21716,7 +21864,7 @@ article#retail-distribution {
   align-items: center;
   gap: 6px;
   font-size: 11.5px;
-  color: #a1a1aa;
+  color: #6b6b66;
 }
 
 .ems-stage-control-group {
@@ -21729,7 +21877,7 @@ article#retail-distribution {
 .ems-stage-select-label {
   font-size: 11px;
   text-transform: uppercase;
-  color: #71717a;
+  color: #85847d;
   font-weight: 600;
   letter-spacing: 0.04em;
 }
@@ -21758,15 +21906,15 @@ article#retail-distribution {
 }
 
 .ems-stage-dropdown-menu option {
-  background: #111411;
-  color: #ffffff;
+  background: #f6f3eb;
+  color: #17181a;
   font-weight: 500;
 }
 
 .ems-stage-dropdown-menu:hover,
 .ems-stage-dropdown-menu:focus {
   filter: brightness(1.1);
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: rgba(23, 24, 26, 0.45);
   box-shadow: none !important;
 }
 
@@ -21870,7 +22018,7 @@ article#retail-distribution {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: #10B981;
+  color: #15803d;
   text-transform: uppercase;
 }
 
@@ -21885,8 +22033,8 @@ article#retail-distribution {
   display: flex;
   align-items: center;
   gap: 14px;
-  background: #161a16;
-  border: 1px solid #283028;
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
   border-radius: 8px;
   padding: 8px 14px;
 }
@@ -21899,7 +22047,7 @@ article#retail-distribution {
 
 .ems-progress-lbl {
   font-size: 10.5px;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(23, 24, 26, 0.58);
   text-transform: uppercase;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -21913,7 +22061,7 @@ article#retail-distribution {
 
 .ems-pct-sub {
   font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(23, 24, 26, 0.58);
 }
 
 .ems-progress-bar-wrap {
@@ -21922,15 +22070,15 @@ article#retail-distribution {
 
 .ems-bar-track {
   height: 6px;
-  background: #222822;
+  background: #ffffff;
   border-radius: 3px;
   overflow: hidden;
 }
 
 /* Day-by-Day Workflow Calendar Navigation */
 .ems-day-nav-card {
-  background: #141814;
-  border: 1px solid #242c24;
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
   border-radius: 8px;
   padding: 12px 14px;
   margin-bottom: 12px;
@@ -21954,13 +22102,13 @@ article#retail-distribution {
 
 .ems-day-title-text {
   font-size: 13px;
-  color: #FFFFFF;
+  color: #17181a;
 }
 
 .ems-badge-today {
   background: rgba(16, 185, 129, 0.15);
   border: 1px solid rgba(16, 185, 129, 0.35);
-  color: #34d399;
+  color: #15803d;
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
@@ -21970,9 +22118,9 @@ article#retail-distribution {
 }
 
 .ems-badge-past {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #a1a1aa;
+  background: rgba(23, 24, 26, 0.030);
+  border: 1px solid rgba(23, 24, 26, 0.15);
+  color: #6b6b66;
   font-size: 10px;
   font-weight: 500;
   padding: 2px 6px;
@@ -21982,7 +22130,7 @@ article#retail-distribution {
 .ems-badge-future {
   background: rgba(59, 130, 246, 0.12);
   border: 1px solid rgba(59, 130, 246, 0.3);
-  color: #60a5fa;
+  color: #1d4ed8;
   font-size: 10px;
   font-weight: 500;
   padding: 2px 6px;
@@ -21999,8 +22147,8 @@ article#retail-distribution {
 .ems-day-stepper {
   display: inline-flex;
   align-items: center;
-  background: #192019;
-  border: 1px solid #283428;
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
   border-radius: 6px;
   overflow: hidden;
 }
@@ -22008,7 +22156,7 @@ article#retail-distribution {
 .ems-stepper-btn {
   background: transparent;
   border: none;
-  color: #a1a1aa;
+  color: #6b6b66;
   padding: 5px 8px;
   cursor: pointer;
   display: flex;
@@ -22018,16 +22166,16 @@ article#retail-distribution {
 }
 
 .ems-stepper-btn:hover {
-  background: #242e24;
-  color: #FFFFFF;
+  background: #ffffff;
+  color: #17181a;
 }
 
 .ems-stepper-today-btn {
   background: transparent;
   border: none;
-  border-left: 1px solid #283428;
-  border-right: 1px solid #283428;
-  color: #d4d4d8;
+  border-left: 1px solid #e6e1d5;
+  border-right: 1px solid #e6e1d5;
+  color: #3f3f3b;
   font-size: 11px;
   font-weight: 600;
   padding: 5px 10px;
@@ -22037,8 +22185,8 @@ article#retail-distribution {
 
 .ems-stepper-today-btn:hover,
 .ems-stepper-today-btn.active {
-  background: #242e24;
-  color: #FFFFFF;
+  background: #ffffff;
+  color: #17181a;
 }
 
 .ems-date-picker-wrap {
@@ -22046,9 +22194,9 @@ article#retail-distribution {
 }
 
 .ems-date-input {
-  background: #192019;
-  border: 1px solid #283428;
-  color: #d4d4d8;
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
+  color: #3f3f3b;
   font-size: 11px;
   padding: 4px 8px;
   border-radius: 6px;
@@ -22062,9 +22210,9 @@ article#retail-distribution {
 }
 
 .ems-all-days-btn {
-  background: #192019;
-  border: 1px solid #283428;
-  color: #a1a1aa;
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
+  color: #6b6b66;
   font-size: 11px;
   font-weight: 500;
   padding: 5px 9px;
@@ -22075,8 +22223,8 @@ article#retail-distribution {
 
 .ems-all-days-btn:hover,
 .ems-all-days-btn.active {
-  background: #242e24;
-  color: #FFFFFF;
+  background: #ffffff;
+  color: #17181a;
   border-color: #3e4e3e;
 }
 
@@ -22098,8 +22246,8 @@ article#retail-distribution {
 }
 
 .ems-week-day-btn {
-  background: #192019;
-  border: 1px solid #263226;
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
   border-radius: 6px;
   padding: 6px 4px;
   display: flex;
@@ -22113,38 +22261,38 @@ article#retail-distribution {
 }
 
 .ems-week-day-btn:hover {
-  background: #202820;
+  background: #ffffff;
   border-color: #384838;
 }
 
 .ems-week-day-btn.selected {
-  background: #232c23;
+  background: #ffffff;
   border-color: #ff5a36;
 }
 
 .ems-week-day-btn.is-today .ems-week-day-num {
-  color: #34d399;
+  color: #15803d;
   font-weight: 700;
 }
 
 .ems-week-day-name {
   font-size: 10px;
   text-transform: uppercase;
-  color: #71717a;
+  color: #85847d;
   font-weight: 600;
   letter-spacing: 0.04em;
 }
 
 .ems-week-day-num {
   font-size: 13px;
-  color: #FFFFFF;
+  color: #17181a;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .ems-week-day-status {
   font-size: 10px;
-  color: #a1a1aa;
+  color: #6b6b66;
   font-variant-numeric: tabular-nums;
 }
 
@@ -22155,8 +22303,8 @@ article#retail-distribution {
   align-items: center;
   justify-content: center;
   padding: 36px 20px;
-  background: #141814;
-  border: 1px dashed #283228;
+  background: #ffffff;
+  border: 1px dashed #e6e1d5;
   border-radius: 8px;
   margin-top: 8px;
 }
@@ -22169,8 +22317,8 @@ article#retail-distribution {
   gap: 12px;
   flex-wrap: wrap;
   padding: 8px 0;
-  border-top: 1px solid #1c221c;
-  border-bottom: 1px solid #1c221c;
+  border-top: 1px solid #e6e1d5;
+  border-bottom: 1px solid #e6e1d5;
 }
 
 .ems-workflow-pills {
@@ -22181,9 +22329,9 @@ article#retail-distribution {
 }
 
 .ems-wf-filter-pill {
-  background: #141814;
-  border: 1px solid #262c26;
-  color: rgba(255, 255, 255, 0.65);
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
+  color: rgba(23, 24, 26, 0.65);
   font-size: 11.5px;
   font-weight: 600;
   padding: 5px 11px;
@@ -22196,14 +22344,14 @@ article#retail-distribution {
 }
 
 .ems-wf-filter-pill:hover {
-  background: #1c221c;
-  color: #FFFFFF;
+  background: #ffffff;
+  color: #17181a;
 }
 
 .ems-wf-filter-pill.active {
-  background: #202720;
+  background: #ffffff;
   border-color: #384538;
-  color: #FFFFFF;
+  color: #17181a;
   font-weight: 700;
 }
 
@@ -22212,7 +22360,7 @@ article#retail-distribution {
 }
 
 .ems-wf-filter-pill.pill-completed {
-  color: #10B981;
+  color: #15803d;
 }
 
 .ems-workflow-quick-actions {
@@ -22225,7 +22373,7 @@ article#retail-distribution {
 .ems-link-btn {
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(23, 24, 26, 0.58);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -22252,22 +22400,22 @@ article#retail-distribution {
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  background: #141814;
-  border: 1px solid #242a24;
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
   border-radius: 8px;
   padding: 14px 16px;
   transition: background 120ms ease, border-color 120ms ease;
 }
 
 .ems-checklist-row:hover {
-  background: #181d18;
+  background: #ffffff;
   border-color: #353f35;
 }
 
 .ems-checklist-row.task-completed {
   opacity: 0.62;
-  background: #111411;
-  border-color: #1d231d;
+  background: #f6f3eb;
+  border-color: #e6e1d5;
 }
 
 .ems-check-box {
@@ -22295,7 +22443,7 @@ article#retail-distribution {
 
 .ems-task-notes-text {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(23, 24, 26, 0.58);
   line-height: 1.45;
   margin: 4px 0 0 0;
 }
@@ -22324,20 +22472,20 @@ article#retail-distribution {
 
 .priority-high {
   background: rgba(245, 158, 11, 0.15);
-  color: #fbbf24;
+  color: #b45309;
   border: 1px solid rgba(245, 158, 11, 0.35);
 }
 
 .priority-normal {
-  background: #1b201b;
-  color: rgba(255, 255, 255, 0.6);
-  border: 1px solid #283028;
+  background: #ffffff;
+  color: rgba(23, 24, 26, 0.60);
+  border: 1px solid #e6e1d5;
 }
 
 .ems-task-del-btn {
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(23, 24, 26, 0.58);
   cursor: pointer;
   padding: 4px;
   border-radius: 4px;
@@ -22355,7 +22503,7 @@ article#retail-distribution {
 /* EOD Handover Banner */
 .ems-eod-handover-banner {
   background: linear-gradient(180deg, #151915 0%, #111411 100%);
-  border: 1px solid #283228;
+  border: 1px solid #e6e1d5;
   border-radius: 10px;
   padding: 16px 20px;
   display: flex;
@@ -22387,7 +22535,7 @@ article#retail-distribution {
 }
 
 .ems-eod-title {
-  color: #FFFFFF;
+  color: #17181a;
   font-size: 14px;
   font-weight: 700;
   display: block;
@@ -22396,7 +22544,7 @@ article#retail-distribution {
 
 .ems-eod-desc {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(23, 24, 26, 0.60);
   line-height: 1.45;
   margin: 0;
 }
@@ -22411,8 +22559,8 @@ article#retail-distribution {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  background: #141814;
-  border: 1px solid #242a24;
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
   border-radius: 8px;
   padding: 14px;
 }
@@ -22426,7 +22574,7 @@ article#retail-distribution {
 .ems-eod-stat-box .lbl {
   font-size: 10.5px;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(23, 24, 26, 0.58);
   font-weight: 600;
   letter-spacing: 0.05em;
 }
@@ -22438,12 +22586,12 @@ article#retail-distribution {
 
 .ems-eod-stat-box small {
   font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(23, 24, 26, 0.58);
 }
 
 .ems-time-badge {
   font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(23, 24, 26, 0.60);
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -22452,11 +22600,11 @@ article#retail-distribution {
 .ems-cat-badge {
   font-size: 11px;
   font-weight: 600;
-  background: #1f251f;
+  background: #ffffff;
   color: #ff5a36;
   padding: 2px 7px;
   border-radius: 4px;
-  border: 1px solid #2b332b;
+  border: 1px solid #e6e1d5;
 }
 
 /* 7. Playbook & Scripts */
@@ -22466,9 +22614,9 @@ article#retail-distribution {
   gap: 6px;
   font-size: 12px;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.85);
-  background: #1a1e1a;
-  border: 1px solid #2a312a;
+  color: #17181a;
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
   padding: 6px 12px;
   border-radius: 6px;
 }
@@ -22480,8 +22628,8 @@ article#retail-distribution {
 }
 
 .ems-playbook-card {
-  background: #141814;
-  border: 1px solid #262c26;
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
   border-radius: 10px;
   padding: 18px;
   display: flex;
@@ -22506,8 +22654,8 @@ article#retail-distribution {
 .ems-channel-tag {
   font-size: 10.5px;
   font-weight: 700;
-  background: #1f251f;
-  color: #10B981;
+  background: #ffffff;
+  color: #15803d;
   padding: 2px 6px;
   border-radius: 3px;
   border: 1px solid rgba(16, 185, 129, 0.25);
@@ -22516,24 +22664,24 @@ article#retail-distribution {
 .ems-corridor-tag {
   font-size: 10.5px;
   font-weight: 600;
-  background: #191d19;
-  color: rgba(255, 255, 255, 0.6);
+  background: #ffffff;
+  color: rgba(23, 24, 26, 0.60);
   padding: 2px 6px;
   border-radius: 3px;
-  border: 1px solid #272f27;
+  border: 1px solid #e6e1d5;
 }
 
 .ems-script-title {
   font-size: 15px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: #17181a;
   margin: 0;
 }
 
 .ems-copy-btn {
-  background: #1f251f;
-  border: 1px solid #303830;
-  color: rgba(255, 255, 255, 0.85);
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
+  color: #17181a;
   font-size: 12px;
   font-weight: 600;
   padding: 6px 12px;
@@ -22548,18 +22696,18 @@ article#retail-distribution {
 
 .ems-copy-btn:hover {
   border-color: #ff5a36;
-  color: #FFFFFF;
+  color: #17181a;
 }
 
 .ems-copy-btn.btn-copied {
   background: rgba(16, 185, 129, 0.2);
   border-color: #10B981;
-  color: #10B981;
+  color: #15803d;
 }
 
 .ems-script-body {
-  background: #0c0e0c;
-  border: 1px solid #1c221c;
+  background: #f6f3eb;
+  border: 1px solid #e6e1d5;
   border-radius: 6px;
   padding: 14px;
 }
@@ -22567,7 +22715,7 @@ article#retail-distribution {
 .ems-script-pre {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.82);
+  color: #17181a;
   line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-word;
@@ -22603,14 +22751,14 @@ article#retail-distribution {
   gap: 8px;
   font-size: 13px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: #17181a;
 }
 
 .ems-assignee-select {
-  background: #0d100d;
+  background: #f6f3eb;
   border: 1px solid rgba(255, 90, 54, 0.5);
   border-radius: 6px;
-  color: #FFFFFF;
+  color: #17181a;
   padding: 10px 14px;
   font-size: 13.5px;
   font-weight: 600;
@@ -22626,7 +22774,7 @@ article#retail-distribution {
 
 .ems-field-hint {
   font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(23, 24, 26, 0.60);
   line-height: 1.4;
 }
 
@@ -22661,8 +22809,8 @@ article#retail-distribution {
 
 /* ── 24-Hour Live Operational Clock & Attendance Strip ── */
 .ems-clock24-strip {
-  background: #0f120f;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f6f3eb;
+  border: 1px solid rgba(23, 24, 26, 0.12);
   border-radius: 8px;
   padding: 12px 18px;
   display: flex;
@@ -22691,7 +22839,7 @@ article#retail-distribution {
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #ff7a5c;
+  color: #e8421f;
   text-transform: uppercase;
 }
 
@@ -22704,7 +22852,7 @@ article#retail-distribution {
 .ems-clock24-time {
   font-size: 24px;
   font-weight: 700;
-  color: #ffffff;
+  color: #17181a;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -22714,7 +22862,7 @@ article#retail-distribution {
 .ems-clock24-zone {
   font-size: 11px;
   font-weight: 600;
-  color: #71717a;
+  color: #85847d;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -22722,12 +22870,12 @@ article#retail-distribution {
 .ems-clock24-sep {
   width: 1px;
   height: 20px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(23, 24, 26, 0.060);
 }
 
 .ems-clock24-date {
   font-size: 12.5px;
-  color: #a1a1aa;
+  color: #6b6b66;
 }
 
 .ems-clock24-right {
@@ -22742,10 +22890,10 @@ article#retail-distribution {
   align-items: center;
   gap: 7px;
   font-size: 12px;
-  color: #d4d4d8;
+  color: #3f3f3b;
   padding: 5px 11px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(23, 24, 26, 0.018);
+  border: 1px solid rgba(23, 24, 26, 0.12);
   border-radius: 6px;
 }
 
@@ -22759,9 +22907,9 @@ article#retail-distribution {
 }
 
 .ems-clock-in-btn {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #e4e4e7;
+  background: rgba(23, 24, 26, 0.024);
+  border: 1px solid rgba(23, 24, 26, 0.15);
+  color: #2a2a27;
   font-size: 12px;
   font-weight: 500;
   padding: 6px 12px;
@@ -22774,15 +22922,15 @@ article#retail-distribution {
 }
 
 .ems-clock-in-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  background: rgba(23, 24, 26, 0.048);
+  border-color: rgba(23, 24, 26, 0.30);
+  color: #17181a;
 }
 
 .ems-clock-in-btn.active {
   background: rgba(16, 185, 129, 0.12);
   border-color: rgba(16, 185, 129, 0.35);
-  color: #10b981;
+  color: #15803d;
 }
 
 /* ── Remote Attendance Punch Components ── */
@@ -22802,19 +22950,19 @@ article#retail-distribution {
 .ems-remote-punch-btn.clock-in {
   background: rgba(16, 185, 129, 0.12);
   border: 1px solid rgba(16, 185, 129, 0.35);
-  color: #10b981;
+  color: #15803d;
 }
 
 .ems-remote-punch-btn.clock-in:hover {
   background: rgba(16, 185, 129, 0.22);
   border-color: rgba(16, 185, 129, 0.6);
-  color: #34d399;
+  color: #15803d;
 }
 
 .ems-remote-punch-btn.clock-out {
   background: rgba(255, 90, 54, 0.12);
   border: 1px solid rgba(255, 90, 54, 0.35);
-  color: #ff7a5c;
+  color: #e8421f;
 }
 
 .ems-remote-punch-btn.clock-out:hover {
@@ -22824,14 +22972,14 @@ article#retail-distribution {
 }
 
 .ems-remote-punch-btn.reclock {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #a1a1aa;
+  background: rgba(23, 24, 26, 0.030);
+  border: 1px solid rgba(23, 24, 26, 0.15);
+  color: #6b6b66;
 }
 
 .ems-remote-punch-btn.reclock:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background: rgba(23, 24, 26, 0.060);
+  color: #17181a;
 }
 
 .ems-shift-badge-active {
@@ -22840,7 +22988,7 @@ article#retail-distribution {
   gap: 6px;
   font-size: 11px;
   font-weight: 500;
-  color: #34d399;
+  color: #15803d;
   background: rgba(16, 185, 129, 0.08);
   border: 1px solid rgba(16, 185, 129, 0.2);
   padding: 4px 9px;
@@ -22853,9 +23001,9 @@ article#retail-distribution {
   gap: 6px;
   font-size: 11px;
   font-weight: 500;
-  color: #a1a1aa;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #6b6b66;
+  background: rgba(23, 24, 26, 0.024);
+  border: 1px solid rgba(23, 24, 26, 0.12);
   padding: 4px 9px;
   border-radius: 5px;
 }
@@ -22863,8 +23011,8 @@ article#retail-distribution {
 .ems-remote-attendance-card {
   padding: 20px 24px;
   margin-bottom: 20px;
-  background: #0f120f;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f6f3eb;
+  border: 1px solid rgba(23, 24, 26, 0.12);
   border-radius: 8px;
 }
 
@@ -22874,15 +23022,15 @@ article#retail-distribution {
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(23, 24, 26, 0.10);
 }
 
 .ems-remote-time-badge {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(23, 24, 26, 0.024);
+  border: 1px solid rgba(23, 24, 26, 0.12);
   padding: 8px 14px;
   border-radius: 6px;
 }
@@ -22926,8 +23074,8 @@ article#retail-distribution {
 }
 
 .ems-supervisor-approvals-section {
-  background: #111411;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f6f3eb;
+  border: 1px solid rgba(23, 24, 26, 0.12);
   border-radius: 8px;
   padding: 20px;
 }
@@ -22938,8 +23086,8 @@ article#retail-distribution {
   align-items: center;
   justify-content: center;
   padding: 40px 20px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px dashed rgba(255, 255, 255, 0.08);
+  background: rgba(23, 24, 26, 0.012);
+  border: 1px dashed rgba(23, 24, 26, 0.12);
   border-radius: 6px;
   margin-top: 14px;
 }
@@ -22952,8 +23100,8 @@ article#retail-distribution {
 }
 
 .ems-supervisor-approval-card {
-  background: #151915;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #ffffff;
+  border: 1px solid rgba(23, 24, 26, 0.12);
   border-radius: 8px;
   padding: 16px;
   display: flex;
@@ -22963,7 +23111,7 @@ article#retail-distribution {
 }
 
 .ems-supervisor-approval-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(23, 24, 26, 0.24);
 }
 
 .ems-approval-card-top {
@@ -22978,9 +23126,9 @@ article#retail-distribution {
   align-items: center;
   gap: 6px;
   font-size: 11.5px;
-  color: #d4d4d8;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #3f3f3b;
+  background: rgba(23, 24, 26, 0.030);
+  border: 1px solid rgba(23, 24, 26, 0.12);
   padding: 3px 8px;
   border-radius: 4px;
 }
@@ -23006,15 +23154,15 @@ article#retail-distribution {
 }
 
 .ems-supervised-team-card {
-  background: #111411;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f6f3eb;
+  border: 1px solid rgba(23, 24, 26, 0.12);
   border-radius: 8px;
   padding: 20px;
 }
 
 .ems-intern-card-summary {
-  background: #151915;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #ffffff;
+  border: 1px solid rgba(23, 24, 26, 0.12);
   border-radius: 6px;
   padding: 14px 16px;
   margin-top: 12px;
@@ -23030,8 +23178,8 @@ article#retail-distribution {
    EMS: Clean Work Schedule & Attendance Section (Zero AI Neon)
 ───────────────────────────────────────────────────────────── */
 .ems-schedule-hero-banner {
-  background: #111411;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f6f3eb;
+  border: 1px solid rgba(23, 24, 26, 0.12);
   border-radius: 8px;
   padding: 20px 24px;
   display: flex;
@@ -23059,14 +23207,14 @@ article#retail-distribution {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #161a16;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #ffffff;
+  border: 1px solid rgba(23, 24, 26, 0.12);
   padding: 7px 14px;
   border-radius: 6px;
   font-family: monospace;
   font-size: 14px;
   font-weight: 700;
-  color: #ffffff;
+  color: #17181a;
 }
 
 .ems-schedule-dual-grid {
@@ -23083,8 +23231,8 @@ article#retail-distribution {
 }
 
 .ems-schedule-card-panel {
-  background: #111411;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f6f3eb;
+  border: 1px solid rgba(23, 24, 26, 0.12);
   border-radius: 8px;
   padding: 20px;
   display: flex;
@@ -23097,15 +23245,15 @@ article#retail-distribution {
   align-items: center;
   justify-content: space-between;
   padding: 12px 14px;
-  background: #151915;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #ffffff;
+  border: 1px solid rgba(23, 24, 26, 0.10);
   border-radius: 6px;
   gap: 12px;
 }
 
 .ems-schedule-day-row.is-today {
   border-color: rgba(255, 90, 54, 0.35);
-  background: #171c17;
+  background: #ffffff;
 }
 
 .ems-day-info {
@@ -23117,27 +23265,27 @@ article#retail-distribution {
 .ems-day-title {
   font-size: 13px;
   font-weight: 600;
-  color: #ffffff;
+  color: #17181a;
 }
 
 .ems-day-meta {
   font-size: 11px;
-  color: #71717a;
+  color: #85847d;
 }
 
 .ems-mode-pill-neutral {
   font-size: 11px;
   font-weight: 500;
-  color: #a1a1aa;
-  background: #1b201b;
-  border: 1px solid #282f28;
+  color: #6b6b66;
+  background: #ffffff;
+  border: 1px solid #e6e1d5;
   padding: 2px 8px;
   border-radius: 4px;
 }
 
 .ems-schedule-summary-box {
-  background: #151915;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #ffffff;
+  border: 1px solid rgba(23, 24, 26, 0.10);
   border-radius: 6px;
   padding: 14px 16px;
   display: flex;
@@ -23149,19 +23297,19 @@ article#retail-distribution {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #71717a;
+  color: #85847d;
   font-weight: 600;
 }
 
 .ems-summary-value {
   font-size: 20px;
   font-weight: 700;
-  color: #ffffff;
+  color: #17181a;
 }
 
 .ems-summary-sub {
   font-size: 12px;
-  color: #a1a1aa;
+  color: #6b6b66;
 }
 
 /* Homepage Hero Intelligent Systems 3D Animated Ecosystem */
@@ -23353,5 +23501,1364 @@ article#retail-distribution {
 
   .faq-list details>p {
     padding-left: 0;
+  }
+}
+
+/* ==========================================================================
+   EMS Standard & Company Palette Design System:
+   Neutral paper canvas (#f4f4f2), pure white cards (#ffffff), charcoal ink
+   (#111315), hairline gray borders (#e4e4e7), Creativex orange (#ff5a36).
+   Zero AI colors (no purple, electric blue, or pink) and zero neon effects.
+   ========================================================================== */
+.ems-root-wrapper {
+  --ems-canvas: #f4f4f2;
+  --ems-card: #ffffff;
+  --ems-subtle: #f8f8f7;
+  --ems-tint: #ffffff;
+  --ems-tint-border: #e4e4e7;
+  --ems-line: #e4e4e7;
+  --ems-line-strong: #d4d4d8;
+  --ems-ink: #111315;
+  --ems-ink-soft: #3f3f46;
+  --ems-muted: #71717a;
+  --ems-accent: #ff5a36;
+  background: var(--ems-canvas);
+  color: var(--ems-ink);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.ems-root-wrapper *:focus-visible {
+  outline: 2px solid var(--ems-accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.ems-root-wrapper h1,
+.ems-root-wrapper h2,
+.ems-root-wrapper h3,
+.ems-root-wrapper h4 {
+  color: var(--ems-ink);
+}
+
+.ems-root-wrapper .ems-main-content {
+  padding-top: 20px;
+}
+
+/* ── Dark Top Header Bar ── */
+.ems-root-wrapper .ems-top-bar {
+  background: #0b0c0b;
+  border-bottom: 1px solid #27272a;
+  padding: 12px 0;
+}
+
+.ems-root-wrapper .ems-brand-tag {
+  background: var(--ems-accent);
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 5px 12px;
+}
+
+.ems-root-wrapper .ems-top-bar .ems-role-tag.role-employee,
+.ems-root-wrapper .ems-top-bar .ems-role-tag.role-admin {
+  background: var(--ems-accent);
+  color: #ffffff;
+  border: 1px solid var(--ems-accent);
+}
+
+.ems-root-wrapper .ems-top-bar .ems-role-tag.role-supervisor {
+  background: #27272a;
+  color: #f4f4f5;
+  border: 1px solid #3f3f46;
+}
+
+.ems-root-wrapper .ems-top-bar .ems-user-name {
+  color: #ffffff;
+}
+
+/* ── Primary Navigation Tabs ── */
+.ems-root-wrapper .ems-nav-tabs-bar {
+  background: var(--ems-card);
+  border: 1px solid var(--ems-line);
+  border-radius: 12px;
+  padding: 8px 10px;
+  gap: 6px;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: none;
+  box-shadow: 0 1px 2px rgba(17, 19, 21, 0.03);
+}
+
+.ems-root-wrapper .ems-nav-tabs-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.ems-root-wrapper .ems-tab-btn {
+  color: var(--ems-ink-soft);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 9px 16px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ems-root-wrapper .ems-tab-btn:hover {
+  background: #f4f4f5;
+  color: var(--ems-ink);
+}
+
+.ems-root-wrapper .ems-tab-btn.active {
+  background: var(--ems-accent);
+  color: #ffffff;
+  border-color: var(--ems-accent);
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.ems-root-wrapper .ems-tab-btn.active svg {
+  color: #ffffff;
+}
+
+.ems-root-wrapper .ems-tab-pill {
+  background: #3f3f46;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.ems-root-wrapper .ems-tab-pill.pill-orange {
+  background: var(--ems-accent);
+  color: #ffffff;
+}
+
+.ems-root-wrapper .ems-tab-btn.active .ems-tab-pill {
+  background: rgba(0, 0, 0, 0.22);
+  color: #ffffff;
+}
+
+/* ── 24-Hour Live Clock Strip ── */
+.ems-root-wrapper .ems-clock24-strip {
+  background: var(--ems-card);
+  border: 1px solid var(--ems-line);
+  border-radius: 12px;
+  padding: 14px 20px;
+  box-shadow: 0 1px 2px rgba(17, 19, 21, 0.03);
+}
+
+.ems-root-wrapper .ems-clock24-time {
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ems-ink);
+}
+
+.ems-root-wrapper .ems-clock24-zone {
+  color: var(--ems-muted);
+}
+
+.ems-root-wrapper .ems-clock24-sep {
+  background: var(--ems-line);
+}
+
+.ems-root-wrapper .ems-clock24-date {
+  color: var(--ems-ink-soft);
+  font-weight: 500;
+}
+
+.ems-root-wrapper .ems-remote-punch-btn.clock-in {
+  background: var(--ems-ink);
+  border: 1px solid var(--ems-ink);
+  color: #ffffff;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ems-root-wrapper .ems-remote-punch-btn.clock-in:hover {
+  background: #27272a;
+  border-color: #27272a;
+  color: #ffffff;
+}
+
+.ems-root-wrapper .ems-remote-punch-btn.clock-out {
+  background: #f4f4f5;
+  border: 1px solid var(--ems-line-strong);
+  color: var(--ems-ink);
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ems-root-wrapper .ems-remote-punch-btn.clock-out:hover {
+  background: #e4e4e7;
+  border-color: var(--ems-line-strong);
+  color: var(--ems-ink);
+}
+
+.ems-root-wrapper .ems-shift-badge-active,
+.ems-root-wrapper .ems-shift-badge-completed {
+  background: #f4f4f5;
+  border: 1px solid #d4d4d8;
+  color: var(--ems-ink);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ── Quick Stats Strip (4 KPI Cards) ── */
+.ems-root-wrapper .ems-bdi-stat-card {
+  background: var(--ems-card);
+  border: 1px solid var(--ems-line);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 2px rgba(17, 19, 21, 0.03);
+}
+
+.ems-root-wrapper .ems-bdi-stat-card:hover {
+  border-color: var(--ems-line-strong);
+}
+
+.ems-root-wrapper .ems-stat-icon-wrap,
+.ems-root-wrapper .ems-stat-icon-wrap.icon-orange,
+.ems-root-wrapper .ems-stat-icon-wrap.icon-purple,
+.ems-root-wrapper .ems-stat-icon-wrap.icon-blue,
+.ems-root-wrapper .ems-stat-icon-wrap.icon-emerald {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--ems-subtle);
+  border: 1px solid var(--ems-line);
+  color: var(--ems-accent);
+}
+
+.ems-root-wrapper .ems-stat-label {
+  color: var(--ems-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ems-root-wrapper .ems-stat-val,
+.ems-root-wrapper .ems-stat-val.text-emerald,
+.ems-root-wrapper .ems-stat-pct,
+.ems-root-wrapper .ems-stat-pct.text-emerald,
+.ems-root-wrapper .ems-kpi-pill-metric .val,
+.ems-root-wrapper .ems-kpi-pill-metric .val.text-emerald,
+.ems-root-wrapper .ems-score-cell strong,
+.ems-root-wrapper .ems-score-cell strong.text-emerald,
+.ems-root-wrapper .ems-eod-stat-box .val,
+.ems-root-wrapper .ems-eod-stat-box .val.text-emerald,
+.ems-root-wrapper .ems-progress-nums strong,
+.ems-root-wrapper .ems-progress-nums strong.text-emerald {
+  color: var(--ems-ink) !important;
+}
+
+.ems-root-wrapper .ems-stat-val {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.ems-root-wrapper .ems-stat-target {
+  color: var(--ems-muted);
+}
+
+.ems-root-wrapper .ems-stat-progressbar {
+  height: 6px;
+  background: #e4e4e7;
+  border-radius: 999px;
+  margin-top: 8px;
+}
+
+.ems-root-wrapper .ems-bar-fill,
+.ems-root-wrapper .ems-kpi-bar-fill.bar-emerald,
+.ems-root-wrapper .ems-kpi-bar-fill.bar-orange {
+  background: var(--ems-accent);
+  border-radius: 999px;
+}
+
+/* ── Secondary Sub-Navigation Bar ── */
+.ems-root-wrapper .ems-bdi-subnav {
+  border-bottom: 1px solid var(--ems-line);
+  padding-bottom: 12px;
+  gap: 10px;
+}
+
+.ems-root-wrapper .ems-subnav-btn {
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ems-ink-soft);
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.ems-root-wrapper .ems-subnav-btn:hover {
+  background: #eaeae8;
+  color: var(--ems-ink);
+}
+
+.ems-root-wrapper .ems-subnav-btn.active {
+  background: var(--ems-accent);
+  color: #ffffff;
+  border-color: var(--ems-accent);
+  font-weight: 600;
+}
+
+.ems-root-wrapper .ems-subnav-btn.active svg {
+  color: #ffffff !important;
+}
+
+.ems-root-wrapper .ems-subnav-btn .ems-count-pill {
+  background: #e4e4e7;
+  color: var(--ems-ink);
+  border: none;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.ems-root-wrapper .ems-subnav-btn.active .ems-count-pill {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+/* ── Primary Section Containers & Nested Cards ── */
+.ems-root-wrapper .ems-card,
+.ems-root-wrapper .ems-pipeline-container,
+.ems-root-wrapper .ems-checklist-container,
+.ems-root-wrapper .ems-playbook-container,
+.ems-root-wrapper .ems-schedule-card-panel,
+.ems-root-wrapper .ems-supervisor-approvals-section,
+.ems-root-wrapper .ems-supervised-team-card,
+.ems-root-wrapper .ems-hr-profile-hero,
+.ems-root-wrapper .ems-hr-exec-panel,
+.ems-root-wrapper .ems-table-container,
+.ems-root-wrapper .ems-modal-card,
+.ems-root-wrapper .ems-schedule-hero-banner {
+  background: var(--ems-card);
+  border: 1px solid var(--ems-line);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(17, 19, 21, 0.03);
+}
+
+.ems-root-wrapper .ems-lead-card,
+.ems-root-wrapper .ems-lead-card.lead-card-won,
+.ems-root-wrapper .ems-lead-card.lead-card-pending-approval,
+.ems-root-wrapper .ems-lead-card.lead-card-pending-edit,
+.ems-root-wrapper .ems-lead-card.lead-card-pending-delete,
+.ems-root-wrapper .ems-lead-approval-panel,
+.ems-root-wrapper .ems-lead-approval-panel.panel-edit,
+.ems-root-wrapper .ems-lead-approval-panel.panel-danger,
+.ems-root-wrapper .ems-schedule-day-row,
+.ems-root-wrapper .ems-schedule-summary-box,
+.ems-root-wrapper .ems-kpi-pill-metric,
+.ems-root-wrapper .ems-review-entry,
+.ems-root-wrapper .ems-checklist-row,
+.ems-root-wrapper .ems-day-nav-card,
+.ems-root-wrapper .ems-hr-appraisal-box,
+.ems-root-wrapper .ems-intern-card-summary,
+.ems-root-wrapper .ems-supervisor-approval-card,
+.ems-root-wrapper .ems-checklist-progress-box {
+  background: var(--ems-card);
+  border: 1px solid var(--ems-line);
+  border-radius: 10px;
+}
+
+.ems-root-wrapper .ems-lead-card.lead-card-pending-approval,
+.ems-root-wrapper .ems-lead-card.lead-card-pending-edit,
+.ems-root-wrapper .ems-lead-card.lead-card-pending-delete,
+.ems-root-wrapper .ems-lead-approval-panel,
+.ems-root-wrapper .ems-lead-approval-panel.panel-edit,
+.ems-root-wrapper .ems-lead-approval-panel.panel-danger {
+  border-color: var(--ems-line-strong);
+}
+
+.ems-root-wrapper .ems-checklist-row.task-completed,
+.ems-root-wrapper .ems-approvals-empty-card,
+.ems-root-wrapper .ems-workflow-empty-state {
+  background: var(--ems-subtle);
+  border-color: var(--ems-line);
+}
+
+.ems-root-wrapper .ems-lead-notes {
+  background: var(--ems-subtle);
+  border: 1px solid var(--ems-line);
+  color: var(--ems-ink-soft);
+}
+
+/* ── Role Charter Card & Compensation Rows ── */
+.ems-root-wrapper .ems-role-spotlight-card {
+  background: var(--ems-card);
+  border: 1px solid var(--ems-line);
+  border-radius: 14px;
+  padding: 26px 28px;
+  box-shadow: 0 1px 2px rgba(17, 19, 21, 0.03);
+}
+
+.ems-root-wrapper .ems-spotlight-badge {
+  background: var(--ems-subtle);
+  color: var(--ems-ink);
+  border: 1px solid var(--ems-line-strong);
+  font-weight: 600;
+}
+
+.ems-root-wrapper .ems-spotlight-col ul {
+  gap: 0;
+}
+
+.ems-root-wrapper .ems-spotlight-col li {
+  display: grid;
+  grid-template-columns: 18px 185px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ems-line);
+  color: var(--ems-ink-soft);
+}
+
+.ems-root-wrapper .ems-spotlight-col li:last-child {
+  border-bottom: none;
+}
+
+.ems-root-wrapper .ems-deliverable-title {
+  font-weight: 600;
+  color: var(--ems-ink);
+  line-height: 1.45;
+}
+
+.ems-root-wrapper .ems-deliverable-desc {
+  color: var(--ems-ink-soft);
+  line-height: 1.5;
+}
+
+.ems-root-wrapper .ems-comp-box {
+  background: var(--ems-subtle);
+  border: 1px solid var(--ems-line);
+  border-radius: 12px;
+  padding: 6px 18px;
+  gap: 0;
+  margin-bottom: 0;
+}
+
+.ems-root-wrapper .ems-comp-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--ems-line);
+}
+
+.ems-root-wrapper .ems-comp-row:last-child {
+  border-bottom: none;
+}
+
+.ems-root-wrapper .ems-comp-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--ems-subtle);
+  border: 1px solid var(--ems-line);
+  color: var(--ems-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ems-root-wrapper .ems-comp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ems-root-wrapper .ems-comp-body span {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ems-muted);
+}
+
+.ems-root-wrapper .ems-comp-body strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ems-ink);
+}
+
+.ems-root-wrapper .ems-comp-body strong.text-emerald {
+  color: #166534;
+}
+
+/* ── Visible Progress Bar Tracks (KPI Scoreboard & Checklist) ── */
+.ems-root-wrapper .ems-kpi-bar-bg,
+.ems-root-wrapper .ems-bar-track {
+  background: #e4e4e7;
+  border-radius: 999px;
+}
+
+/* ── Flat Neutral Status Badges, Pills & Verification Banners (Zero Neon/Pastel Glow) ── */
+.ems-root-wrapper .stage-blue,
+.ems-root-wrapper .stage-purple,
+.ems-root-wrapper .stage-orange,
+.ems-root-wrapper .stage-amber,
+.ems-root-wrapper .stage-pending,
+.ems-root-wrapper .stage-emerald,
+.ems-root-wrapper .stage-danger,
+.ems-root-wrapper .ems-approval-edit-pill,
+.ems-root-wrapper .ems-approval-danger-pill,
+.ems-root-wrapper .ems-approval-commission-pill,
+.ems-root-wrapper .ems-kpi-badge.status-on_track,
+.ems-root-wrapper .ems-kpi-badge.status-needs_attention,
+.ems-root-wrapper .ems-kpi-badge.status-exceeding,
+.ems-root-wrapper .ems-status-pill.status-active,
+.ems-root-wrapper .ems-status-pill.status-suspended,
+.ems-root-wrapper .ems-badge-today,
+.ems-root-wrapper .ems-badge-past,
+.ems-root-wrapper .ems-badge-future,
+.ems-root-wrapper .ems-badge-pending-count,
+.ems-root-wrapper .priority-urgent,
+.ems-root-wrapper .priority-high,
+.ems-root-wrapper .priority-normal,
+.ems-root-wrapper .ems-channel-tag,
+.ems-root-wrapper .ems-tag-live,
+.ems-root-wrapper .ems-tag-supabase {
+  background: #f4f4f5;
+  color: var(--ems-ink);
+  border: 1px solid #d4d4d8;
+}
+
+.ems-root-wrapper .ems-lead-verified-banner,
+.ems-root-wrapper .ems-approval-incentive-box,
+.ems-root-wrapper .ems-intern-waiting-badge,
+.ems-root-wrapper .ems-approval-callout-banner {
+  background: #f8f8f7 !important;
+  color: var(--ems-ink-soft) !important;
+  border: 1px solid #e4e4e7 !important;
+}
+
+.ems-root-wrapper .ems-stage-dropdown-menu option {
+  background: #ffffff;
+  color: var(--ems-ink);
+}
+
+.ems-root-wrapper .ems-review-date {
+  color: var(--ems-ink);
+}
+
+/* ── Buttons, Inputs, Search, Date Input & Tables ── */
+.ems-root-wrapper .ems-btn-primary {
+  background: var(--ems-accent);
+  color: #ffffff;
+  border: 1px solid var(--ems-accent);
+  border-radius: 10px;
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.ems-root-wrapper .ems-btn-primary:hover {
+  background: #e84a27;
+  box-shadow: none;
+  transform: none;
+}
+
+.ems-root-wrapper .ems-btn-secondary,
+.ems-root-wrapper .ems-btn-subtle {
+  background: #ffffff;
+  color: var(--ems-ink);
+  border: 1px solid var(--ems-line-strong);
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.ems-root-wrapper .ems-btn-secondary:hover,
+.ems-root-wrapper .ems-btn-subtle:hover {
+  background: var(--ems-subtle);
+  border-color: #a1a1aa;
+}
+
+.ems-root-wrapper .ems-btn-approve-deal {
+  background: var(--ems-ink);
+  color: #ffffff;
+}
+
+.ems-root-wrapper .ems-btn-approve-deal:hover {
+  background: #27272a;
+  color: #ffffff;
+}
+
+.ems-root-wrapper .ems-form-group label {
+  color: var(--ems-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ems-root-wrapper .ems-form-group input,
+.ems-root-wrapper .ems-form-group textarea,
+.ems-root-wrapper .ems-form-group select,
+.ems-root-wrapper .ems-select-styled {
+  background: #ffffff;
+  border: 1px solid var(--ems-line-strong);
+  border-radius: 10px;
+  color: var(--ems-ink);
+  min-height: 40px;
+}
+
+.ems-root-wrapper .ems-form-group input:focus,
+.ems-root-wrapper .ems-form-group textarea:focus,
+.ems-root-wrapper .ems-form-group select:focus,
+.ems-root-wrapper .ems-select-styled:focus {
+  border-color: var(--ems-accent);
+  box-shadow: none;
+  outline: none;
+}
+
+.ems-root-wrapper .ems-date-input {
+  color-scheme: light;
+  background: #ffffff;
+  border-color: var(--ems-line-strong);
+  color: var(--ems-ink);
+}
+
+.ems-root-wrapper .ems-search-box {
+  background: #ffffff;
+  border-color: var(--ems-line-strong);
+}
+
+.ems-root-wrapper input::placeholder,
+.ems-root-wrapper textarea::placeholder {
+  color: #a1a1aa;
+}
+
+.ems-root-wrapper .ems-table th {
+  color: var(--ems-muted);
+  font-weight: 600;
+  background: var(--ems-subtle);
+}
+
+.ems-root-wrapper .ems-table td {
+  border-color: var(--ems-line);
+  color: var(--ems-ink);
+}
+
+.ems-root-wrapper .ems-table-container {
+  overflow-x: auto;
+}
+
+/* ── Banners, Modals & Flatness ── */
+.ems-root-wrapper .ems-modal-backdrop {
+  backdrop-filter: none;
+  background: rgba(17, 19, 21, 0.45);
+}
+
+.ems-root-wrapper .ems-eod-handover-banner,
+.ems-root-wrapper .ems-supervisor-assignment-box {
+  background: var(--ems-subtle);
+  background-image: none;
+  border: 1px solid var(--ems-line);
+  box-shadow: none;
+}
+
+.ems-root-wrapper .ems-pending-edit-diff {
+  background: var(--ems-subtle);
+  border-color: var(--ems-line);
+}
+
+.ems-root-wrapper .ems-assigned-chip,
+.ems-root-wrapper .ems-assigned-task-tag {
+  background: #fff5f2 !important;
+  color: #c2410c !important;
+  border-color: #fed7aa !important;
+}
+
+.ems-root-wrapper [class^="ems-"],
+.ems-root-wrapper [class*=" ems-"] {
+  text-shadow: none;
+}
+
+/* ── Inline Dark-Mode Utility Remaps Inside Portal & Modals/Drawer ── */
+.ems-root-wrapper .ems-portal-dashboard .text-white,
+.ems-root-wrapper .ems-modal-card .text-white {
+  color: var(--ems-ink);
+}
+
+.ems-root-wrapper .ems-portal-dashboard .ems-btn-primary,
+.ems-root-wrapper .ems-portal-dashboard .ems-btn-primary.text-white,
+.ems-root-wrapper .ems-portal-dashboard .ems-tab-btn.active,
+.ems-root-wrapper .ems-portal-dashboard .ems-tab-btn.active .text-white,
+.ems-root-wrapper .ems-portal-dashboard .ems-subnav-btn.active,
+.ems-root-wrapper .ems-portal-dashboard .ems-subnav-btn.active .text-white,
+.ems-root-wrapper .ems-portal-dashboard button.bg-\[\#ff5a36\].text-white,
+.ems-root-wrapper .ems-modal-card .ems-btn-primary {
+  color: #ffffff;
+}
+
+.ems-root-wrapper .ems-portal-dashboard .text-white\/40,
+.ems-root-wrapper .ems-portal-dashboard .text-white\/20,
+.ems-root-wrapper .ems-portal-dashboard .text-white\/50 {
+  color: #a1a1aa;
+}
+
+.ems-root-wrapper .ems-portal-dashboard .text-zinc-200,
+.ems-root-wrapper .ems-portal-dashboard .text-zinc-300,
+.ems-root-wrapper .ems-modal-card .text-zinc-300 {
+  color: var(--ems-ink-soft);
+}
+
+.ems-root-wrapper .ems-portal-dashboard .text-zinc-400,
+.ems-root-wrapper .ems-modal-card .text-zinc-400 {
+  color: var(--ems-muted);
+}
+
+.ems-root-wrapper .ems-portal-dashboard .text-zinc-500,
+.ems-root-wrapper .ems-portal-dashboard .text-zinc-600 {
+  color: #71717a;
+}
+
+.ems-root-wrapper .ems-portal-dashboard .text-emerald-300,
+.ems-root-wrapper .ems-portal-dashboard .text-emerald-400,
+.ems-root-wrapper .ems-portal-dashboard .text-emerald,
+.ems-root-wrapper .ems-modal-card .text-emerald {
+  color: #166534;
+}
+
+.ems-root-wrapper .ems-portal-dashboard .text-amber-200\/90,
+.ems-root-wrapper .ems-portal-dashboard .text-amber-300,
+.ems-root-wrapper .ems-modal-card .text-amber-300 {
+  color: #92400e;
+}
+
+.ems-root-wrapper .ems-portal-dashboard .text-amber-400,
+.ems-root-wrapper .ems-modal-card .text-amber-400 {
+  color: #b45309;
+}
+
+.ems-root-wrapper .ems-portal-dashboard .text-red-300,
+.ems-root-wrapper .ems-portal-dashboard .text-red-400 {
+  color: #b91c1c;
+}
+
+.ems-root-wrapper .ems-portal-dashboard .border-white\/5,
+.ems-root-wrapper .ems-portal-dashboard .border-white\/10,
+.ems-root-wrapper .ems-portal-dashboard .border-white\/15,
+.ems-root-wrapper .ems-portal-dashboard .border-zinc-700,
+.ems-root-wrapper .ems-portal-dashboard .border-zinc-800 {
+  border-color: var(--ems-line);
+}
+
+.ems-root-wrapper .ems-portal-dashboard .bg-black\/40,
+.ems-root-wrapper .ems-portal-dashboard .bg-black\/20,
+.ems-root-wrapper .ems-portal-dashboard .bg-white\/5,
+.ems-root-wrapper .ems-portal-dashboard .bg-zinc-900 {
+  background-color: var(--ems-subtle);
+}
+
+.ems-root-wrapper .ems-assigned-chip,
+.ems-root-wrapper .ems-assigned-task-tag {
+  background: #f4f4f5 !important;
+  color: var(--ems-ink) !important;
+  border-color: #d4d4d8 !important;
+}
+
+.ems-root-wrapper .bg-emerald-50,
+.ems-root-wrapper .bg-amber-50,
+.ems-root-wrapper .bg-emerald-500\/10,
+.ems-root-wrapper .bg-amber-500\/10,
+.ems-root-wrapper .bg-red-500\/10,
+.ems-root-wrapper .border-emerald-200,
+.ems-root-wrapper .border-amber-200,
+.ems-root-wrapper .border-emerald-500\/30,
+.ems-root-wrapper .border-amber-500\/30,
+.ems-root-wrapper .border-amber-500\/40,
+.ems-root-wrapper .border-red-500\/25 {
+  background-color: #f4f4f5;
+  border-color: #d4d4d8;
+  color: #111315;
+}
+
+/* ── Responsive Breakpoints & Reduced Motion ── */
+@media (max-width: 1024px) {
+  .ems-root-wrapper .ems-kpi-grid,
+  .ems-root-wrapper .ems-playbook-grid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+
+  .ems-root-wrapper .ems-hr-identity-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ems-root-wrapper .ems-hr-appraisal-box {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .ems-root-wrapper {
+    overflow-x: clip;
+  }
+
+  .ems-root-wrapper .site-width {
+    width: calc(100% - 24px);
+  }
+
+  .ems-root-wrapper .ems-main-content {
+    padding-top: 14px;
+    padding-bottom: 36px;
+  }
+
+  .ems-root-wrapper .ems-portal-dashboard {
+    gap: 16px;
+  }
+
+  /* Top Bar: single compact mobile row */
+  .ems-root-wrapper .ems-top-bar {
+    padding: 10px 0;
+  }
+
+  .ems-root-wrapper .ems-top-bar-inner {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .ems-root-wrapper .ems-top-brand {
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .ems-root-wrapper .ems-brand-tag {
+    padding: 5px 9px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .ems-root-wrapper .ems-bar-divider,
+  .ems-root-wrapper .ems-system-title,
+  .ems-root-wrapper .ems-hq-clock {
+    display: none;
+  }
+
+  .ems-root-wrapper .ems-top-controls {
+    min-width: 0;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .ems-root-wrapper .ems-session-pill {
+    max-width: 100%;
+    padding: 3px 8px 3px 4px;
+    gap: 4px;
+  }
+
+  .ems-root-wrapper .ems-session-pill > button:first-child {
+    min-width: 0;
+    gap: 6px;
+    padding: 4px 6px;
+  }
+
+  .ems-root-wrapper .ems-user-name {
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  .ems-root-wrapper .ems-btn-logout {
+    padding: 4px 6px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
+  .ems-root-wrapper .ems-btn-logout span {
+    display: none;
+  }
+
+  /* Supervisor Profile Picker & Navigation Tabs */
+  .ems-root-wrapper .ems-employee-picker {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .ems-root-wrapper .ems-nav-tabs-bar {
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .ems-root-wrapper .ems-tab-btn {
+    padding: 8px 13px;
+    font-size: 12.5px;
+    flex-shrink: 0;
+  }
+
+  .ems-root-wrapper .ems-bdi-subnav {
+    gap: 6px;
+    padding-bottom: 10px;
+  }
+
+  .ems-root-wrapper .ems-subnav-btn {
+    padding: 8px 12px;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  /* 24h Clock Strip */
+  .ems-root-wrapper .ems-clock24-strip {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .ems-root-wrapper .ems-clock24-left {
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+
+  .ems-root-wrapper .ems-clock24-sep {
+    display: none;
+  }
+
+  .ems-root-wrapper .ems-clock24-time {
+    font-size: 21px;
+  }
+
+  .ems-root-wrapper .ems-clock24-right {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .ems-root-wrapper .ems-remote-punch-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 40px;
+  }
+
+  /* Quick Stats Strip */
+  .ems-root-wrapper .ems-bdi-quickstats-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ems-root-wrapper .ems-bdi-stat-card {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .ems-root-wrapper .ems-stat-icon-wrap {
+    width: 36px;
+    height: 36px;
+  }
+
+  .ems-root-wrapper .ems-stat-val {
+    font-size: 17.5px;
+  }
+
+  /* Primary Cards & Containers */
+  .ems-root-wrapper .ems-card,
+  .ems-root-wrapper .ems-role-spotlight-card,
+  .ems-root-wrapper .ems-pipeline-container,
+  .ems-root-wrapper .ems-checklist-container,
+  .ems-root-wrapper .ems-playbook-container,
+  .ems-root-wrapper .ems-schedule-card-panel,
+  .ems-root-wrapper .ems-supervisor-approvals-section,
+  .ems-root-wrapper .ems-supervised-team-card,
+  .ems-root-wrapper .ems-hr-profile-hero {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  /* Role Charter Card */
+  .ems-root-wrapper .ems-spotlight-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+
+  .ems-root-wrapper .ems-spotlight-title h3 {
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  .ems-root-wrapper .ems-spotlight-columns {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .ems-root-wrapper .ems-spotlight-col li {
+    grid-template-columns: 18px 1fr;
+    gap: 4px 10px;
+  }
+
+  .ems-root-wrapper .ems-spotlight-col li .ems-deliverable-desc {
+    grid-column: 2;
+  }
+
+  .ems-root-wrapper .ems-comp-box {
+    padding: 4px 14px;
+  }
+
+  /* Live Deal Pipeline */
+  .ems-root-wrapper .ems-pipeline-header,
+  .ems-root-wrapper .ems-checklist-header,
+  .ems-root-wrapper .ems-playbook-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .ems-root-wrapper .ems-pipeline-header-info {
+    min-width: 0;
+  }
+
+  .ems-root-wrapper .ems-pipeline-header-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ems-root-wrapper .ems-pipeline-header-actions > *,
+  .ems-root-wrapper .ems-pipeline-header-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ems-root-wrapper .ems-pipeline-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .ems-root-wrapper .ems-lead-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .ems-root-wrapper .ems-stage-control-group {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+
+  .ems-root-wrapper .ems-stage-dropdown-box {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ems-root-wrapper .ems-stage-dropdown-menu {
+    width: 100%;
+  }
+
+  .ems-root-wrapper .ems-lead-value-badge {
+    margin-left: 0;
+  }
+
+  /* Daily Outreach Checklist & Calendar */
+  .ems-root-wrapper .ems-checklist-header-right {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .ems-root-wrapper .ems-checklist-progress-box {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .ems-root-wrapper .ems-checklist-header-right .ems-btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ems-root-wrapper .ems-day-nav-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .ems-root-wrapper .ems-day-nav-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .ems-root-wrapper .ems-workflow-filters-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .ems-root-wrapper .ems-workflow-quick-actions {
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+
+  .ems-root-wrapper .ems-checklist-row {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    gap: 8px 10px;
+  }
+
+  .ems-root-wrapper .ems-check-content {
+    flex: 1 1 calc(100% - 34px);
+  }
+
+  .ems-root-wrapper .ems-check-meta {
+    width: 100%;
+    padding-left: 28px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px 10px;
+  }
+
+  .ems-root-wrapper .ems-eod-handover-banner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .ems-root-wrapper .ems-eod-banner-left {
+    min-width: 0;
+  }
+
+  .ems-root-wrapper .ems-eod-banner-right,
+  .ems-root-wrapper .ems-eod-banner-right button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* KPI Scoreboard & Playbook */
+  .ems-root-wrapper .ems-kpi-header-content {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .ems-root-wrapper .ems-kpi-header-content h2 {
+    font-size: 19px;
+  }
+
+  .ems-root-wrapper .ems-kpi-header-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ems-root-wrapper .ems-kpi-header-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ems-root-wrapper .ems-kpi-metric-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding-top: 14px;
+  }
+
+  .ems-root-wrapper .ems-kpi-pill-metric {
+    padding: 12px;
+  }
+
+  .ems-root-wrapper .ems-kpi-pill-metric .val {
+    font-size: 17px;
+  }
+
+  .ems-root-wrapper .ems-kpi-grid,
+  .ems-root-wrapper .ems-playbook-grid,
+  .ems-root-wrapper .ems-supervisor-approvals-grid,
+  .ems-root-wrapper .ems-eod-summary-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .ems-root-wrapper .ems-playbook-card-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .ems-root-wrapper .ems-copy-btn {
+    align-self: flex-start;
+  }
+
+  /* Work Schedule & Activity Tab */
+  .ems-root-wrapper .ems-schedule-hero-banner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .ems-root-wrapper .ems-schedule-hero-right {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .ems-root-wrapper .ems-clock-box-neutral {
+    justify-content: center;
+  }
+
+  .ems-root-wrapper .ems-schedule-hero-right .ems-btn-primary,
+  .ems-root-wrapper .ems-schedule-hero-right .ems-btn-secondary {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ems-root-wrapper .ems-schedule-day-row {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 12px;
+  }
+
+  /* Admin Toolbar & Tables */
+  .ems-root-wrapper .ems-admin-header-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .ems-root-wrapper .ems-admin-header-row .ems-btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ems-root-wrapper .ems-admin-filters {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .ems-root-wrapper .ems-search-box {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .ems-root-wrapper .ems-filter-role {
+    width: 100%;
+  }
+
+  .ems-root-wrapper .ems-filter-role .ems-select-styled {
+    flex: 1;
+  }
+
+  .ems-root-wrapper .ems-table-container {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ems-root-wrapper .ems-table th,
+  .ems-root-wrapper .ems-table td {
+    padding: 10px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* HR Profile Dossier & Modals */
+  .ems-root-wrapper .ems-hr-identity-header {
+    gap: 16px;
+    padding-bottom: 16px;
+  }
+
+  .ems-root-wrapper .ems-hr-contact-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .ems-root-wrapper .ems-hr-exec-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ems-root-wrapper .ems-hr-exec-label {
+    width: auto;
+  }
+
+  .ems-root-wrapper .ems-hr-exec-value {
+    text-align: left;
+  }
+
+  .ems-root-wrapper .ems-form-row,
+  .ems-root-wrapper .ems-form-grid-2 {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .ems-root-wrapper .ems-modal-backdrop {
+    padding: 12px;
+  }
+
+  .ems-root-wrapper .ems-modal-card {
+    width: calc(100vw - 24px);
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  .ems-root-wrapper .ems-modal-header,
+  .ems-root-wrapper .ems-modal-form {
+    padding: 16px;
+  }
+
+  .ems-root-wrapper .ems-modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .ems-root-wrapper .ems-modal-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ems-root-wrapper input,
+  .ems-root-wrapper select,
+  .ems-root-wrapper textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ems-root-wrapper .ems-bdi-quickstats-strip,
+  .ems-root-wrapper .ems-kpi-metric-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .ems-root-wrapper .ems-role-tag {
+    display: none;
+  }
+
+  .ems-root-wrapper .ems-user-name {
+    max-width: 90px;
+  }
+
+  .ems-root-wrapper .ems-schedule-hero-right {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ems-root-wrapper * {
+    animation: none !important;
+    transition: none !important;
   }
 }

@@ -1875,34 +1875,50 @@ export function EmployeePortal() {
 
   // Find currently viewed employee (supervisors can only view their own account or intern profiles)
   const rawViewEmp = useMemo(() => {
-    let emp = employees.find((e) => e.id === selectedEmpId);
+    const safeList = Array.isArray(employees) && employees.length > 0 ? employees : INITIAL_EMPLOYEES;
+    let emp = safeList.find((e) => e.id === selectedEmpId);
     if (session?.role === "supervisor" && emp?.role === "admin") {
-      emp = employees.find((e) => e.id === session.employee.id) || employees.find((e) => e.role === "employee");
+      emp = safeList.find((e) => e.id === session.employee?.id) || safeList.find((e) => e.role === "employee");
     }
-    return emp || employees.find((e) => e.id === session?.employee?.id) || employees[2] || employees[0];
+    return emp || safeList.find((e) => e.id === session?.employee?.id) || INITIAL_EMPLOYEES[2] || INITIAL_EMPLOYEES[0];
   }, [employees, selectedEmpId, session]);
 
   // Viewable employees for the top profile picker (Admin sees all; Supervisor only sees themselves and interns)
   const viewableEmployees = useMemo(() => {
+    const safeList = Array.isArray(employees) && employees.length > 0 ? employees : INITIAL_EMPLOYEES;
     if (session?.role === "admin") {
-      return employees;
+      return safeList;
     }
     if (session?.role === "supervisor") {
-      return employees.filter(
-        (emp) => emp.id === session.employee.id || emp.role === "employee"
+      return safeList.filter(
+        (emp) => emp.id === session.employee?.id || emp.role === "employee"
       );
     }
-    return employees.filter((emp) => emp.id === session?.employee?.id);
+    return safeList.filter((emp) => emp.id === session?.employee?.id);
   }, [employees, session]);
 
   useEffect(() => {
-    if (session?.role === "supervisor" && selectedEmpId === "emp-admin-001") {
+    if (session?.role === "supervisor" && selectedEmpId === "emp-admin-001" && session.employee?.id) {
       setSelectedEmpId(session.employee.id);
     }
   }, [session, selectedEmpId]);
   const currentViewEmp: Employee = useMemo(() => {
-    if (!rawViewEmp) return rawViewEmp;
-    let supervisor = (rawViewEmp.supervisorName || "")
+    const baseEmp = rawViewEmp || INITIAL_EMPLOYEES[2] || INITIAL_EMPLOYEES[0];
+    const safeEmp: Employee = {
+      ...baseEmp,
+      name: baseEmp.name || "Employee",
+      email: baseEmp.email || "",
+      employeeId: baseEmp.employeeId || "CX-EMP",
+      department: baseEmp.department || "",
+      designation: baseEmp.designation || "",
+      kpis: Array.isArray(baseEmp.kpis) ? baseEmp.kpis : [],
+      leads: Array.isArray(baseEmp.leads) ? baseEmp.leads : [],
+      attendance: Array.isArray(baseEmp.attendance) ? baseEmp.attendance : [],
+      checklist: Array.isArray(baseEmp.checklist) ? baseEmp.checklist : [],
+      weeklyReviews: Array.isArray(baseEmp.weeklyReviews) ? baseEmp.weeklyReviews : [],
+      eodReports: Array.isArray(baseEmp.eodReports) ? baseEmp.eodReports : [],
+    };
+    let supervisor = (safeEmp.supervisorName || "")
       .replace(/Dinithi\s*Perera(\s*\(Lead\s*BD\s*Manager\))?/gi, "Thimathi Dissanayaka (Head Of Engineering and Business Development)")
       .replace(/Dinithi/gi, "Thimathi Dissanayaka")
       .replace(/Lead\s*BD\s*Manager/gi, "Head Of Engineering and Business Development")
@@ -1911,12 +1927,12 @@ export function EmployeePortal() {
       .trim();
 
     if (
-      rawViewEmp.id === "emp-bdi-001" ||
-      rawViewEmp.name === "Kavindu Senanayake" ||
-      rawViewEmp.email === "intern.bd@creativexlab.online"
+      safeEmp.id === "emp-bdi-001" ||
+      safeEmp.name === "Kavindu Senanayake" ||
+      safeEmp.email === "intern.bd@creativexlab.online"
     ) {
       return {
-        ...rawViewEmp,
+        ...safeEmp,
         name: "Ikram Lantra",
         email: "ikram@creativex.online",
         password: "CreativexIkram041",
@@ -1925,14 +1941,14 @@ export function EmployeePortal() {
       };
     }
     if (
-      rawViewEmp.id === "emp-sup-001" ||
-      rawViewEmp.name === "Dinithi Perera" ||
-      rawViewEmp.name === "Thimathi Dissanayaka" ||
-      rawViewEmp.email === "supervisor.bd@creativexlab.online" ||
-      rawViewEmp.email === "thimathi@creativexlab.online"
+      safeEmp.id === "emp-sup-001" ||
+      safeEmp.name === "Dinithi Perera" ||
+      safeEmp.name === "Thimathi Dissanayaka" ||
+      safeEmp.email === "supervisor.bd@creativexlab.online" ||
+      safeEmp.email === "thimathi@creativexlab.online"
     ) {
       return {
-        ...rawViewEmp,
+        ...safeEmp,
         name: "Thimathi Dissanayaka",
         email: "thimathi@creativexlab.online",
         password: "thimathi@2001",
@@ -1942,7 +1958,7 @@ export function EmployeePortal() {
       };
     }
     return {
-      ...rawViewEmp,
+      ...safeEmp,
       supervisorName: supervisor,
     };
   }, [rawViewEmp]);
@@ -2518,10 +2534,6 @@ export function EmployeePortal() {
     return matchesSearch && matchesRole;
   });
 
-  if (!mounted) {
-    return <div className="ems-loading-screen">Initializing Creativex Technology Employee Management System...</div>;
-  }
-
   return (
     <div className={session ? "ems-app-container pb-10" : "ems-app-container min-h-screen bg-[#F7F6F3]"}>
       {/* ── Toast Notification ── */}
@@ -2559,7 +2571,7 @@ export function EmployeePortal() {
                   <span className={`ems-role-tag role-${session.role}`}>
                     {session.role === "employee" ? "INTERN" : session.role.toUpperCase()}
                   </span>
-                  <span className="ems-user-name">{session.employee.name}</span>
+                  <span className="ems-user-name">{session.employee?.name || "Employee"}</span>
                   <span className="text-[10px] font-mono uppercase tracking-wider text-white/55 border border-white/15 rounded px-1.5 py-0.5">
                     Profile
                   </span>
@@ -2581,22 +2593,6 @@ export function EmployeePortal() {
              1. SECURE LOGIN SCREEN (EXECUTIVE SPLIT LIGHT STUDIO)
           ───────────────────────────────────────────────────────────── */
           <>
-            {/* Ambient sweeping coral-orange studio ribbons matching brand reference */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-28 -right-28 w-[360px] h-[360px] sm:w-[460px] sm:h-[460px] rounded-full opacity-55 blur-3xl"
-              style={{
-                background: "radial-gradient(circle, rgba(255,75,35,0.28) 0%, rgba(255,122,61,0.12) 45%, transparent 72%)",
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-32 -left-24 w-[380px] h-[380px] sm:w-[520px] sm:h-[520px] rounded-full opacity-65 blur-3xl"
-              style={{
-                background: "radial-gradient(circle, rgba(255,75,35,0.34) 0%, rgba(255,122,61,0.14) 48%, transparent 74%)",
-              }}
-            />
-
             {/* Proper Top-Left Back to Home Button (Fixed/Corner on Desktop, Inline Above Card on Mobile) */}
             <div className="relative z-20 w-full max-w-[980px] xl:max-w-[1040px] lg:static">
               <div className="mb-3 lg:mb-0 lg:fixed lg:top-6 lg:left-6 z-30">
@@ -2727,7 +2723,7 @@ export function EmployeePortal() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#FF4B23] hover:bg-[#e53e19] disabled:opacity-60 text-white font-semibold text-sm py-3.5 px-6 shadow-[0_14px_30px_-10px_rgba(255,75,35,0.55)] transition-all hover:-translate-y-0.5 cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#ff5a36] hover:bg-[#e84a27] disabled:opacity-60 text-white font-semibold text-sm py-3.5 px-6 shadow-xs transition-colors cursor-pointer"
                     >
                       <span>{isSubmitting ? "Authenticating..." : "Sign In to Employee Portal"}</span>
                       <ArrowUpRight size={16} aria-hidden="true" />
@@ -2857,14 +2853,14 @@ export function EmployeePortal() {
                     className={`ems-subnav-btn ${selectedEmpId === "emp-sup-001" && activeTab === "profile" ? "active" : ""}`}
                     title="Open Supervisor Profile & Intern Approvals Center"
                   >
-                    <ShieldCheck size={14} className={totalPendingSupervisorApprovals > 0 ? "text-amber-400" : "text-emerald"} />
+                    <ShieldCheck size={14} className={totalPendingSupervisorApprovals > 0 ? "text-[#ff5a36]" : "text-[#71717a]"} />
                     <span>Supervisor Approvals</span>
                     {totalPendingSupervisorApprovals > 0 ? (
-                      <span className="ems-count-pill border-amber-500/40 text-amber-300 bg-amber-500/10">
+                      <span className="ems-count-pill">
                         {totalPendingSupervisorApprovals} Pending
                       </span>
                     ) : (
-                      <span className="ems-count-pill text-emerald border-emerald-500/30">0</span>
+                      <span className="ems-count-pill">0</span>
                     )}
                   </button>
 
@@ -2962,14 +2958,14 @@ export function EmployeePortal() {
                 {/* ── 24-Hour Live System Clock & Remote Attendance Punch ── */}
                 <div className="ems-clock24-strip">
                   <div className="ems-clock24-left">
-                    <Clock size={16} className="text-[#a1a1aa]" />
+                    <Clock size={18} className="text-[#ff5a36]" />
                     <div className="ems-clock24-display">
-                      <span className="ems-clock24-time tabular-nums">{liveClock24}</span>
+                      <span className="ems-clock24-time tabular-nums" suppressHydrationWarning>{liveClock24}</span>
                       <span className="ems-clock24-zone">UTC+05:30 · Colombo</span>
                     </div>
                     <div className="ems-clock24-sep" />
                     <div className="ems-clock24-date">
-                      <span>{liveDateFormatted}</span>
+                      <span suppressHydrationWarning>{liveDateFormatted}</span>
                     </div>
                   </div>
 
@@ -3086,7 +3082,7 @@ export function EmployeePortal() {
                         <div className="ems-pipeline-header-info">
                           <div className="flex items-center gap-2">
                             <h3 className="ems-subview-title">Intern Sign-Off &amp; Approvals Command Center</h3>
-                            <span className={`ems-count-pill ${totalPendingSupervisorApprovals > 0 ? "border-amber-500/40 text-amber-300 bg-amber-500/10" : "border-emerald-500/40 text-emerald-300 bg-emerald-500/10"}`}>
+                            <span className="ems-count-pill">
                               {totalPendingSupervisorApprovals} Pending
                             </span>
                           </div>
@@ -3137,18 +3133,18 @@ export function EmployeePortal() {
                         <div className="ems-supervisor-approvals-grid">
                           {/* 1. Pending EOD Shift Reports */}
                           {allSupervisedPendingEodReports.map(({ report, employee }) => (
-                            <div key={report.id} className="ems-supervisor-approval-card border border-amber-500/25 bg-[#151715]">
+                            <div key={report.id} className="ems-supervisor-approval-card bg-white">
                               <div className="ems-approval-card-top">
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <span className="ems-sub-emp-chip">
                                     <Users size={12} className="text-[#a1a1aa]" />
                                     <strong>{employee.name}</strong> ({employee.employeeId})
                                   </span>
-                                  <span className="ems-stage-badge border border-amber-500/30 text-amber-300 bg-amber-500/10">
+                                  <span className="ems-stage-badge stage-pending">
                                     EOD Shift Sign-Off Pending
                                   </span>
                                 </div>
-                                <div className="ems-lead-value-badge font-mono text-xs text-amber-300">
+                                <div className="ems-lead-value-badge font-mono text-xs text-[#3f3f46]">
                                   {report.deliverablesCount} Deliverables
                                 </div>
                               </div>
@@ -3159,7 +3155,7 @@ export function EmployeePortal() {
                                   <span className="text-xs text-[#a1a1aa]">Submitted at {report.submittedAt} · Supervisor: {employee.supervisorName}</span>
                                 </div>
 
-                                <div className="mt-2 text-xs bg-black/40 p-2.5 rounded border border-white/5">
+                                <div className="mt-2 text-xs bg-[#faf8f3] p-3 rounded-lg border border-[#e6e1d5]">
                                   <div className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">Accomplishments &amp; Output</div>
                                   <p className="m-0 text-zinc-200 leading-relaxed">{report.accomplishments}</p>
                                   {report.blockers && (
@@ -3355,7 +3351,7 @@ export function EmployeePortal() {
                                 return (
                                   <div
                                     key={report.id}
-                                    className="p-3 rounded-lg bg-black/40 border border-white/5 flex items-start justify-between gap-3 text-xs"
+                                    className="p-3 rounded-lg bg-[#faf8f3] border border-[#e6e1d5] flex items-start justify-between gap-3 text-xs"
                                   >
                                     <div className="space-y-1">
                                       <div className="flex items-center gap-2">
@@ -3365,8 +3361,8 @@ export function EmployeePortal() {
                                         <span className="text-zinc-300 font-mono text-[11px]">{report.date}</span>
                                         <span
                                           className={`text-[10px] px-1.5 py-0.2 rounded border font-medium ${isPending
-                                            ? "bg-amber-950/40 border-amber-500/30 text-amber-300"
-                                            : "bg-emerald-950/40 border-emerald-500/30 text-emerald-300"
+                                            ? "bg-[#f4f4f5] border-[#d4d4d8] text-[#111315]"
+                                            : "bg-[#f4f4f5] border-[#d4d4d8] text-[#111315]"
                                             }`}
                                         >
                                           {isPending ? "Pending Review" : "Signed Off ✓"}
@@ -3387,14 +3383,14 @@ export function EmployeePortal() {
                                     </div>
 
                                     <div className="flex flex-col items-end gap-1.5 shrink-0">
-                                      <span className="font-mono text-emerald font-semibold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 text-[11px]">
+                                      <span className="font-mono text-[#111315] font-semibold bg-[#f4f4f5] px-2 py-0.5 rounded border border-[#e4e4e7] text-[11px]">
                                         {report.deliverablesCount} Tasks
                                       </span>
                                       {isPending && (
                                         <button
                                           type="button"
                                           onClick={() => handleSupervisorSignOffEodReport(employee.id, report.id)}
-                                          className="ems-btn-primary py-1 px-2.5 text-[11px] bg-emerald-600 hover:bg-emerald-500 border-emerald-500/40"
+                                          className="ems-btn-primary py-1 px-2.5 text-[11px]"
                                         >
                                           <CheckCircle2 size={11} /> Sign-Off
                                         </button>
@@ -3736,20 +3732,24 @@ export function EmployeePortal() {
                               <h4>Core Focus Areas &amp; Deliverables</h4>
                               <ul>
                                 <li>
-                                  <CheckCircle2 size={14} className="text-emerald" />
-                                  <strong>B2B Tech Lead Generation:</strong> Identify and qualify C-level decision-makers in logistics, healthcare, and export manufacturing.
+                                  <CheckCircle2 size={16} className="text-emerald shrink-0 mt-0.5" />
+                                  <span className="ems-deliverable-title">B2B Tech Lead Generation:</span>
+                                  <span className="ems-deliverable-desc">Identify and qualify C-level decision-makers in logistics, healthcare, and export manufacturing.</span>
                                 </li>
                                 <li>
-                                  <CheckCircle2 size={14} className="text-emerald" />
-                                  <strong>CreativeOS Discovery Demos:</strong> Pitch work operating system benefits and book qualified walkthroughs with solutions architects.
+                                  <CheckCircle2 size={16} className="text-emerald shrink-0 mt-0.5" />
+                                  <span className="ems-deliverable-title">CreativeOS Discovery Demos:</span>
+                                  <span className="ems-deliverable-desc">Pitch work operating system benefits and book qualified walkthroughs with solutions architects.</span>
                                 </li>
                                 <li>
-                                  <CheckCircle2 size={14} className="text-emerald" />
-                                  <strong>Proposal Turnaround SLA:</strong> Ingest client requirements and coordinate with edge engineering leads within 24 hours.
+                                  <CheckCircle2 size={16} className="text-emerald shrink-0 mt-0.5" />
+                                  <span className="ems-deliverable-title">Proposal Turnaround SLA:</span>
+                                  <span className="ems-deliverable-desc">Ingest client requirements and coordinate with edge engineering leads within 24 hours.</span>
                                 </li>
                                 <li>
-                                  <CheckCircle2 size={14} className="text-emerald" />
-                                  <strong>Market Intelligence:</strong> Curate pricing and competitor dossiers for Australian and UK remote tech agency corridors.
+                                  <CheckCircle2 size={16} className="text-emerald shrink-0 mt-0.5" />
+                                  <span className="ems-deliverable-title">Market Intelligence:</span>
+                                  <span className="ems-deliverable-desc">Curate pricing and competitor dossiers for Australian and UK remote tech agency corridors.</span>
                                 </li>
                               </ul>
                             </div>
@@ -3758,16 +3758,31 @@ export function EmployeePortal() {
                               <h4>Compensation &amp; Career Trajectory</h4>
                               <div className="ems-comp-box">
                                 <div className="ems-comp-row">
-                                  <span>Monthly Base Stipend:</span>
-                                  <strong className="text-white">LKR 20,000 / Month</strong>
+                                  <div className="ems-comp-icon">
+                                    <DollarSign size={18} />
+                                  </div>
+                                  <div className="ems-comp-body">
+                                    <span>Monthly Base Stipend:</span>
+                                    <strong className="text-white">LKR 20,000 / Month</strong>
+                                  </div>
                                 </div>
                                 <div className="ems-comp-row">
-                                  <span>Performance Commission:</span>
-                                  <strong className="text-emerald">+ Commission on Closed Enterprise Sprints</strong>
+                                  <div className="ems-comp-icon">
+                                    <TrendingUp size={18} />
+                                  </div>
+                                  <div className="ems-comp-body">
+                                    <span>Performance Commission:</span>
+                                    <strong className="text-emerald">+ Commission on Closed Enterprise Sprints</strong>
+                                  </div>
                                 </div>
                                 <div className="ems-comp-row">
-                                  <span>Probation Benchmark:</span>
-                                  <span>20-Day Probation Assessment (Advancement to Tier 02)</span>
+                                  <div className="ems-comp-icon">
+                                    <Award size={18} />
+                                  </div>
+                                  <div className="ems-comp-body">
+                                    <span>Probation Benchmark:</span>
+                                    <strong className="text-white">20-Day Probation Assessment (Advancement to Tier 02)</strong>
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -3786,7 +3801,7 @@ export function EmployeePortal() {
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-2 px-3 py-2 rounded bg-[#161a16] border border-[#2b332b] text-xs text-[#a1a1aa] mb-4">
+                          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#faf8f3] border border-[#e6e1d5] text-xs text-[#57564f] mb-4">
                             <Lock size={13} className="text-[#ff5a36] shrink-0" />
                             <span>
                               <strong>Tier 02 Track Locked:</strong> Unlocks automatically upon completing the 20-Day Probation evaluation.
@@ -3798,20 +3813,24 @@ export function EmployeePortal() {
                               <h4>Core Focus Areas &amp; Deliverables</h4>
                               <ul>
                                 <li>
-                                  <CheckCircle2 size={14} className="text-[#71717a]" />
-                                  <strong>B2B Tech Lead Generation:</strong> Drive outbound enterprise sales across Sri Lanka, Australia, and UK corridors.
+                                  <CheckCircle2 size={16} className="text-[#71717a] shrink-0 mt-0.5" />
+                                  <span className="ems-deliverable-title">B2B Tech Lead Generation:</span>
+                                  <span className="ems-deliverable-desc">Drive outbound enterprise sales across Sri Lanka, Australia, and UK corridors.</span>
                                 </li>
                                 <li>
-                                  <CheckCircle2 size={14} className="text-[#71717a]" />
-                                  <strong>CreativeOS Discovery Demos:</strong> Deliver verified product walkthroughs and articulate system advantages to clients.
+                                  <CheckCircle2 size={16} className="text-[#71717a] shrink-0 mt-0.5" />
+                                  <span className="ems-deliverable-title">CreativeOS Discovery Demos:</span>
+                                  <span className="ems-deliverable-desc">Deliver verified product walkthroughs and articulate system advantages to clients.</span>
                                 </li>
                                 <li>
-                                  <CheckCircle2 size={14} className="text-[#71717a]" />
-                                  <strong>Proposal Turnaround SLA:</strong> Gather technical client specifications and coordinate engineering scoping within 24 hours.
+                                  <CheckCircle2 size={16} className="text-[#71717a] shrink-0 mt-0.5" />
+                                  <span className="ems-deliverable-title">Proposal Turnaround SLA:</span>
+                                  <span className="ems-deliverable-desc">Gather technical client specifications and coordinate engineering scoping within 24 hours.</span>
                                 </li>
                                 <li>
-                                  <CheckCircle2 size={14} className="text-[#71717a]" />
-                                  <strong>Market Intelligence:</strong> Build competitive dossiers and initiate outbound strategic partnerships.
+                                  <CheckCircle2 size={16} className="text-[#71717a] shrink-0 mt-0.5" />
+                                  <span className="ems-deliverable-title">Market Intelligence:</span>
+                                  <span className="ems-deliverable-desc">Build competitive dossiers and initiate outbound strategic partnerships.</span>
                                 </li>
                               </ul>
                             </div>
@@ -3820,16 +3839,31 @@ export function EmployeePortal() {
                               <h4>Compensation &amp; Career Trajectory</h4>
                               <div className="ems-comp-box">
                                 <div className="ems-comp-row">
-                                  <span>Monthly Base Stipend:</span>
-                                  <strong className="text-white">LKR 20,000 – 50,000 / Month</strong>
+                                  <div className="ems-comp-icon">
+                                    <DollarSign size={18} />
+                                  </div>
+                                  <div className="ems-comp-body">
+                                    <span>Monthly Base Stipend:</span>
+                                    <strong className="text-white">LKR 20,000 – 50,000 / Month</strong>
+                                  </div>
                                 </div>
                                 <div className="ems-comp-row">
-                                  <span>Performance Commission:</span>
-                                  <strong className="text-[#71717a]">+ Commission on Closed Enterprise Sprints</strong>
+                                  <div className="ems-comp-icon">
+                                    <TrendingUp size={18} />
+                                  </div>
+                                  <div className="ems-comp-body">
+                                    <span>Performance Commission:</span>
+                                    <strong className="text-[#71717a]">+ Commission on Closed Enterprise Sprints</strong>
+                                  </div>
                                 </div>
                                 <div className="ems-comp-row">
-                                  <span>Promotion Pathway:</span>
-                                  <span>Associate Business Development Executive (Upon 6-Month Review)</span>
+                                  <div className="ems-comp-icon">
+                                    <Award size={18} />
+                                  </div>
+                                  <div className="ems-comp-body">
+                                    <span>Promotion Pathway:</span>
+                                    <strong className="text-white">Associate Business Development Executive (Upon 6-Month Review)</strong>
+                                  </div>
                                 </div>
                               </div>
 
@@ -3988,12 +4022,12 @@ export function EmployeePortal() {
                                     <MessageSquare size={12} /> {lead.channel}
                                   </div>
                                   {lead.dealType === "subscription" && (
-                                    <div className="ems-lead-chip border-amber-500/30 text-amber-300 bg-amber-500/10">
+                                    <div className="ems-lead-chip">
                                       Subscription Package
                                     </div>
                                   )}
                                   {lead.dealType === "physical" && (
-                                    <div className="ems-lead-chip border-emerald-500/30 text-emerald-300 bg-emerald-500/10">
+                                    <div className="ems-lead-chip">
                                       Physical Item
                                     </div>
                                   )}
@@ -4022,7 +4056,7 @@ export function EmployeePortal() {
                                   <div className="ems-lead-approval-panel panel-edit">
                                     <div className="ems-approval-panel-header">
                                       <div className="flex items-center gap-1.5">
-                                        <Clock size={13} className="text-purple-400" />
+                                        <Clock size={13} className="text-[#71717a]" />
                                         <span className="text-xs font-semibold text-white">Proposed Edits Pending Review</span>
                                       </div>
                                       <span className="ems-approval-edit-pill">Awaiting Sign-Off</span>
@@ -4064,7 +4098,7 @@ export function EmployeePortal() {
                                 {/* 4. Complete Won Approved Banner */}
                                 {isWonApproved && (
                                   <div className="ems-lead-verified-banner">
-                                    <CheckCircle2 size={13} className="text-[#34d399] flex-shrink-0" />
+                                    <CheckCircle2 size={13} className="text-[#166534] flex-shrink-0" />
                                     <span>Complete Won · Approved by {lead.approvedBy || "Thimathi Dissanayaka"} · 10% Commission Assigned</span>
                                   </div>
                                 )}
@@ -4560,13 +4594,13 @@ export function EmployeePortal() {
 
                           if (activeDayEodReport && activeDayEodReport.status === "signed_off") {
                             return (
-                              <div className="ems-eod-handover-banner border-emerald-500/30 bg-emerald-950/20">
+                              <div className="ems-eod-handover-banner border-[#e4e4e7] bg-[#f8f8f7]">
                                 <div className="ems-eod-banner-left">
-                                  <div className="ems-eod-icon bg-emerald-500/10 text-emerald">
+                                  <div className="ems-eod-icon bg-white border border-[#e4e4e7] text-[#111315]">
                                     <CheckCircle2 size={18} />
                                   </div>
                                   <div>
-                                    <strong className="ems-eod-title text-emerald-300">
+                                    <strong className="ems-eod-title text-[#111315]">
                                       EOD Shift Report Signed Off &amp; Authorized
                                     </strong>
                                     <p className="ems-eod-desc text-zinc-300">
@@ -4595,13 +4629,13 @@ export function EmployeePortal() {
 
                           if (activeDayEodReport && activeDayEodReport.status === "pending_review") {
                             return (
-                              <div className="ems-eod-handover-banner border-amber-500/30 bg-amber-950/15">
+                              <div className="ems-eod-handover-banner border-[#e4e4e7] bg-[#f8f8f7]">
                                 <div className="ems-eod-banner-left">
-                                  <div className="ems-eod-icon bg-amber-500/10 text-amber-400">
+                                  <div className="ems-eod-icon bg-white border border-[#e4e4e7] text-[#111315]">
                                     <Clock size={18} />
                                   </div>
                                   <div>
-                                    <strong className="ems-eod-title text-amber-300">
+                                    <strong className="ems-eod-title text-[#111315]">
                                       EOD Shift Report Logged · Pending Supervisor Review
                                     </strong>
                                     <p className="ems-eod-desc text-zinc-300">
@@ -4621,7 +4655,7 @@ export function EmployeePortal() {
                                     <button
                                       type="button"
                                       onClick={() => handleSupervisorSignOffEodReport(currentViewEmp.id, activeDayEodReport.id)}
-                                      className="ems-btn-primary text-xs py-1.5 px-3 bg-emerald-600 hover:bg-emerald-500 border-emerald-500/40"
+                                      className="ems-btn-primary text-xs py-1.5 px-3"
                                     >
                                       <CheckCircle2 size={13} /> Sign-Off Now
                                     </button>
@@ -4633,7 +4667,7 @@ export function EmployeePortal() {
                                       setEodBlockersNotes(activeDayEodReport.blockers || "");
                                       setShowEodModal(true);
                                     }}
-                                    className="ems-btn-secondary text-xs border-amber-500/30 text-amber-300"
+                                    className="ems-btn-secondary text-xs"
                                   >
                                     <Edit size={13} /> Edit Report
                                   </button>
@@ -4887,15 +4921,15 @@ export function EmployeePortal() {
 
                           <div className="ems-review-body">
                             <div className="ems-rev-section">
-                              <span className="ems-rev-label text-emerald">Demonstrated Strengths &amp; Wins:</span>
+                              <span className="ems-rev-label text-[#111315]">Demonstrated Strengths &amp; Wins:</span>
                               <p>{rev.strengths}</p>
                             </div>
                             <div className="ems-rev-section">
-                              <span className="ems-rev-label text-[#ff5a36]">Coaching &amp; Growth Focus:</span>
+                              <span className="ems-rev-label text-[#111315]">Coaching &amp; Growth Focus:</span>
                               <p>{rev.improvements}</p>
                             </div>
                             <div className="ems-rev-section">
-                              <span className="ems-rev-label text-blue-400">Next Sprint Commitments:</span>
+                              <span className="ems-rev-label text-[#111315]">Next Sprint Commitments:</span>
                               <p>{rev.goalsNextWeek}</p>
                             </div>
                           </div>
@@ -5016,7 +5050,7 @@ export function EmployeePortal() {
                             <td>
                               <div className="ems-score-cell">
                                 <strong className="text-emerald">{score}%</strong>
-                                <small>{emp.kpis.length} KPIs Active</small>
+                                <small>{(emp.kpis || []).length} KPIs Active</small>
                               </div>
                             </td>
 
@@ -5084,7 +5118,7 @@ export function EmployeePortal() {
                       Standard Operating Shift: <strong>09:00 – 18:00 (Colombo · UTC+05:30)</strong> · Monday to Friday
                     </p>
                     <div className="flex items-center gap-2 mt-2">
-                      <span className="text-xs px-2.5 py-1 rounded bg-[#181c18] border border-[#262c26] text-white font-medium flex items-center gap-1.5">
+                      <span className="text-xs px-2.5 py-1 rounded-md bg-white border border-[#e6e1d5] text-[#17181a] shadow-2xs font-medium flex items-center gap-1.5">
                         <Clock size={12} className="text-[#a1a1aa]" />
                         <span>
                           {!todayAttendance
@@ -5100,14 +5134,14 @@ export function EmployeePortal() {
                   <div className="ems-schedule-hero-right">
                     <div className="ems-clock-box-neutral">
                       <Clock size={14} className="text-[#ff5a36]" />
-                      <span className="tabular-nums">{liveClock24}</span>
+                      <span className="tabular-nums" suppressHydrationWarning>{liveClock24}</span>
                     </div>
 
                     {!isCurrentlyClockedIn && (
                       <select
                         value={clockInModeSelection}
                         onChange={(e) => setClockInModeSelection(e.target.value as any)}
-                        className="bg-[#141814] text-xs text-white border border-[#2b332b] rounded px-2.5 py-2 focus:outline-none"
+                        className="bg-white text-xs font-semibold text-[#17181a] border border-[#d9d3c4] rounded-lg px-3 py-2 shadow-2xs focus:outline-none"
                       >
                         <option value="Remote">Remote</option>
                         <option value="Office (Rajagiriya)">Rajagiriya HQ</option>
@@ -5229,13 +5263,13 @@ export function EmployeePortal() {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-1.5 bg-[#141814] p-1 border border-[#2b332b] rounded-lg">
+                    <div className="flex items-center gap-1.5 bg-[#f3efe6] p-1 border border-[#e6e1d5] rounded-lg">
                       <button
                         type="button"
                         onClick={() => setAttendanceFilter("all")}
                         className={`text-xs px-2.5 py-1 rounded transition-colors ${attendanceFilter === "all"
                           ? "bg-[#ff5a36] text-white font-semibold"
-                          : "text-[#a0a5a0] hover:text-white"
+                          : "text-[#57564f] hover:text-[#17181a]"
                           }`}
                       >
                         All ({currentViewEmp.attendance.length})
@@ -5245,7 +5279,7 @@ export function EmployeePortal() {
                         onClick={() => setAttendanceFilter("Remote")}
                         className={`text-xs px-2.5 py-1 rounded transition-colors ${attendanceFilter === "Remote"
                           ? "bg-[#ff5a36] text-white font-semibold"
-                          : "text-[#a0a5a0] hover:text-white"
+                          : "text-[#57564f] hover:text-[#17181a]"
                           }`}
                       >
                         Remote
@@ -5309,8 +5343,8 @@ export function EmployeePortal() {
                             <td>
                               <span
                                 className={`text-xs px-2 py-0.5 rounded border font-medium ${rec.status === "late"
-                                  ? "bg-amber-950/40 border-amber-500/30 text-amber-300"
-                                  : "bg-[#1b201b] border-[#2b332b] text-white"
+                                  ? "bg-[#f4f4f5] border-[#d4d4d8] text-[#111315]"
+                                  : "bg-[#f8f8f7] border-[#e4e4e7] text-[#111315]"
                                   }`}
                               >
                                 {rec.status === "late" ? "Late Check-in" : "On-Time ✓"}
@@ -5667,7 +5701,7 @@ export function EmployeePortal() {
             </div>
 
             <form onSubmit={handleUpdateKpiProgress} className="ems-modal-form">
-              <div className="p-2.5 rounded bg-[#141814] border border-white/10 mb-3 text-xs">
+              <div className="p-2.5 rounded-lg bg-[#faf8f3] border border-[#e6e1d5] mb-3 text-xs">
                 <div className="text-[10px] uppercase font-semibold text-[#a1a1aa] tracking-wider">Indicator</div>
                 <div className="text-white font-semibold mt-0.5">{showUpdateKpiModal.kpi.title}</div>
                 <div className="text-[#71717a] mt-0.5">
@@ -5903,8 +5937,8 @@ export function EmployeePortal() {
 
             <form onSubmit={handleSaveEditLead} className="ems-modal-form">
               {!isSupervisor && (
-                <div className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-md flex items-center gap-2 mb-3">
-                  <ShieldAlert size={15} className="text-amber-400 flex-shrink-0" />
+                <div className="text-xs text-[#3f3f46] bg-[#f8f8f7] border border-[#e4e4e7] p-2.5 rounded-md flex items-center gap-2 mb-3">
+                  <ShieldAlert size={15} className="text-[#71717a] flex-shrink-0" />
                   <span>
                     As an intern, your submitted edits will be dispatched to Supervisor ({currentViewEmp.supervisorName || "Thimathi Dissanayaka"}) for approval before taking effect.
                   </span>
@@ -6461,7 +6495,7 @@ export function EmployeePortal() {
 
               <form onSubmit={(e) => handleSupervisorResetSubmit(e, false)} className="ems-modal-form">
                 {/* Target Supervised Intern Banner / Selector */}
-                <div className="p-3 rounded-lg bg-[#141814] border border-white/10 mb-4 flex items-center justify-between">
+                <div className="p-3 rounded-lg bg-[#faf8f3] border border-[#e6e1d5] mb-4 flex items-center justify-between">
                   <div>
                     <div className="text-[11px] font-semibold text-[#a1a1aa] uppercase tracking-wider">Supervised Intern Target</div>
                     <div className="text-sm font-semibold text-white mt-0.5">
@@ -6473,7 +6507,7 @@ export function EmployeePortal() {
                     <select
                       value={modalTargetIntern.id}
                       onChange={(e) => setResetTargetEmpId(e.target.value)}
-                      className="bg-[#1b201b] border border-white/15 text-white text-xs rounded px-2.5 py-1.5 focus:outline-none"
+                      className="bg-white border border-[#d9d3c4] text-[#17181a] text-xs rounded-lg px-2.5 py-1.5 focus:outline-none"
                     >
                       {candidateInterns.map((ci) => (
                         <option key={ci.id} value={ci.id}>
@@ -6482,7 +6516,7 @@ export function EmployeePortal() {
                       ))}
                     </select>
                   ) : (
-                    <span className="text-[11px] px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-300 font-medium">
+                    <span className="text-[11px] px-2.5 py-1 rounded-full bg-white border border-[#e6e1d5] text-[#3f3f3b] font-medium">
                       Active Intern
                     </span>
                   )}
@@ -6499,7 +6533,7 @@ export function EmployeePortal() {
                       type="checkbox"
                       checked={resetOptionKpis}
                       onChange={(e) => setResetOptionKpis(e.target.checked)}
-                      className="rounded border-zinc-700 bg-zinc-900 text-[#ff5a36] focus:ring-0"
+                      className="rounded border-[#d9d3c4] bg-white text-[#ff5a36] focus:ring-0"
                     />
                     <span>Reset Monthly KPI Metrics (Leads Logged &amp; Demos Scheduled to 0)</span>
                   </label>
@@ -6521,7 +6555,7 @@ export function EmployeePortal() {
                             min="1"
                             value={resetLeadsTarget}
                             onChange={(e) => setResetLeadsTarget(Math.max(1, Number(e.target.value)))}
-                            className="bg-[#1b201b] border border-white/15 text-white text-xs rounded px-2.5 py-1.5 w-full focus:outline-none"
+                            className="bg-white border border-[#d9d3c4] text-[#17181a] text-xs rounded-lg px-2.5 py-1.5 w-full focus:outline-none"
                           />
                         </div>
                         <div>
@@ -6533,7 +6567,7 @@ export function EmployeePortal() {
                             min="1"
                             value={resetDemosTarget}
                             onChange={(e) => setResetDemosTarget(Math.max(1, Number(e.target.value)))}
-                            className="bg-[#1b201b] border border-white/15 text-white text-xs rounded px-2.5 py-1.5 w-full focus:outline-none"
+                            className="bg-white border border-[#d9d3c4] text-[#17181a] text-xs rounded-lg px-2.5 py-1.5 w-full focus:outline-none"
                           />
                         </div>
                       </div>
@@ -6547,7 +6581,7 @@ export function EmployeePortal() {
                       type="checkbox"
                       checked={resetOptionPipeline}
                       onChange={(e) => setResetOptionPipeline(e.target.checked)}
-                      className="rounded border-zinc-700 bg-zinc-900 text-[#ff5a36] focus:ring-0"
+                      className="rounded border-[#d9d3c4] bg-white text-[#ff5a36] focus:ring-0"
                     />
                     <span>Reset B2B Sales Pipeline (Set Active Pipeline Value &amp; Incentive to LKR 0)</span>
                   </label>
@@ -6562,7 +6596,7 @@ export function EmployeePortal() {
                       type="checkbox"
                       checked={resetOptionChecklist}
                       onChange={(e) => setResetOptionChecklist(e.target.checked)}
-                      className="rounded border-zinc-700 bg-zinc-900 text-[#ff5a36] focus:ring-0"
+                      className="rounded border-[#d9d3c4] bg-white text-[#ff5a36] focus:ring-0"
                     />
                     <span>Reset Daily Outreach Tasks Checklist</span>
                   </label>
@@ -6607,13 +6641,13 @@ export function EmployeePortal() {
           onClick={() => setShowProfileDrawer(false)}
         >
           <div
-            className="relative w-full max-w-4xl h-full overflow-y-auto bg-[#0b0c0b] border-l border-white/10 p-4 sm:p-6 shadow-2xl"
+            className="relative w-full max-w-4xl h-full overflow-y-auto bg-[#f6f3eb] border-l border-[#e6e1d5] p-4 sm:p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
+            <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#e6e1d5]">
               <div className="flex items-center gap-2.5">
                 <Briefcase size={17} className="text-[#ff5a36]" />
-                <h3 className="text-base font-semibold text-white m-0">
+                <h3 className="text-base font-semibold text-[#17181a] m-0">
                   Employee HR Profile &amp; Governance Dossier
                 </h3>
               </div>

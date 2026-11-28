@@ -589,7 +589,15 @@ export function getStoredEmployees(): Employee[] {
             p.attendance.sort((a: AttendanceRecord, b: AttendanceRecord) => b.date.localeCompare(a.date));
           }
         }
-        p.eodReports = p.eodReports || [];
+        p.name = p.name || "Employee";
+        p.email = p.email || "";
+        p.employeeId = p.employeeId || "CX-EMP";
+        p.department = p.department || "";
+        p.designation = p.designation || "";
+        p.leads = Array.isArray(p.leads) ? p.leads : [];
+        p.checklist = Array.isArray(p.checklist) ? p.checklist : [];
+        p.weeklyReviews = Array.isArray(p.weeklyReviews) ? p.weeklyReviews : [];
+        p.eodReports = Array.isArray(p.eodReports) ? p.eodReports : [];
       });
       const hasAdmin = parsed.some((e) => e.email === "tkavishka101@gmail.com");
       const hasIntern = parsed.some((e) => e.id === "emp-bdi-001");
@@ -638,7 +646,7 @@ async function pushEmployeesToSupabase(employees: Employee[], syncToken?: string
       if (!syncToken || currentToken === syncToken) {
         localStorage.removeItem(STORAGE_KEY_PENDING_SYNC);
       }
-    } catch {}
+    } catch { }
     return true;
   } catch (err) {
     console.warn("[ems] Supabase background sync notice:", err);
@@ -709,6 +717,10 @@ export function getStoredEMSSession(): EMSUserSession | null {
     const raw = localStorage.getItem(STORAGE_KEY_SESSION);
     if (!raw) return null;
     const session = JSON.parse(raw);
+    if (!session || !session.employee || typeof session.employee.id !== "string" || !session.role) {
+      localStorage.removeItem(STORAGE_KEY_SESSION);
+      return null;
+    }
     if (
       session?.employee &&
       (session.employee.id === "emp-bdi-001" ||

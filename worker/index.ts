@@ -33,6 +33,22 @@ const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
+    if (url.pathname === "/favicon.ico") {
+      if (env?.ASSETS && typeof env.ASSETS.fetch === "function") {
+        return env.ASSETS.fetch(new Request(new URL("/favicon.svg", request.url)));
+      }
+      return new Response(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#080808"/><path d="M29 17H20l-9 15 9 15h9l-9-15 9-15Z" fill="#f5f2ee"/><path d="M35 17h9l9 15-9 15h-9l9-15-9-15Z" fill="#ff6427"/><path d="M33 17h-7l-9 15 9 15h7l-9-15 9-15Z" fill="none" stroke="#f5f2ee" stroke-width="3"/><path d="M31 17h7l9 15-9 15h-7l9-15-9-15Z" fill="none" stroke="#ff6427" stroke-width="3"/></svg>`,
+        {
+          status: 200,
+          headers: {
+            "Content-Type": "image/svg+xml",
+            "Cache-Control": "public, max-age=86400",
+          },
+        }
+      );
+    }
+
     if (url.pathname === "/_vinext/image") {
       const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
       return handleImageOptimization(request, {
