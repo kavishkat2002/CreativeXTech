@@ -21,27 +21,27 @@ const navigation = [
   { label: "Services", section: "services" },
   { label: "Solutions", section: "solutions" },
   { label: "Projects", section: "projects" },
-  { label: "Blog", section: "blog" },
+  { label: "Insights", section: "blog" },
+  { label: "Careers", section: "careers" },
   { label: "About", section: "about" },
   { label: "Contact", section: "contact" },
-  { label: "Employee", section: "employee" },
 ];
 
 const footerNavigation = [
   { label: "Home", section: "home" },
+  { label: "About Us", section: "about" },
+  { label: "Our Services", section: "services" },
+  { label: "Our Solutions", section: "solutions" },
   { label: "CreativeOS", section: "creativeos" },
-  { label: "Services", section: "services" },
-  { label: "Solutions", section: "solutions" },
   { label: "Projects", section: "projects" },
-  { label: "Blog", section: "blog" },
+  { label: "Insights", section: "blog" },
   { label: "Careers", section: "careers" },
-  { label: "About", section: "about" },
-  { label: "Contact", section: "contact" },
-  { label: "Employee Portal", section: "employee" },
+  { label: "Contact Us", section: "contact" },
 ];
 
 function sectionHref(section: string, homePage: boolean) {
   if (section === "home") return "/";
+  if (section === "services") return "/services";
   if (section === "creativeos") return "/creativeos";
   if (section === "solutions") return "/solutions";
   if (section === "projects") return "/projects";
@@ -49,7 +49,6 @@ function sectionHref(section: string, homePage: boolean) {
   if (section === "careers") return "/careers";
   if (section === "about") return "/about";
   if (section === "contact") return "/contact";
-  if (section === "employee") return "/employee";
   return `${homePage ? "" : "/"}#${section}`;
 }
 
@@ -57,7 +56,7 @@ export function Brand() {
   return (
     <span className="brand-lockup">
       <span className="brand-logo-frame">
-        <img src="/brand/creativex-wordmark.webp" alt="Creativex Technology" width={160} height={40} />
+        <img src="/brand/creativex-wordmark.webp" alt="CreativeX Technology" width={160} height={40} />
       </span>
     </span>
   );
@@ -167,23 +166,10 @@ export function SiteHeader({
                 <Link className="nav-pulldown-all" href="/solutions">View all solutions <ArrowUpRight aria-hidden="true" /></Link>
               </nav>
             </div>
-          ) : item.section === "employee" ? (
-            <div className="nav-employee-divider-wrap" key="employee-nav-wrap">
-              <span className="nav-vertical-divider" aria-hidden="true" />
-              <span
-                className="nav-employee-link is-disabled"
-                aria-disabled="true"
-                title="Employee (Disabled)"
-                style={{ pointerEvents: "none", cursor: "default", userSelect: "none" }}
-              >
-                <span className="nav-employee-badge">EMS</span>
-                <span>Employee</span>
-              </span>
-            </div>
           ) : (
             <Link
               className={activeSection === item.section ? "active" : ""}
-              aria-current={activeSection === item.section ? "location" : undefined}
+              aria-current={activeSection === item.section ? "page" : undefined}
               key={item.section}
               href={sectionHref(item.section, homePage)}
             >
@@ -284,18 +270,6 @@ export function SiteHeader({
                       </div>
                     </AccordionContent>
                   </AccordionItem>
-                ) : item.section === "employee" ? (
-                  <div key={item.section} className="border-b border-white/[0.07]">
-                    <div className="flex items-center justify-between py-3.5 opacity-60 pointer-events-none select-none">
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono text-[11px] font-semibold text-[#ff5a36]">0{index + 1}</span>
-                        <div className="flex items-center gap-2">
-                          <span className="nav-employee-badge">EMS</span>
-                          <span className="text-[16px] font-medium text-white/70">Employee</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
                 ) : (
                   <div key={item.section} className="border-b border-white/[0.07]">
                     <SheetClose asChild>
@@ -330,7 +304,7 @@ export function SiteHeader({
                   <a href="https://www.instagram.com/creativex_tech/" target="_blank" rel="noopener noreferrer" className="sheet-social-icon" aria-label="Instagram">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
                   </a>
-                  <a href="#" className="sheet-social-icon" aria-label="X (Twitter)">
+                  <a href="https://twitter.com/creativex_tech" target="_blank" rel="noopener noreferrer" className="sheet-social-icon" aria-label="X (Twitter)">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
                   </a>
                   <a href="https://www.tiktok.com/@creativex_techno" target="_blank" rel="noopener noreferrer" className="sheet-social-icon" aria-label="TikTok">
@@ -351,13 +325,12 @@ export function SiteFooter({ homePage = false }: { homePage?: boolean }) {
     <footer className="site-footer">
       <div className="site-width footer-grid">
         <Brand />
-        <p>A premium tech consultancy delivering innovative AI & software solutions to help businesses scale and thrive.</p>
+        <p>CreativeX Technology is an AI and software engineering consultancy in Sri Lanka delivering custom AI agents, ERP platforms, and digital systems worldwide.</p>
         <div>
           {footerNavigation.map((item) => (
             <Link
               key={item.section}
               href={sectionHref(item.section, homePage)}
-              rel={item.section === "employee" ? "nofollow" : undefined}
               className="footer-nav-link"
             >
               {item.label}
@@ -371,7 +344,7 @@ export function SiteFooter({ homePage = false }: { homePage?: boolean }) {
           <a href="https://www.instagram.com/creativex_tech/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
           </a>
-          <a href="#" aria-label="X (Twitter)">
+          <a href="https://twitter.com/creativex_tech" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
           </a>
           <a href="https://www.tiktok.com/@creativex_techno" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
@@ -386,7 +359,7 @@ export function SiteFooter({ homePage = false }: { homePage?: boolean }) {
         </div>
         <div className="footer-bottom-bar col-span-full flex flex-wrap justify-between items-center border-t border-white/10 pt-4 gap-3" style={{ justifyContent: "space-between" }}>
           <div className="flex flex-col lg:flex-row gap-2 lg:gap-4 font-mono font-semibold text-[9px] leading-relaxed tracking-widest text-white/40 uppercase" style={{ textAlign: "left" }}>
-            <span>© {new Date().getFullYear()} Creativex Technology PVT LTD. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} CreativeX Technology (Pvt) Ltd. All rights reserved.</span>
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-[12px] sm:text-[11px] text-white/50">
             <Link href="/privacy-policy" className="inline-flex items-center min-h-[36px] hover:text-white transition-colors">Privacy Policy</Link>

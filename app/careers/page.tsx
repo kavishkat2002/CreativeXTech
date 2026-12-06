@@ -12,6 +12,13 @@ import {
   buildFaqPageJsonLd,
   buildJobPostingJsonLd,
 } from "@/lib/careers-seo";
+import {
+  BRAND_NAME,
+  ORG_ID,
+  WEBSITE_ID,
+  buildBreadcrumbJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -26,15 +33,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
   const description =
     jobTitles.length > 0
-      ? `Explore open engineering and AI roles at Creativex Technology (${jobTitles.join(", ")}). Hiring top Sri Lankan talent in Colombo and global remote squads.`
-      : "Explore open engineering and AI roles at Creativex Technology in Colombo and global remote squads. Build high-impact AI agents and cloud systems.";
+      ? `Explore open engineering and AI roles at CreativeX Technology (${jobTitles.join(", ")}). Hiring top Sri Lankan talent in Colombo and global remote squads.`
+      : "Explore open engineering and AI roles at CreativeX Technology in Colombo and global remote squads. Build high-impact AI agents and cloud systems.";
 
   return {
     title: "Careers — Open AI & Software Engineering Jobs",
     description,
     keywords: [
-      "Creativex Technology Careers",
-      "Creativex Technology Jobs",
+      "CreativeX Technology Careers",
+      "CreativeX Technology Jobs",
       "AI Engineer Jobs Sri Lanka",
       "Software Engineer Vacancies Sri Lanka",
       "Tech Internships Colombo",
@@ -71,10 +78,10 @@ export async function generateMetadata(): Promise<Metadata> {
       },
     },
     openGraph: {
-      title: "Careers & Open AI Engineering Jobs | Creativex Technology",
+      title: `Careers — Open AI & Software Engineering Jobs | ${BRAND_NAME}`,
       description,
       url: `${baseUrl}/careers`,
-      siteName: "Creativex Technology",
+      siteName: BRAND_NAME,
       locale: "en_US",
       type: "website",
       images: [
@@ -82,13 +89,14 @@ export async function generateMetadata(): Promise<Metadata> {
           url: `${baseUrl}/brand/creativex-robot-lockup.webp`,
           width: 1200,
           height: 630,
-          alt: "Careers at Creativex Technology",
+          alt: "Careers at CreativeX Technology",
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: "Careers & Open AI Engineering Jobs | Creativex Technology",
+      site: "@creativex_tech",
+      title: `Careers — Open AI & Software Engineering Jobs | ${BRAND_NAME}`,
       description,
       images: [`${baseUrl}/brand/creativex-robot-lockup.webp`],
     },
@@ -133,34 +141,24 @@ export default async function CareersPage() {
         "@type": "CollectionPage",
         "@id": `${baseUrl}/careers#webpage`,
         url: `${baseUrl}/careers`,
-        name: "Careers & Open Positions at Creativex Technology",
+        name: "Careers & Open Positions at CreativeX Technology",
         description:
-          "Official hiring portal for Creativex Technology PVT LTD featuring AI systems engineering, full-stack Next.js, and product design roles.",
+          "Official hiring portal for CreativeX Technology (Pvt) Ltd featuring AI systems engineering, full-stack Next.js, and product design roles.",
         inLanguage: "en-US",
-        isPartOf: {
-          "@type": "WebSite",
-          name: "Creativex Technology",
-          url: baseUrl,
-        },
-        about: {
-          "@type": "Organization",
-          name: "Creativex Technology PVT LTD",
-          alternateName: "Creativex Technology",
-          url: baseUrl,
-          logo: `${baseUrl}/brand/creativex-wordmark.webp`,
-        },
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": ORG_ID },
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-          { "@type": "ListItem", position: 2, name: "Careers", item: `${baseUrl}/careers` },
+      buildBreadcrumbJsonLd(
+        [
+          { name: "Home", path: "/" },
+          { name: "Careers", path: "/careers" },
         ],
-      },
+        `${baseUrl}/careers#breadcrumb`
+      ),
       {
         "@type": "ItemList",
         "@id": `${baseUrl}/careers#open-positions`,
-        name: "Creativex Technology Open Positions",
+        name: "CreativeX Technology Open Positions",
         numberOfItems: jobs.length,
         itemListElement: jobs.map((job, index) => ({
           "@type": "ListItem",
@@ -181,7 +179,7 @@ export default async function CareersPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(careersGraphJsonLd).replace(/</g, "\\u003c"),
+          __html: serializeJsonLd(careersGraphJsonLd),
         }}
       />
       <SiteHeader activeSection="careers" />

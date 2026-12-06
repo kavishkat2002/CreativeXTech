@@ -8,53 +8,53 @@ const nextConfig: NextConfig = {
       {
         source: "/custom-software-development",
         destination: "/services/custom-software-development",
-        permanent: true,
+        statusCode: 301,
       },
       {
         source: "/it-solutions-sri-lanka",
         destination: "/services",
-        permanent: true,
+        statusCode: 301,
       },
       {
         source: "/ai-development-sri-lanka",
         destination: "/services/ai-automation-agents",
-        permanent: true,
+        statusCode: 301,
       },
       {
         source: "/erp-solutions-sri-lanka",
         destination: "/solutions",
-        permanent: true,
+        statusCode: 301,
       },
       {
         source: "/blog/core-web-vitals-ai-discovery",
         destination: "/blog/technical-seo-ai-software-companies",
-        permanent: true,
+        statusCode: 301,
       },
       // Enforce HTTPS on production reverse-proxy requests
       {
         source: "/:path*",
         has: [{ type: "header", key: "x-forwarded-proto", value: "http" }],
         destination: "https://www.creativextechnology.com/:path*",
-        permanent: true,
+        statusCode: 301,
       },
       // Canonicalize all hostname variations to https://www.creativextechnology.com
       {
         source: "/:path*",
         has: [{ type: "host", value: "creativextechnology.com" }],
         destination: "https://www.creativextechnology.com/:path*",
-        permanent: true,
+        statusCode: 301,
       },
       {
         source: "/:path*",
         has: [{ type: "host", value: "creativexlab.online" }],
         destination: "https://www.creativextechnology.com/:path*",
-        permanent: true,
+        statusCode: 301,
       },
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.creativexlab.online" }],
         destination: "https://www.creativextechnology.com/:path*",
-        permanent: true,
+        statusCode: 301,
       },
     ];
   },

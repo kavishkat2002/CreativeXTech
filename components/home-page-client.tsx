@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 import { HomeHeroEcosystem } from "@/components/home-hero-ecosystem";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
@@ -275,6 +276,14 @@ export function HomePageClient() {
               <div>
                 <h2>Technology services built around the operating result.</h2>
                 <p>Strategy, product design, data, AI, cloud, and engineering work as one delivery system—from the first decision to dependable production software.</p>
+                <div className="mt-6 flex flex-wrap items-center gap-6 text-sm font-medium">
+                  <Link href="/services" className="inline-flex items-center gap-1.5 text-white hover:text-[#ff5a36] transition-colors">
+                    Explore all services <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                  <Link href="/solutions" className="inline-flex items-center gap-1.5 text-white/75 hover:text-[#ff5a36] transition-colors">
+                    Explore industry solutions <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             </div>
             <div className="service-list">
@@ -282,7 +291,7 @@ export function HomePageClient() {
                 const Icon = getServiceIcon(service.slug);
                 const serviceHref = `/services/${service.slug}`;
                 return (
-                  <a href={serviceHref} key={service.number} className="service-row reveal">
+                  <Link href={serviceHref} key={service.number} className="service-row reveal">
                     <div className="service-number">{service.number}</div>
                     <div className="service-title">
                       <p>{service.eyebrow}</p>
@@ -293,7 +302,7 @@ export function HomePageClient() {
                       {service.details.map((detail) => <span key={detail}>{detail}</span>)}
                     </div>
                     <div className="service-icon" aria-hidden="true"><Icon aria-hidden="true" /></div>
-                  </a>
+                  </Link>
                 );
               })}
             </div>
@@ -341,10 +350,10 @@ export function HomePageClient() {
               <h2 id="home-projects-heading">Systems built around real work.</h2>
               <p>Explore AI agents, connected operations, data products, and cloud software designed for the workflows businesses depend on.</p>
             </div>
-            <a className="contact-action" href="/projects">View all projects <ArrowUpRight aria-hidden="true" /></a>
+            <Link className="contact-action" href="/projects">View all projects <ArrowUpRight aria-hidden="true" /></Link>
           </div>
 
-          <div className="home-project-marquee" role="region" aria-label="Selected Creativex Technology projects">
+          <div className="home-project-marquee" role="region" aria-label="Selected CreativeX Technology projects">
             <div className="home-project-track">
               {[0, 1].map((copyIndex) => (
                 <div
@@ -445,7 +454,7 @@ export function HomePageClient() {
           <div className="site-width">
             <div className="client-feedback-heading reveal">
               <p className="section-index">Client feedback / 06</p>
-              <div><span>AI & software delivery</span><h2 id="client-feedback-heading">What clients say about working with Creativex Technology.</h2></div>
+              <div><span>AI & software delivery</span><h2 id="client-feedback-heading">What clients say about working with CreativeX Technology.</h2></div>
             </div>
 
             <div className="client-feedback-grid">
@@ -508,7 +517,7 @@ export function HomePageClient() {
             <div>
               <h2>Bring us the problem you keep circling.</h2>
               <p>We’ll help you work out whether AI belongs in the answer—and what the smallest credible first move looks like.</p>
-              <a className="contact-action" href="mailto:info@creativexlab.online?subject=Creativex%20Technology%20project%20conversation&body=Hello%20Creativex%20Technology%2C%0A%0AThe%20workflow%20I%20want%20to%20improve%3A%0AWho%20does%20this%20work%20today%3A%0AWhat%20a%20better%20outcome%20looks%20like%3A%0ASystems%20or%20data%20involved%3A%0A%0A">Start a conversation <ArrowUpRight aria-hidden="true" /></a>
+              <Link className="contact-action" href="/contact">Start a conversation <ArrowUpRight aria-hidden="true" /></Link>
             </div>
             <div className="contact-detail-card">
               <div className="newsletter-group">

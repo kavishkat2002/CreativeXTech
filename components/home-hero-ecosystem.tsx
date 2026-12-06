@@ -191,7 +191,7 @@ export function HomeHeroEcosystem() {
   return (
     <section
       ref={sectionRef}
-      aria-label="Creativex Technology intelligent systems overview"
+      aria-label="CreativeX Technology intelligent systems overview"
       className="relative overflow-hidden border-b border-[#151515]/12 bg-[#EDE9DF] text-[#151515] lg:min-h-[calc(100svh-79px)] lg:max-h-[900px] lg:flex lg:items-center"
     >
       {/* Subtle architectural engineering grid texture */}
@@ -285,7 +285,7 @@ export function HomeHeroEcosystem() {
             <div
               className="hidden lg:grid grid-cols-3 gap-4 pt-6 border-t border-[#151515]/12 max-w-md"
               role="region"
-              aria-label="Creativex Technology impact metrics"
+              aria-label="CreativeX Technology impact metrics"
             >
               {credibilityStats.map((stat, idx) => (
                 <div key={stat.label}>
@@ -318,7 +318,7 @@ export function HomeHeroEcosystem() {
               <div className="relative w-full max-w-[680px] lg:max-w-[760px] xl:max-w-[840px] mx-auto aspect-[1200/940] select-none">
                 <Image
                   src="/images/hero-3d/robotics-diorama.png"
-                  alt="CreativeX intelligent robotics, AI automation, cloud, and smart operations ecosystem"
+                  alt="CreativeX Technology intelligent robotics, AI automation, cloud, and smart operations ecosystem"
                   width={1200}
                   height={940}
                   priority
@@ -360,7 +360,7 @@ export function HomeHeroEcosystem() {
               <div className="w-full max-w-[460px] mx-auto aspect-[1200/800] overflow-hidden">
                 <Image
                   src="/images/hero-3d/robotics-diorama.png"
-                  alt="CreativeX intelligent robotics, AI automation, cloud, and smart operations ecosystem"
+                  alt="CreativeX Technology intelligent robotics, AI automation, cloud, and smart operations ecosystem"
                   width={1200}
                   height={940}
                   priority
@@ -399,7 +399,7 @@ export function HomeHeroEcosystem() {
           <div
             className="col-span-1 lg:hidden mt-2 pt-4 sm:pt-5 border-t border-[#151515]/12 grid grid-cols-3 gap-2.5 sm:gap-4 text-left"
             role="region"
-            aria-label="Creativex Technology impact metrics"
+            aria-label="CreativeX Technology impact metrics"
           >
             {credibilityStats.map((stat, idx) => (
               <div key={stat.label}>

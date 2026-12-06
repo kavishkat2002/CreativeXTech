@@ -9,13 +9,20 @@ import { HospitalitySolutionSection } from "@/components/hospitality-solution";
 import { LogisticsSolutionSection } from "@/components/logistics-solution";
 import { RetailDistributionSolutionSection } from "@/components/retail-distribution-solution";
 import { ProfessionalServicesSolutionSection } from "@/components/professional-services-solution";
-
-
-const baseUrl = "https://www.creativextechnology.com";
+import {
+  BRAND_NAME,
+  OG_IMAGE_URL,
+  ORG_ID,
+  SITE_URL,
+  WEBSITE_ID,
+  buildBreadcrumbJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Industry AI & Enterprise Software Solutions",
-  description: "Explore tailored AI automation, enterprise ERP software, predictive data models, IoT operations, and custom software solutions for export & logistics, hospitality, retail, professional services, and startups worldwide.",
+  title: "Our Solutions — Industry AI & Enterprise Software",
+  description:
+    "Explore tailored AI automation, enterprise ERP software, predictive data models, IoT operations, and custom software solutions for export & logistics, hospitality, retail, professional services, and startups.",
   keywords: [
     "Logistics AI Solutions",
     "Hospitality AI Automation",
@@ -23,15 +30,15 @@ export const metadata: Metadata = {
     "Professional Services Software",
     "SaaS Product Engineering",
     "Smart Operations IoT",
-    "Creativex Technology Solutions",
+    "CreativeX Technology Solutions",
   ],
   alternates: {
-    canonical: `${baseUrl}/solutions`,
+    canonical: `${SITE_URL}/solutions`,
     languages: {
-      "en-US": `${baseUrl}/solutions`,
-      "en-AU": `${baseUrl}/solutions`,
-      "en-LK": `${baseUrl}/solutions`,
-      "x-default": `${baseUrl}/solutions`,
+      "en-US": `${SITE_URL}/solutions`,
+      "en-AU": `${SITE_URL}/solutions`,
+      "en-LK": `${SITE_URL}/solutions`,
+      "x-default": `${SITE_URL}/solutions`,
     },
   },
   robots: {
@@ -47,20 +54,22 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Enterprise AI & Software Solutions by Industry | Creativex Technology",
-    description: "Operational AI, data analytics, IoT platforms, and digital product engineering tailored for logistics, hospitality, retail, professional services, and tech SaaS.",
-    url: `${baseUrl}/solutions`,
+    title: "Our Solutions — Industry AI & Enterprise Software | CreativeX Technology",
+    description:
+      "Operational AI, data analytics, IoT platforms, and digital product engineering tailored for logistics, hospitality, retail, professional services, and SaaS.",
+    url: `${SITE_URL}/solutions`,
     type: "website",
-    siteName: "Creativex Technology",
+    siteName: BRAND_NAME,
     locale: "en_US",
-    images: [{ url: `${baseUrl}/og.png`, width: 1730, height: 909, alt: "Creativex Technology Industry Solutions" }],
+    images: [{ url: OG_IMAGE_URL, width: 1730, height: 909, alt: "CreativeX Technology Industry Solutions" }],
   },
   twitter: {
     card: "summary_large_image",
     site: "@creativex_tech",
-    title: "Enterprise AI & Software Solutions | Creativex Technology",
-    description: "Operational AI, data analytics, IoT platforms, and digital product engineering tailored for global industries.",
-    images: [`${baseUrl}/og.png`],
+    title: "Our Solutions — Industry AI & Enterprise Software | CreativeX Technology",
+    description:
+      "Operational AI, data analytics, IoT platforms, and digital product engineering tailored for global industries.",
+    images: [OG_IMAGE_URL],
   },
 };
 
@@ -71,48 +80,48 @@ export default async function SolutionsPage() {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WebPage",
-        "@id": `${baseUrl}/solutions/#webpage`,
-        url: `${baseUrl}/solutions`,
-        name: "Industry AI & Enterprise Software Solutions | Creativex Technology",
-        description: "Tailored AI automation, enterprise ERP software, predictive data models, IoT operations, and custom software solutions for global industries.",
-        isPartOf: { "@id": `${baseUrl}/#website` },
-        about: { "@id": `${baseUrl}/#organization` },
+        "@type": "CollectionPage",
+        "@id": `${SITE_URL}/solutions/#webpage`,
+        url: `${SITE_URL}/solutions`,
+        name: "Our Solutions — Industry AI & Enterprise Software | CreativeX Technology",
+        description:
+          "Tailored AI automation, enterprise ERP software, predictive data models, IoT operations, and custom software solutions for global industries.",
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": ORG_ID },
         inLanguage: "en-US",
         datePublished: "2024-01-01",
-        dateModified: "2026-11-24",
+        dateModified: "2026-12-07",
         speakable: {
           "@type": "SpeakableSpecification",
-          cssSelector: [".solutions-hero", ".solutions-directory"],
+          cssSelector: [".solutions-page-hero", ".solution-detail-list"],
         },
       },
       {
         "@type": "ItemList",
-        "@id": `${baseUrl}/solutions/#itemlist`,
-        name: "Creativex Technology industry solutions",
+        "@id": `${SITE_URL}/solutions/#itemlist`,
+        name: "CreativeX Technology Industry Solutions",
         itemListElement: solutions.map((solution, index) => ({
           "@type": "ListItem",
           position: index + 1,
-          url: `${baseUrl}/solutions#${solution.slug}`,
+          url: `${SITE_URL}/solutions#${solution.slug}`,
           name: solution.label,
           description: solution.copy,
         })),
       },
-      {
-        "@type": "BreadcrumbList",
-        "@id": `${baseUrl}/solutions/#breadcrumb`,
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-          { "@type": "ListItem", position: 2, name: "Solutions", item: `${baseUrl}/solutions` },
+      buildBreadcrumbJsonLd(
+        [
+          { name: "Home", path: "/" },
+          { name: "Our Solutions", path: "/solutions" },
         ],
-      },
+        `${SITE_URL}/solutions/#breadcrumb`
+      ),
     ],
   };
   return (
     <main id="top" className="site-shell solutions-page">
       <a className="skip-link" href="#solutions-content">Skip to solutions</a>
       <SiteHeader activeSection="solutions" />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(solutionListJsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(solutionListJsonLd) }} />
 
       <div id="solutions-content">
         <section className="solutions-page-hero">
@@ -247,7 +256,7 @@ export default async function SolutionsPage() {
 
                     <div className="solution-page-footer">
                       <div><span>Typical system shape</span><strong>{solution.system}</strong></div>
-                      <Link href="/#contact">Discuss this solution <ArrowUpRight /></Link>
+                      <Link href="/contact">Discuss this solution <ArrowUpRight /></Link>
                     </div>
                   </div>
                 </div>
@@ -260,7 +269,7 @@ export default async function SolutionsPage() {
           <div className="site-width">
             <p className="section-index">Your operating context</p>
             <h2>Don’t see your industry?<br />Bring us the workflow.</h2>
-            <Link href="/#contact">Start a solution conversation <ArrowUpRight /></Link>
+            <Link href="/contact">Start a solution conversation <ArrowUpRight /></Link>
           </div>
         </section>
       </div>

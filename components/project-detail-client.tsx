@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Check, CircleDot, HelpCircle, MessageCircleMore, Network, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { getSupabaseClient } from "@/lib/supabase-client";
@@ -112,44 +111,11 @@ export function ProjectDetailClient({ initialProject }: { initialProject?: Proje
   const capabilities = project.capabilities || [];
   const outcomes = project.outcomes || [];
   const tags = project.tags || [];
-  const Icon = getProjectIcon(project.slug);
-
-  const baseUrl = "https://www.creativextechnology.com";
-
-  const projectJsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "SoftwareApplication",
-        name: project.title,
-        description: project.summary || project.headline,
-        keywords: tags.join(", "),
-        image: project.media_url ? [project.media_url] : [],
-        applicationCategory: project.category || "BusinessApplication",
-        operatingSystem: "Cloud, Web, Mobile",
-        provider: { "@id": `${baseUrl}/#organization` },
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: "USD",
-          availability: "https://schema.org/InStock",
-        },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-          { "@type": "ListItem", position: 2, name: "Projects", item: `${baseUrl}/projects` },
-          { "@type": "ListItem", position: 3, name: project.title, item: `${baseUrl}/projects/${project.slug}` },
-        ],
-      },
-    ],
-  };
+  const projectIconElement = React.createElement(getProjectIcon(project.slug));
 
   return (
     <main id="top" className="site-shell case-study-page">
       <a className="skip-link" href="#case-study-content">Skip to case study</a>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd).replace(/</g, "\\u003c") }} />
       <SiteHeader activeSection="projects" />
 
       <div id="case-study-content">
@@ -160,7 +126,7 @@ export function ProjectDetailClient({ initialProject }: { initialProject?: Proje
             <Link className="case-study-back" href="/projects"><ArrowLeft /> All projects</Link>
             <div className="case-study-hero-layout">
               <div className="case-study-mark" aria-hidden="true">
-                <Icon />
+                {projectIconElement}
                 <span>{project.number} / CX</span>
               </div>
               <div>
@@ -199,7 +165,7 @@ export function ProjectDetailClient({ initialProject }: { initialProject?: Proje
                   {/\.(mp4|webm)/i.test(project.media_url) ? (
                     <video src={project.media_url} autoPlay muted loop playsInline style={{ width: "100%", maxHeight: 640, objectFit: "contain" }} />
                   ) : (
-                    <img src={project.media_url} alt={project.title} style={{ width: "100%", maxHeight: 640, objectFit: "contain", display: "block" }} />
+                    <img src={project.media_url} alt={project.title} width={1200} height={630} style={{ width: "100%", maxHeight: 640, objectFit: "contain", display: "block" }} />
                   )}
                 </div>
               </div>
@@ -234,7 +200,7 @@ export function ProjectDetailClient({ initialProject }: { initialProject?: Proje
                 <h2>From first message to accountable next step.</h2>
               </div>
               <div className="case-study-workflow-grid">
-                {workflow.map((step: any) => (
+                {workflow.map((step: { number: string; title: string; copy: string }) => (
                   <article key={step.number}>
                     <span>{step.number}</span>
                     <h3>{step.title}</h3>

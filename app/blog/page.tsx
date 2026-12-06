@@ -1,16 +1,23 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { ArrowDownRight, ArrowUpRight, BookOpen, Braces, ChartNoAxesCombined, Gauge, Network, ScanSearch } from "lucide-react";
 import Link from "next/link";
 
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { getArticles, formatArticleDate } from "@/lib/articles";
-
-const baseUrl = "https://www.creativextechnology.com";
+import {
+  BRAND_NAME,
+  OG_IMAGE_URL,
+  ORG_ID,
+  SITE_URL,
+  WEBSITE_ID,
+  buildBreadcrumbJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Technology, Technical SEO & Generative Engine Insights",
-  description: "Practical research and engineering field notes on AI system design, Generative Engine Optimization (GEO), technical SEO, structured data, web performance, and reliable AI agents.",
+  title: "Insights — AI, Technical SEO & Software Engineering",
+  description:
+    "Practical research and engineering field notes from CreativeX Technology on AI system design, Generative Engine Optimization (GEO), technical SEO, structured data, and web performance.",
   keywords: [
     "Generative Engine Optimization",
     "GEO",
@@ -18,11 +25,11 @@ export const metadata: Metadata = {
     "AI Agents",
     "Structured Data",
     "Software Engineering",
-    "Creativex Technology",
+    "CreativeX Technology",
   ],
   alternates: {
-    canonical: `${baseUrl}/blog`,
-    languages: { "en-US": `${baseUrl}/blog`, "x-default": `${baseUrl}/blog` },
+    canonical: `${SITE_URL}/blog`,
+    languages: { "en-US": `${SITE_URL}/blog`, "x-default": `${SITE_URL}/blog` },
   },
   robots: {
     index: true,
@@ -37,26 +44,29 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Technology, Technical SEO & Generative Engine Insights | Creativex Technology",
-    description: "Practical research and engineering field notes on AI system design, Generative Engine Optimization (GEO), technical SEO, structured data, web performance, and reliable AI agents.",
-    url: `${baseUrl}/blog`,
-    siteName: "Creativex Technology",
+    title: "Insights — AI, Technical SEO & Software Engineering | CreativeX Technology",
+    description:
+      "Practical research and engineering field notes on AI system design, Generative Engine Optimization (GEO), technical SEO, structured data, and web performance.",
+    url: `${SITE_URL}/blog`,
+    siteName: BRAND_NAME,
     locale: "en_US",
     type: "website",
     images: [
       {
-        url: `${baseUrl}/og.png`,
-        width: 1200,
-        height: 630,
-        alt: "Creativex Technology Insights",
+        url: OG_IMAGE_URL,
+        width: 1730,
+        height: 909,
+        alt: "CreativeX Technology Insights",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Technology, Technical SEO & Generative Engine Insights | Creativex Technology",
-    description: "Practical research and engineering field notes on AI system design, Generative Engine Optimization (GEO), technical SEO, structured data, web performance, and reliable AI agents.",
-    images: [`${baseUrl}/og.png`],
+    site: "@creativex_tech",
+    title: "Insights — AI, Technical SEO & Software Engineering | CreativeX Technology",
+    description:
+      "Practical research and engineering field notes on AI system design, Generative Engine Optimization (GEO), technical SEO, structured data, and web performance.",
+    images: [OG_IMAGE_URL],
   },
 };
 
@@ -77,40 +87,31 @@ export default async function BlogPage() {
     "@graph": [
       {
         "@type": "Blog",
-        "@id": `${baseUrl}/blog#blog`,
-        name: "Creativex Technology Insights",
-        description: "Original, evidence-led articles about AI products, technical SEO, generative engine optimization, structured data, performance, and dependable software.",
-        url: `${baseUrl}/blog`,
-        publisher: {
-          "@type": "Organization",
-          name: "Creativex Technology PVT LTD",
-          url: baseUrl,
-          logo: {
-            "@type": "ImageObject",
-            url: `${baseUrl}/brand/creativex-wordmark.webp`,
-          },
-        },
+        "@id": `${SITE_URL}/blog#blog`,
+        name: "CreativeX Technology Insights",
+        description:
+          "Original, evidence-led articles about AI products, technical SEO, generative engine optimization, structured data, performance, and dependable software.",
+        url: `${SITE_URL}/blog`,
+        isPartOf: { "@id": WEBSITE_ID },
+        publisher: { "@id": ORG_ID },
         inLanguage: "en-US",
         blogPost: articles.map((article) => ({
           "@type": "BlogPosting",
           headline: article.title,
           description: article.excerpt,
-          url: `${baseUrl}/blog/${article.slug}`,
+          url: `${SITE_URL}/blog/${article.slug}`,
           datePublished: article.publishedDate,
           dateModified: article.updatedDate,
-          author: {
-            "@type": "Organization",
-            name: "Creativex Technology",
-          },
+          author: { "@id": ORG_ID },
         })),
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-          { "@type": "ListItem", position: 2, name: "Technology insights", item: `${baseUrl}/blog` },
+      buildBreadcrumbJsonLd(
+        [
+          { name: "Home", path: "/" },
+          { name: "Insights", path: "/blog" },
         ],
-      },
+        `${SITE_URL}/blog/#breadcrumb`
+      ),
     ],
   };
 
@@ -118,17 +119,17 @@ export default async function BlogPage() {
     <main id="top" className="site-shell blog-page">
       <a className="skip-link" href="#blog-content">Skip to articles</a>
       <SiteHeader activeSection="blog" />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogJsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(blogJsonLd) }} />
 
       <section className="blog-hero">
         <div className="blog-grid-overlay" aria-hidden="true" />
         <div className="site-width blog-hero-layout">
-          <p className="section-index">Creativex Technology field notes / 2026</p>
+          <p className="section-index">CreativeX Technology field notes / 2026</p>
           <div>
             <p className="blog-kicker">Technology · Search · Generative discovery</p>
             <h1>Ideas for discoverable, useful technology.</h1>
             <p>Clear, evidence-led thinking for teams building AI products, digital platforms, and the content systems people use to understand them.</p>
-            <a href="#blog-content">Explore the library <ArrowDownRight /></a>
+            <a href="#blog-content">Explore the library <ArrowDownRight aria-hidden="true" /></a>
           </div>
         </div>
         <span className="blog-hero-word" aria-hidden="true">SIGNAL</span>
@@ -144,9 +145,17 @@ export default async function BlogPage() {
             <p>Original explainers grounded in primary documentation and current research. No ranking promises. No manufactured certainty.</p>
           </div>
 
-          <a className="blog-feature-card" href={`/blog/${featured.slug}`}>
+          <Link className="blog-feature-card" href={`/blog/${featured.slug}`}>
             <div className="blog-feature-visual" style={{ position: "relative" }}>
-              {featured.media_url && <img src={featured.media_url} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", zIndex: 0, opacity: 0.8 }} />}
+              {featured.media_url && (
+                <img
+                  src={featured.media_url}
+                  alt={featured.title}
+                  width={800}
+                  height={450}
+                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", zIndex: 0, opacity: 0.8 }}
+                />
+              )}
               <span style={{ zIndex: 5 }}>{featured.number} / {String(articles.length).padStart(2, "0")}</span>
               {!featured.media_url && (
                 <>
@@ -164,17 +173,25 @@ export default async function BlogPage() {
               <h3>{featured.title}</h3>
               <p>{featured.excerpt}</p>
               <div className="blog-tag-list">{featured.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-              <div className="blog-card-action"><span>{featured.readTime}</span><strong>Read article <ArrowUpRight /></strong></div>
+              <div className="blog-card-action"><span>{featured.readTime}</span><strong>Read article <ArrowUpRight aria-hidden="true" /></strong></div>
             </div>
-          </a>
+          </Link>
 
           <div className="blog-card-grid">
             {rest.map((article, index) => {
               const Icon = icons[(index + 1) % icons.length];
               return (
-                <a className="blog-card" href={`/blog/${article.slug}`} key={article.slug}>
+                <Link className="blog-card" href={`/blog/${article.slug}`} key={article.slug}>
                   <div className="blog-card-visual" style={{ position: "relative" }}>
-                    {article.media_url && <img src={article.media_url} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", zIndex: 0, opacity: 0.9 }} />}
+                    {article.media_url && (
+                      <img
+                        src={article.media_url}
+                        alt={article.title}
+                        width={800}
+                        height={450}
+                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", zIndex: 0, opacity: 0.9 }}
+                      />
+                    )}
                     <span style={{ zIndex: 5 }}>{article.number}</span>
                     {!article.media_url && (
                       <>
@@ -187,9 +204,9 @@ export default async function BlogPage() {
                     <div className="blog-card-meta"><span>{article.category}</span><time dateTime={article.publishedDate}>{formatArticleDate(article.publishedDate)}</time></div>
                     <h3>{article.title}</h3>
                     <p>{article.excerpt}</p>
-                    <div className="blog-card-action"><span>{article.readTime}</span><strong>Read <ArrowUpRight /></strong></div>
+                    <div className="blog-card-action"><span>{article.readTime}</span><strong>Read <ArrowUpRight aria-hidden="true" /></strong></div>
                   </div>
-                </a>
+                </Link>
               );
             })}
           </div>
@@ -199,7 +216,13 @@ export default async function BlogPage() {
       <section className="blog-cta">
         <div className="site-width blog-cta-layout">
           <p className="section-index">Turn knowledge into an operating advantage</p>
-          <div><h2>Make your expertise easier to find—and trust.</h2><Link href="/#contact">Plan your discoverability system <ArrowUpRight /></Link></div>
+          <div>
+            <h2>Make your expertise easier to find—and trust.</h2>
+            <div className="flex flex-wrap items-center gap-6">
+              <Link href="/contact">Plan your discoverability system <ArrowUpRight aria-hidden="true" /></Link>
+              <Link href="/services">Explore engineering services <ArrowUpRight aria-hidden="true" /></Link>
+            </div>
+          </div>
         </div>
       </section>
       <SiteFooter />

@@ -144,7 +144,7 @@ export function buildJobPostingJsonLd(
     description: formatJobHtmlDescription(job),
     identifier: {
       "@type": "PropertyValue",
-      name: "Creativex Technology PVT LTD",
+      name: "CreativeX Technology (Pvt) Ltd",
       value: job.slug,
     },
     datePosted,
@@ -154,21 +154,25 @@ export function buildJobPostingJsonLd(
     occupationalCategory: job.department,
     hiringOrganization: {
       "@type": "Organization",
-      name: "Creativex Technology (Pvt) Ltd",
-      alternateName: ["Creativex Technology", "Creativex Technology AI", "Creativex Tech"],
-      url: baseUrl,
+      "@id": `${baseUrl}/#organization`,
+      name: "CreativeX Technology",
+      legalName: "CreativeX Technology (Pvt) Ltd",
+      alternateName: ["CreativeX Technology", "CreativeX Tech", "Creativex Technology"],
+      url: `${baseUrl}/`,
       sameAs: [
-        baseUrl,
-        "https://www.linkedin.com/company/creativextech",
-        "https://github.com/CreativeXTech",
+        "https://www.linkedin.com/company/creativex-technology",
+        "https://www.facebook.com/CreativeTechlk",
+        "https://www.instagram.com/creativex_tech/",
         "https://www.youtube.com/@CreativeXTech",
+        "https://twitter.com/creativex_tech",
       ],
       logo: `${baseUrl}/brand/creativex-wordmark.webp`,
       address: {
         "@type": "PostalAddress",
-        streetAddress: "Rajagiriya",
-        addressLocality: "Colombo",
+        streetAddress: "166 / B Perera Mawatha",
+        addressLocality: "Rajagiriya",
         addressRegion: "Western Province",
+        postalCode: "10100",
         addressCountry: "LK",
       },
     },
@@ -236,7 +240,7 @@ export function buildCareersHubFaqItems(): CareerFaqItem[] {
         "Yes. Creativex Technology operates as a distributed engineering team. International and overseas candidates are welcome to apply for our remote AI Systems Engineering, Next.js Edge, and Product Design roles. We actively collaborate across Australia, UAE, Malaysia, Singapore, and worldwide timezones.",
     },
     {
-      question: "What is the compensation and salary structure at Creativex Technology?",
+      question: "What is the compensation and salary structure at CreativeX Technology?",
       answer:
         "We offer competitive, transparent monthly compensation in Sri Lankan Rupees (LKR) for Sri Lankan talent (ranging from LKR 25,000–120,000 for internships to LKR 280,000–450,000+ for senior engineering roles) and competitive USD or currency-matched rates for international contractors, with performance bonuses and direct mentorship.",
     },
@@ -256,7 +260,7 @@ export function buildCareersHubFaqItems(): CareerFaqItem[] {
         "Across all roles, we value strong problem-solving, systems thinking, clear written and verbal communication, high ownership, adaptability, and attention to detail—paired with practical fluency in modern software engineering, AI tools and workflows, cloud platforms, or user-centered product design.",
     },
     {
-      question: "What technology stack do engineers at Creativex Technology work on?",
+      question: "What technology stack do engineers at CreativeX Technology work on?",
       answer:
         "Our engineers build on TypeScript, Next.js (App Router, Server Actions), React, Tailwind CSS, Supabase / PostgreSQL (pgvector), Cloudflare Workers, Drizzle ORM, Python, LangChain/LlamaIndex, Gemini & Claude models, Docker, and Figma.",
     },

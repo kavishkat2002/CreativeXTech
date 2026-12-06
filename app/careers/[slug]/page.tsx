@@ -9,6 +9,7 @@ import {
   buildJobDetailFaqItems,
   buildJobPostingJsonLd,
 } from "@/lib/careers-seo";
+import { BRAND_NAME, buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -29,32 +30,33 @@ export async function generateMetadata({
 
   if (!job) {
     return {
-      title: "Career Role | Creativex Technology",
-      description: "Explore engineering and AI roles at Creativex Technology.",
+      title: "Career Role",
+      description: "Explore engineering and AI roles at CreativeX Technology.",
       robots: { index: false, follow: true },
     };
   }
 
   const skills = [...(job.required_skills ?? []), ...(job.nice_to_have ?? [])];
-  const seoTitle = `${job.title} (${job.location}) — Careers | Creativex Technology`;
+  const pageTitle = `${job.title} (${job.location}) — Careers`;
+  const fullOgTitle = `${pageTitle} | ${BRAND_NAME}`;
   const salarySnippet = job.salary_range ? ` Compensation: ${job.salary_range}.` : "";
   const seoDescription = `${job.summary} Department: ${job.department}. Type: ${job.type}.${salarySnippet} Location: ${job.location} (Open to Sri Lankan & remote global talent). Skills: ${
     job.required_skills?.slice(0, 6).join(", ") || job.department
-  }. Apply directly online at Creativex Technology.`;
+  }. Apply directly online at CreativeX Technology.`;
 
   return {
-    title: seoTitle,
+    title: pageTitle,
     description: seoDescription,
     keywords: [
       job.title,
       `${job.title} ${job.location}`,
-      `${job.title} Creativex Technology`,
+      `${job.title} CreativeX Technology`,
       `${job.title} Sri Lanka`,
       `${job.title} Remote`,
       job.department,
       job.location,
       job.type,
-      "Creativex Technology Careers",
+      "CreativeX Technology Careers",
       "Sri Lanka Tech Jobs",
       "Remote AI Engineering Vacancies",
       ...skills,
@@ -80,10 +82,10 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: seoTitle,
+      title: fullOgTitle,
       description: seoDescription,
       url: `${baseUrl}/careers/${job.slug}`,
-      siteName: "Creativex Technology",
+      siteName: BRAND_NAME,
       locale: "en_US",
       type: "website",
       images: [
@@ -97,7 +99,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: seoTitle,
+      site: "@creativex_tech",
+      title: fullOgTitle,
       description: seoDescription,
       images: [job.media_url || `${baseUrl}/brand/creativex-robot-lockup.webp`],
     },
@@ -118,24 +121,14 @@ export default async function CareerDetailPage({
         "@context": "https://schema.org",
         "@graph": [
           buildJobPostingJsonLd(job, baseUrl),
-          {
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: "Careers",
-                item: `${baseUrl}/careers`,
-              },
-              {
-                "@type": "ListItem",
-                position: 3,
-                name: job.title,
-                item: `${baseUrl}/careers/${job.slug}`,
-              },
+          buildBreadcrumbJsonLd(
+            [
+              { name: "Home", path: "/" },
+              { name: "Careers", path: "/careers" },
+              { name: job.title, path: `/careers/${job.slug}` },
             ],
-          },
+            `${baseUrl}/careers/${job.slug}#breadcrumb`
+          ),
           buildFaqPageJsonLd(faqItems, `${baseUrl}/careers/${job.slug}`),
         ],
       }
@@ -148,7 +141,7 @@ export default async function CareerDetailPage({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jobGraphJsonLd).replace(/</g, "\\u003c"),
+            __html: serializeJsonLd(jobGraphJsonLd),
           }}
         />
       )}

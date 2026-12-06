@@ -1,48 +1,33 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { CreativeOSShowcase } from "@/components/creativeos-showcase";
+import {
+  BRAND_NAME,
+  ORG_ID,
+  SITE_URL,
+  WEBSITE_ID,
+  buildBreadcrumbJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 
-const baseUrl = "https://www.creativextechnology.com";
+const baseUrl = SITE_URL;
 
 export const metadata: Metadata = {
-  title: "CreativeOS — Autonomous Work Operating System & Predictive Capacity Engine | Australia, UK, Nepal & Global",
+  title: "CreativeOS — Autonomous Work Operating System",
   description:
-    "Enterprise Work Operating System with autonomous agent mesh, statutory labor costing (AU Super 11.5%, UK PAYE/NIC, LK 15% EPF/ETF, Nepal Dashain allowances), regional holiday calendars (Poya, Dashain/Tihar, Bank Holidays), and explainable Meta Prophet & LightGBM capacity forecasting.",
+    "Enterprise Work Operating System with autonomous agent mesh, statutory labor costing (AU Super 11.5%, UK PAYE/NIC, LK 15% EPF/ETF, Nepal Dashain allowances), regional holiday calendars, and predictive capacity forecasting.",
   keywords: [
-    // Brand & Category
     "CreativeOS",
-    "Creativex Technology",
+    "CreativeX Technology",
     "Autonomous Work Operating System",
     "Agentic WorkOS",
     "Predictive Capacity Analytics",
     "Enterprise Workflow Automation",
-    // Australia (AU)
     "Work OS Australia",
-    "Project capacity management Sydney",
-    "Agile squad forecasting Melbourne",
-    "Australian Superannuation 11.5% labor loading software",
-    "Australian Privacy Principles APPs task management",
-    "Remote engineering squad workflow Brisbane",
-    // United Kingdom (UK)
     "Work Operating System UK",
-    "Agile delivery forecasting London",
-    "HMRC PAYE NIC cost loaded project management",
-    "UK Working Time Regulations software",
-    "UK GDPR compliant project management tool",
-    "Manchester tech agency workflow automation",
-    // Nepal (NP)
-    "IT agency project management Nepal",
-    "Kathmandu software company workflow OS",
-    "Dashain Tihar holiday calendar project planner",
-    "Cross-border tech squad management Pokhara",
-    "NPR USD multi-currency agency software",
-    // Sri Lanka (LK) & Global
     "Work Operating System Sri Lanka",
     "Poya Holiday Calendar Workflow",
     "15% EPF ETF Labor Cost Tracking Colombo",
-    "Sri Lanka SME Project Management",
-    "Jira Monday.com alternative for distributed squads",
-    "PostgreSQL Row Level Security Work Graph",
   ],
   alternates: {
     canonical: `${baseUrl}/creativeos`,
@@ -55,11 +40,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "CreativeOS — Autonomous Work Operating System & Predictive Capacity Engine",
+    title: "CreativeOS — Autonomous Work Operating System | CreativeX Technology",
     description:
-      "One calm, agentic workspace for task execution, client approvals, and predictive project forecasting. Calibrated for Australia, United Kingdom, Nepal, Sri Lanka, and global distributed tech teams.",
+      "One calm, agentic workspace for task execution, client approvals, and predictive project forecasting. Calibrated for Sri Lanka, Australia, the United Kingdom, Nepal, and global distributed tech teams.",
     url: `${baseUrl}/creativeos`,
-    siteName: "Creativex Technology",
+    siteName: BRAND_NAME,
     locale: "en_US",
     type: "website",
     images: [
@@ -73,9 +58,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "CreativeOS — Autonomous Work Operating System & Predictive Capacity Engine",
+    site: "@creativex_tech",
+    title: "CreativeOS — Autonomous Work Operating System | CreativeX Technology",
     description:
-      "Unify multi-jurisdiction teams across Australia, UK, Nepal, and Sri Lanka with autonomous agent mesh and Meta Prophet predictive forecasting.",
+      "Unify multi-jurisdiction teams across Sri Lanka, Australia, UK, and Nepal with autonomous agent mesh and predictive capacity forecasting.",
     images: [`${baseUrl}/brand/creativex-robot-lockup.webp`],
   },
 };
@@ -92,20 +78,17 @@ export default function CreativeOSPage() {
         applicationSubCategory: "ProjectManagementApplication",
         operatingSystem: "Cloud, Web-based, Cross-platform (macOS, Windows, Linux, iOS, Android)",
         description:
-          "An autonomous, agentic Work Operating System with built-in workflow automation and predictive capacity analytics. Engineered for multi-jurisdiction engineering squads and SMEs across Australia, the United Kingdom, Nepal, Sri Lanka, and globally.",
+          "An autonomous, agentic Work Operating System with built-in workflow automation and predictive capacity analytics. Engineered for multi-jurisdiction engineering squads and SMEs across Sri Lanka, Australia, the United Kingdom, Nepal, and globally.",
         url: `${baseUrl}/creativeos`,
         softwareVersion: "3.4.2",
-        author: {
-          "@type": "Organization",
-          name: "Creativex Technology (Pvt) Ltd",
-          url: baseUrl,
-        },
+        author: { "@id": ORG_ID },
+        publisher: { "@id": ORG_ID },
         offers: {
           "@type": "AggregateOffer",
           priceCurrency: "USD",
           lowPrice: "12",
           highPrice: "48",
-          offerCount: "4",
+          offerCount: "3",
           offers: [
             {
               "@type": "Offer",
@@ -133,13 +116,6 @@ export default function CreativeOSPage() {
             },
           ],
         },
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: "4.9",
-          ratingCount: "68",
-          bestRating: "5",
-          worstRating: "1",
-        },
         featureList: [
           "Autonomous Agent Mesh with background copilot actions and approval gating",
           "Multi-jurisdiction statutory labor cost loading (AU Superannuation 11.5%, UK PAYE/NIC 13.8%, LK 15% EPF/ETF, Nepal festival allowances)",
@@ -149,46 +125,6 @@ export default function CreativeOSPage() {
           "Kernel-enforced PostgreSQL Row-Level Security (RLS) & Granular RBAC/ABAC",
           "Real-time Change Data Capture (CDC) with idempotent event-driven trigger automation",
           "Multi-currency support: AUD, GBP, NPR, LKR, USD, EUR",
-          "Point-In-Time Recovery (PITR) with RPO < 15m and RTO < 1h",
-          "99.95% availability SLA with multi-AZ active-passive disaster recovery",
-        ],
-        standardsCompliant: [
-          "ISO/IEC 27001:2022 Information Security Management Controls",
-          "SOC 2 Type II Trust Services Criteria (Security, Availability, Confidentiality)",
-          "UK Data Protection Act 2018 & UK GDPR",
-          "Australian Privacy Principles (APPs, Privacy Act 1988)",
-          "Sri Lanka Personal Data Protection Act (PDPA No. 9 of 2022)",
-          "Central Bank of Sri Lanka (CBSL) Technology Risk Management Framework",
-          "NIST AI Risk Management Framework (AI RMF 1.0)",
-          "FIPS 140-3 Cryptographic Key Management",
-        ],
-      },
-      {
-        "@type": "Organization",
-        "@id": `${baseUrl}#organization`,
-        name: "Creativex Technology (Pvt) Ltd",
-        url: baseUrl,
-        logo: `${baseUrl}/brand/creativex-robot-lockup.webp`,
-        sameAs: [
-          "https://www.linkedin.com/company/creativex-technology",
-          "https://github.com/creativex-tech",
-          "https://twitter.com/creativex_tech",
-        ],
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: "Rajagiriya",
-          addressLocality: "Colombo",
-          addressRegion: "Western Province",
-          addressCountry: "LK",
-        },
-        areaServed: [
-          { "@type": "Country", name: "Australia" },
-          { "@type": "Country", name: "United Kingdom" },
-          { "@type": "Country", name: "Nepal" },
-          { "@type": "Country", name: "Sri Lanka" },
-          { "@type": "Country", name: "United States" },
-          { "@type": "Country", name: "Singapore" },
-          { "@type": "Country", name: "United Arab Emirates" },
         ],
       },
       {
@@ -261,43 +197,23 @@ export default function CreativeOSPage() {
           },
         ],
       },
-      {
-        "@type": "BreadcrumbList",
-        "@id": `${baseUrl}/creativeos#breadcrumbs`,
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: baseUrl,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Solutions",
-            item: `${baseUrl}/solutions`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: "CreativeOS Work Operating System",
-            item: `${baseUrl}/creativeos`,
-          },
+      buildBreadcrumbJsonLd(
+        [
+          { name: "Home", path: "/" },
+          { name: "Our Solutions", path: "/solutions" },
+          { name: "CreativeOS Work Operating System", path: "/creativeos" },
         ],
-      },
+        `${baseUrl}/creativeos#breadcrumbs`
+      ),
       {
         "@type": "WebPage",
         "@id": `${baseUrl}/creativeos#webpage`,
         url: `${baseUrl}/creativeos`,
-        name: "CreativeOS — Work Operating System & Predictive Analytics",
+        name: "CreativeOS — Autonomous Work Operating System | CreativeX Technology",
         description:
-          "One calm workspace for task execution, client approvals, and predictive capacity forecasting for Australia, UK, Nepal, Sri Lanka, and global enterprise teams.",
-        isPartOf: {
-          "@type": "WebSite",
-          "@id": `${baseUrl}#website`,
-          url: baseUrl,
-          name: "Creativex Technology",
-        },
+          "One calm workspace for task execution, client approvals, and predictive capacity forecasting for Sri Lanka, Australia, UK, Nepal, and global enterprise teams.",
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": ORG_ID },
         speakable: {
           "@type": "SpeakableSpecification",
           cssSelector: [
@@ -315,7 +231,7 @@ export default function CreativeOSPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredDataGraph) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredDataGraph) }}
       />
       <SiteHeader activeSection="creativeos" />
       <main className="creativeos-main-wrap">

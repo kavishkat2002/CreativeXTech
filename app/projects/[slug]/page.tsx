@@ -2,8 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProjectDetailClient } from "@/components/project-detail-client";
 import { staticProjects, getProjects, isExplicitlyHiddenProject } from "@/lib/projects";
-
-const baseUrl = "https://www.creativextechnology.com";
+import {
+  BRAND_NAME,
+  ORG_ID,
+  SITE_URL,
+  WEBSITE_ID,
+  buildBreadcrumbJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 export const dynamicParams = true;
 export const revalidate = 0;
@@ -21,7 +27,9 @@ export async function generateMetadata({
   const { slug } = await params;
   const normalized = decodeURIComponent(slug).toLowerCase().trim();
   const projects = await getProjects();
-  const project = projects.find((p) => p.slug?.toLowerCase().trim() === normalized) || staticProjects.find((p) => p.slug?.toLowerCase().trim() === normalized);
+  const project =
+    projects.find((p) => p.slug?.toLowerCase().trim() === normalized) ||
+    staticProjects.find((p) => p.slug?.toLowerCase().trim() === normalized);
 
   if (!project || isExplicitlyHiddenProject(project)) {
     return {
@@ -34,17 +42,18 @@ export async function generateMetadata({
     };
   }
 
-  const ogImage = (project as any).media_url || `${baseUrl}/brand/creativex-robot-lockup.webp`;
+  const ogImage = (project as { media_url?: string }).media_url || `${SITE_URL}/brand/creativex-robot-lockup.webp`;
+  const canonical = `${SITE_URL}/projects/${project.slug}`;
 
   return {
     title: `${project.title} — Case Study`,
     description: project.headline || project.summary,
     keywords: project.tags,
     alternates: {
-      canonical: `${baseUrl}/projects/${project.slug}`,
+      canonical,
       languages: {
-        "en-US": `${baseUrl}/projects/${project.slug}`,
-        "x-default": `${baseUrl}/projects/${project.slug}`,
+        "en-US": canonical,
+        "x-default": canonical,
       },
     },
     robots: {
@@ -60,11 +69,11 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: `${project.title} | Creativex Technology Case Study`,
+      title: `${project.title} — Case Study | ${BRAND_NAME}`,
       description: project.headline || project.summary,
-      url: `${baseUrl}/projects/${project.slug}`,
+      url: canonical,
       type: "article",
-      siteName: "Creativex Technology",
+      siteName: BRAND_NAME,
       images: [
         {
           url: ogImage,
@@ -76,7 +85,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${project.title} | Creativex Technology Case Study`,
+      site: "@creativex_tech",
+      title: `${project.title} — Case Study | ${BRAND_NAME}`,
       description: project.headline || project.summary,
       images: [ogImage],
     },
@@ -91,56 +101,54 @@ export default async function ProjectDetailPage({
   const { slug } = await params;
   const normalized = decodeURIComponent(slug).toLowerCase().trim();
   const projects = await getProjects();
-  const project = projects.find((p) => p.slug?.toLowerCase().trim() === normalized) || staticProjects.find((p) => p.slug?.toLowerCase().trim() === normalized) || null;
+  const project =
+    projects.find((p) => p.slug?.toLowerCase().trim() === normalized) ||
+    staticProjects.find((p) => p.slug?.toLowerCase().trim() === normalized) ||
+    null;
 
   if (!project || isExplicitlyHiddenProject(project)) {
     notFound();
   }
 
-  const projectBreadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-      { "@type": "ListItem", position: 2, name: "Projects", item: `${baseUrl}/projects` },
-      { "@type": "ListItem", position: 3, name: project.title, item: `${baseUrl}/projects/${project.slug}` },
-    ],
-  };
+  const projectUrl = `${SITE_URL}/projects/${project.slug}`;
+  const projectImage = (project as { media_url?: string }).media_url || `${SITE_URL}/brand/creativex-robot-lockup.webp`;
 
-  const projectArticleJsonLd = {
+  const projectGraphJsonLd = {
     "@context": "https://schema.org",
-    "@type": "TechArticle",
-    headline: project.title,
-    description: project.summary,
-    url: `${baseUrl}/projects/${project.slug}`,
-    image: (project as any).media_url || `${baseUrl}/brand/creativex-robot-lockup.webp`,
-    publisher: {
-      "@type": "Organization",
-      name: "Creativex Technology",
-      url: baseUrl,
-      logo: `${baseUrl}/brand/creativex-wordmark.webp`,
-    },
-    author: {
-      "@type": "Organization",
-      name: "Creativex Technology",
-    },
-    about: {
-      "@type": "SoftwareApplication",
-      name: project.title,
-      applicationCategory: project.category,
-      operatingSystem: "Cloud / Web / AI",
-    },
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": `${projectUrl}/#article`,
+        headline: project.title,
+        description: project.summary || project.headline,
+        url: projectUrl,
+        image: projectImage,
+        isPartOf: { "@id": WEBSITE_ID },
+        publisher: { "@id": ORG_ID },
+        author: { "@id": ORG_ID },
+        about: {
+          "@type": "SoftwareApplication",
+          name: project.title,
+          applicationCategory: project.category || "BusinessApplication",
+          operatingSystem: "Cloud / Web / AI",
+        },
+      },
+      buildBreadcrumbJsonLd(
+        [
+          { name: "Home", path: "/" },
+          { name: "Projects", path: "/projects" },
+          { name: project.title, path: `/projects/${project.slug}` },
+        ],
+        `${projectUrl}/#breadcrumb`
+      ),
+    ],
   };
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(projectBreadcrumbJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(projectArticleJsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(projectGraphJsonLd) }}
       />
       <ProjectDetailClient initialProject={project} />
     </>

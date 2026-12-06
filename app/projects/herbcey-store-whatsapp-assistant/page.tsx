@@ -10,12 +10,18 @@ import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { HerbceyCaseStudyClient } from "@/components/herbcey-case-study-client";
 import { staticProjects } from "@/lib/projects";
+import {
+  BRAND_NAME,
+  ORG_ID,
+  SITE_URL,
+  WEBSITE_ID,
+  buildBreadcrumbJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 const project =
   staticProjects.find((p) => p.slug === "herbcey-store-whatsapp-assistant") ||
   staticProjects[staticProjects.length - 1];
-
-const baseUrl = "https://www.creativextechnology.com";
 
 export const metadata: Metadata = {
   title: "Herbcey Store WhatsApp Assistant — Production Case Study",
@@ -28,26 +34,26 @@ export const metadata: Metadata = {
     "Conversational Commerce",
     "E-Commerce WhatsApp Bot",
     "Order Automation",
-    "Creativex Technology Projects",
+    "CreativeX Technology Projects",
     "Sri Lanka AI Agency",
   ],
   alternates: {
-    canonical: `${baseUrl}/projects/herbcey-store-whatsapp-assistant`,
+    canonical: `${SITE_URL}/projects/herbcey-store-whatsapp-assistant`,
     languages: {
-      "en-US": `${baseUrl}/projects/herbcey-store-whatsapp-assistant`,
-      "x-default": `${baseUrl}/projects/herbcey-store-whatsapp-assistant`,
+      "en-US": `${SITE_URL}/projects/herbcey-store-whatsapp-assistant`,
+      "x-default": `${SITE_URL}/projects/herbcey-store-whatsapp-assistant`,
     },
   },
   openGraph: {
-    title: "Herbcey Store WhatsApp Assistant — Production Case Study",
+    title: "Herbcey Store WhatsApp Assistant — Production Case Study | CreativeX Technology",
     description:
       "A production-grade WhatsApp store assistant with Meta Cloud API, live consultations, automated orders, and mobile phone app coexistence.",
-    url: `${baseUrl}/projects/herbcey-store-whatsapp-assistant`,
+    url: `${SITE_URL}/projects/herbcey-store-whatsapp-assistant`,
     type: "article",
-    siteName: "Creativex Technology",
+    siteName: BRAND_NAME,
     images: [
       {
-        url: `${baseUrl}/images/herbcey-whatsapp-assistant.png`,
+        url: `${SITE_URL}/images/herbcey-whatsapp-assistant.png`,
         width: 1200,
         height: 630,
         alt: "Herbcey Store WhatsApp Assistant Dashboard",
@@ -56,10 +62,11 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Herbcey Store WhatsApp Assistant — Production Case Study",
+    site: "@creativex_tech",
+    title: "Herbcey Store WhatsApp Assistant — Production Case Study | CreativeX Technology",
     description:
       "Production-grade WhatsApp conversational commerce with Meta Cloud API and Echo Active mobile coexistence.",
-    images: [`${baseUrl}/images/herbcey-whatsapp-assistant.png`],
+    images: [`${SITE_URL}/images/herbcey-whatsapp-assistant.png`],
   },
 };
 
@@ -92,46 +99,40 @@ const workflow = [
 ];
 
 export default function HerbceyCaseStudyPage() {
+  const projectUrl = `${SITE_URL}/projects/herbcey-store-whatsapp-assistant`;
   const projectJsonLd = {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "Herbcey Store WhatsApp Assistant",
-    headline: "Live customer inquiries, orders, and WhatsApp mobile app sync",
-    description:
-      "Production-grade conversational commerce engine and WhatsApp store assistant for Herbcey integrating Meta Cloud API, real-time product consultations, automated orders, and smart WhatsApp coexistence.",
-    url: `${baseUrl}/projects/herbcey-store-whatsapp-assistant`,
-    applicationCategory: "BusinessApplication",
-    operatingSystem: "Cloud, Web, WhatsApp, Mobile",
-    creator: { "@id": `${baseUrl}/#organization` },
-    provider: { "@id": `${baseUrl}/#organization` },
-    image: [`${baseUrl}/images/herbcey-whatsapp-assistant.png`],
-    about: [
-      "Conversational Commerce",
-      "WhatsApp Coexistence",
-      "Meta Cloud API",
-      "Order Automation",
-      "Human-in-the-loop AI",
-    ],
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
-    },
-  };
-
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-      { "@type": "ListItem", position: 2, name: "Projects", item: `${baseUrl}/projects` },
+    "@graph": [
       {
-        "@type": "ListItem",
-        position: 3,
-        name: "Herbcey — Store WhatsApp Assistant",
-        item: `${baseUrl}/projects/herbcey-store-whatsapp-assistant`,
+        "@type": "SoftwareApplication",
+        "@id": `${projectUrl}/#software`,
+        name: "Herbcey Store WhatsApp Assistant",
+        headline: "Live customer inquiries, orders, and WhatsApp mobile app sync",
+        description:
+          "Production-grade conversational commerce engine and WhatsApp store assistant for Herbcey integrating Meta Cloud API, real-time product consultations, automated orders, and smart WhatsApp coexistence.",
+        url: projectUrl,
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Cloud, Web, WhatsApp, Mobile",
+        isPartOf: { "@id": WEBSITE_ID },
+        creator: { "@id": ORG_ID },
+        provider: { "@id": ORG_ID },
+        image: [`${SITE_URL}/images/herbcey-whatsapp-assistant.png`],
+        about: [
+          "Conversational Commerce",
+          "WhatsApp Coexistence",
+          "Meta Cloud API",
+          "Order Automation",
+          "Human-in-the-loop AI",
+        ],
       },
+      buildBreadcrumbJsonLd(
+        [
+          { name: "Home", path: "/" },
+          { name: "Projects", path: "/projects" },
+          { name: "Herbcey — Store WhatsApp Assistant", path: "/projects/herbcey-store-whatsapp-assistant" },
+        ],
+        `${projectUrl}/#breadcrumb`
+      ),
     ],
   };
 
@@ -143,11 +144,7 @@ export default function HerbceyCaseStudyPage() {
       <SiteHeader activeSection="projects" />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd).replace(/</g, "\\u003c") }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(projectJsonLd) }}
       />
 
       <div id="case-study-content">

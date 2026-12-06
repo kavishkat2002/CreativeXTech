@@ -3,25 +3,33 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Check, ChevronUp, Clock3, FileText, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 
 import { SiteFooter, SiteHeader } from "@/components/site-header";
+import {
+  BRAND_NAME,
+  ORG_ID,
+  SITE_URL,
+  WEBSITE_ID,
+  buildBreadcrumbJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 
-const baseUrl = "https://www.creativextechnology.com";
+const baseUrl = SITE_URL;
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
   description:
-    "Read the Terms & Conditions of Creativex Technology (Pvt) Ltd covering website usage, software development, AI solutions, intellectual property, payments, project delivery, and service agreements.",
+    "Read the Terms & Conditions of CreativeX Technology (Pvt) Ltd covering website usage, software development, AI solutions, intellectual property, payments, project delivery, and service agreements.",
   keywords: [
     "Terms and Conditions",
-    "Creativex Technology Terms",
+    "CreativeX Technology Terms",
     "Software Development Agreement",
     "Enterprise AI Service Terms",
     "Master Services Agreement Sri Lanka",
     "Intellectual Property Terms",
   ],
   alternates: {
-    canonical: "https://www.creativextechnology.com/terms-and-conditions",
+    canonical: `${baseUrl}/terms-and-conditions`,
     languages: {
-      "x-default": "https://www.creativextechnology.com/terms-and-conditions",
+      "x-default": `${baseUrl}/terms-and-conditions`,
     },
   },
   robots: {
@@ -37,19 +45,20 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Terms & Conditions | Creativex Technology (Pvt) Ltd",
+    title: `Terms & Conditions | ${BRAND_NAME}`,
     description:
-      "Read the Terms & Conditions of Creativex Technology (Pvt) Ltd covering website usage, software development, AI solutions, intellectual property, payments, project delivery, and service agreements.",
+      "Read the Terms & Conditions of CreativeX Technology (Pvt) Ltd covering website usage, software development, AI solutions, intellectual property, payments, project delivery, and service agreements.",
     url: `${baseUrl}/terms-and-conditions`,
     type: "website",
-    siteName: "Creativex Technology",
-    images: [{ url: `${baseUrl}/og.png`, width: 1730, height: 909, alt: "Creativex Technology Terms and Conditions" }],
+    siteName: BRAND_NAME,
+    images: [{ url: `${baseUrl}/og.png`, width: 1730, height: 909, alt: "CreativeX Technology Terms and Conditions" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Terms & Conditions | Creativex Technology (Pvt) Ltd",
+    site: "@creativex_tech",
+    title: `Terms & Conditions | ${BRAND_NAME}`,
     description:
-      "Read the Terms & Conditions of Creativex Technology (Pvt) Ltd covering website usage, software development, AI solutions, intellectual property, payments, project delivery, and service agreements.",
+      "Read the Terms & Conditions of CreativeX Technology (Pvt) Ltd covering website usage, software development, AI solutions, intellectual property, payments, project delivery, and service agreements.",
     images: [`${baseUrl}/og.png`],
   },
 };
@@ -376,36 +385,15 @@ export default function TermsAndConditionsPage() {
         "@type": "WebPage",
         "@id": `${baseUrl}/terms-and-conditions#webpage`,
         url: `${baseUrl}/terms-and-conditions`,
-        name: "Terms & Conditions | Creativex Technology (Pvt) Ltd",
+        name: `Terms & Conditions | ${BRAND_NAME}`,
         description:
-          "Read the Terms & Conditions of Creativex Technology (Pvt) Ltd covering website usage, software development, AI solutions, intellectual property, payments, project delivery, and service agreements.",
-        breadcrumb: {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-            { "@type": "ListItem", position: 2, name: "Terms & Conditions", item: `${baseUrl}/terms-and-conditions` },
-          ],
-        },
-      },
-      {
-        "@type": "Organization",
-        "@id": `${baseUrl}/#organization`,
-        name: "Creativex Technology (Pvt) Ltd",
-        url: baseUrl,
-        logo: `${baseUrl}/brand/creativex-wordmark.webp`,
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: "166 / B Perera Mawatha",
-          addressLocality: "Rajagiriya",
-          addressRegion: "Western Province",
-          addressCountry: "LK",
-        },
-        contactPoint: {
-          "@type": "ContactPoint",
-          telephone: "+94762345336",
-          contactType: "customer service",
-          email: "info@creativexlab.online",
-        },
+          "Read the Terms & Conditions of CreativeX Technology (Pvt) Ltd covering website usage, software development, AI solutions, intellectual property, payments, project delivery, and service agreements.",
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": ORG_ID },
+        breadcrumb: buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Terms & Conditions", path: "/terms-and-conditions" },
+        ]),
       },
     ],
   };
@@ -418,7 +406,7 @@ export default function TermsAndConditionsPage() {
       <SiteHeader />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(termsJsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(termsJsonLd) }}
       />
 
       <article>

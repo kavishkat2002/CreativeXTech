@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import React from "react";
 import { ArrowLeft, ArrowUpRight, Check, ShieldCheck } from "lucide-react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -7,9 +8,15 @@ import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { CustomSoftwareClient } from "@/components/custom-software-client";
 import { IotSmartOperationsClient } from "@/components/iot-smart-operations-client";
 import { getService, getServices, getServiceIcon, iotFaqs } from "@/lib/services";
-
-
-const baseUrl = "https://www.creativextechnology.com";
+import {
+  BRAND_NAME,
+  OG_IMAGE_URL,
+  ORG_ID,
+  SITE_URL,
+  WEBSITE_ID,
+  buildBreadcrumbJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 export async function generateStaticParams() {
   const allServices = await getServices();
@@ -25,17 +32,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       robots: { index: false, follow: false },
     };
   }
+  const canonical = `${SITE_URL}/services/${service.slug}`;
   return {
-    title: service.title,
+    title: `${service.title} — Services`,
     description: service.copy,
     keywords: service.features,
     alternates: {
-      canonical: `${baseUrl}/services/${service.slug}`,
+      canonical,
       languages: {
-        "en-US": `${baseUrl}/services/${service.slug}`,
-        "en-AU": `${baseUrl}/services/${service.slug}`,
-        "en-LK": `${baseUrl}/services/${service.slug}`,
-        "x-default": `${baseUrl}/services/${service.slug}`,
+        "en-US": canonical,
+        "en-AU": canonical,
+        "en-LK": canonical,
+        "x-default": canonical,
       },
     },
     robots: {
@@ -50,20 +58,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       },
     },
     openGraph: {
-      title: `${service.title} | Creativex Technology`,
+      title: `${service.title} | ${BRAND_NAME}`,
       description: service.copy,
-      url: `${baseUrl}/services/${service.slug}`,
-      siteName: "Creativex Technology",
+      url: canonical,
+      siteName: BRAND_NAME,
       locale: "en_US",
       type: "website",
-      images: [{ url: `${baseUrl}/og.png`, width: 1730, height: 909, alt: service.title }],
+      images: [{ url: OG_IMAGE_URL, width: 1730, height: 909, alt: service.title }],
     },
     twitter: {
       card: "summary_large_image",
       site: "@creativex_tech",
-      title: `${service.title} | Creativex Technology`,
+      title: `${service.title} | ${BRAND_NAME}`,
       description: service.copy,
-      images: [`${baseUrl}/og.png`],
+      images: [OG_IMAGE_URL],
     },
   };
 }
@@ -72,26 +80,26 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
   const { slug } = await params;
   const service = await getService(slug);
   if (!service) notFound();
-  
-  // Fetch all services dynamically for "Next service" link instead of using static array
+
   const allServices = await getServices();
-  
-  const ServiceIcon = getServiceIcon(service.slug);
+
+  const serviceIconElement = React.createElement(getServiceIcon(service.slug), { "aria-hidden": true });
   const serviceIndex = allServices.findIndex((item) => item.slug === service.slug);
   const nextService = allServices[(serviceIndex + 1) % allServices.length];
   const nextServiceHref = `/services/${nextService.slug}`;
-  
+  const serviceUrl = `${SITE_URL}/services/${service.slug}`;
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "WebPage",
-        "@id": `${baseUrl}/services/${service.slug}/#webpage`,
-        url: `${baseUrl}/services/${service.slug}`,
-        name: `${service.title} | Creativex Technology`,
+        "@id": `${serviceUrl}/#webpage`,
+        url: serviceUrl,
+        name: `${service.title} | ${BRAND_NAME}`,
         description: service.copy,
-        isPartOf: { "@id": `${baseUrl}/#website` },
-        about: { "@id": `${baseUrl}/#organization` },
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": ORG_ID },
         inLanguage: "en-US",
         speakable: {
           "@type": "SpeakableSpecification",
@@ -100,32 +108,42 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       },
       {
         "@type": "Service",
-        "@id": `${baseUrl}/services/${service.slug}/#service`,
+        "@id": `${serviceUrl}/#service`,
         name: service.title,
         description: service.copy,
-        url: `${baseUrl}/services/${service.slug}`,
+        url: serviceUrl,
         serviceType: service.title,
-        provider: { "@id": `${baseUrl}/#organization` },
+        provider: { "@id": ORG_ID },
         areaServed: [
           { "@type": "Country", name: "Sri Lanka" },
+          { "@type": "Country", name: "Australia" },
+          { "@type": "Country", name: "United Arab Emirates" },
+          { "@type": "Country", name: "Malaysia" },
+          { "@type": "Country", name: "Singapore" },
           { "@type": "AdministrativeArea", name: "Worldwide" },
         ],
-        audience: { "@type": "BusinessAudience", audienceType: "Organizations improving business operations with AI and software" },
+        audience: {
+          "@type": "BusinessAudience",
+          audienceType: "Organizations improving business operations with AI and software",
+        },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: `${service.title} capabilities`,
-          itemListElement: service.features.map((feature, index) => ({ "@type": "ListItem", position: index + 1, name: feature })),
+          itemListElement: service.features.map((feature, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: feature,
+          })),
         },
       },
-    ],
-  };
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-      { "@type": "ListItem", position: 2, name: "Services", item: `${baseUrl}/services` },
-      { "@type": "ListItem", position: 3, name: service.title, item: `${baseUrl}/services/${service.slug}` },
+      buildBreadcrumbJsonLd(
+        [
+          { name: "Home", path: "/" },
+          { name: "Our Services", path: "/services" },
+          { name: service.title, path: `/services/${service.slug}` },
+        ],
+        `${serviceUrl}/#breadcrumb`
+      ),
     ],
   };
 
@@ -134,8 +152,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       <main id="top" className="site-shell min-h-screen bg-[#0b0c0b]">
         <a className="skip-link" href="#domains">Skip to Engineering Domains</a>
         <SiteHeader activeSection="services" />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
         <CustomSoftwareClient />
       </main>
     );
@@ -159,9 +176,8 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       <main id="top" className="site-shell min-h-screen bg-[#F5F5F3] text-[#151515]">
         <a className="skip-link" href="#capabilities">Skip to Engineering Capabilities</a>
         <SiteHeader activeSection="services" />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(iotFaqJsonLd).replace(/</g, "\\u003c") }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(iotFaqJsonLd) }} />
         <IotSmartOperationsClient />
       </main>
     );
@@ -171,15 +187,17 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
     <main id="top" className="site-shell service-detail-page">
       <a className="skip-link" href="#service-overview">Skip to service details</a>
       <SiteHeader activeSection="services" />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
       <section className="service-detail-hero">
         <div className="service-detail-grid" aria-hidden="true" />
         <div className="site-width">
-          <Link className="service-detail-back" href="/services"><ArrowLeft /> All services</Link>
+          <Link className="service-detail-back" href="/services"><ArrowLeft aria-hidden="true" /> All services</Link>
           <div className="service-detail-hero-layout">
-            <div className="service-detail-mark"><ServiceIcon aria-hidden="true" /><span>{service.number} / 06</span></div>
+            <div className="service-detail-mark">
+              {serviceIconElement}
+              <span>{service.number} / {String(allServices.length).padStart(2, "0")}</span>
+            </div>
             <div>
               <p className="section-index">{service.eyebrow}</p>
               <h1>{service.title}</h1>
@@ -192,7 +210,11 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       <section id="service-overview" className="service-overview">
         <div className="site-width service-overview-layout">
           <p className="section-index">Service overview / 01</p>
-          <div><h2>{service.headline}</h2><p>{service.overview}</p><div className="service-detail-tags">{service.details.map((detail) => <span key={detail}>{detail}</span>)}</div></div>
+          <div>
+            <h2>{service.headline}</h2>
+            <p>{service.overview}</p>
+            <div className="service-detail-tags">{service.details.map((detail) => <span key={detail}>{detail}</span>)}</div>
+          </div>
         </div>
       </section>
 
@@ -202,14 +224,24 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           <h2>A complete capability—not an isolated feature.</h2>
         </div>
         <div className="site-width service-deliverable-grid">
-          {service.features.map((feature, index) => <article key={feature}><span>0{index + 1}</span><Check aria-hidden="true" /><h3>{feature}</h3></article>)}
+          {service.features.map((feature, index) => (
+            <article key={feature}>
+              <span>0{index + 1}</span>
+              <Check aria-hidden="true" />
+              <h3>{feature}</h3>
+            </article>
+          ))}
         </div>
       </section>
 
       <section className="service-use-cases">
         <div className="site-width service-use-case-layout">
           <div><p className="section-index">Where it creates value / 03</p><h2>Use cases grounded in operational work.</h2></div>
-          <div className="service-use-case-list">{service.useCases.map((useCase, index) => <div key={useCase}><span>0{index + 1}</span><strong>{useCase}</strong></div>)}</div>
+          <div className="service-use-case-list">
+            {service.useCases.map((useCase, index) => (
+              <div key={useCase}><span>0{index + 1}</span><strong>{useCase}</strong></div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -219,26 +251,56 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           <h2>From operating question to measured release.</h2>
         </div>
         <div className="site-width service-process-grid">
-          {service.process.map((step, index) => <article key={step}><span>0{index + 1}</span><h3>{step}</h3></article>)}
+          {service.process.map((step, index) => (
+            <article key={step}><span>0{index + 1}</span><h3>{step}</h3></article>
+          ))}
         </div>
       </section>
 
       <section className="service-controls">
         <div className="site-width service-controls-layout">
-          <div><p className="section-index">Built-in controls / 05</p><ShieldCheck aria-hidden="true" /><h2>Trust is part of the system design.</h2><p>Controls are defined with the workflow, not added as a final compliance layer.</p></div>
-          <div>{service.controls.map((control, index) => <div key={control}><span>0{index + 1}</span><strong>{control}</strong><Check /></div>)}</div>
+          <div>
+            <p className="section-index">Built-in controls / 05</p>
+            <ShieldCheck aria-hidden="true" />
+            <h2>Trust is part of the system design.</h2>
+            <p>Controls are defined with the workflow, not added as a final compliance layer.</p>
+          </div>
+          <div>
+            {service.controls.map((control, index) => (
+              <div key={control}><span>0{index + 1}</span><strong>{control}</strong><Check aria-hidden="true" /></div>
+            ))}
+          </div>
         </div>
       </section>
 
       <section className="service-outcomes">
-        <div className="site-width service-detail-heading"><p className="section-index">Designed outcomes / 06</p><h2>What better operation should feel like.</h2></div>
-        <div className="site-width service-outcome-grid">{service.outcomes.map((outcome, index) => <article key={outcome}><span>0{index + 1}</span><h3>{outcome}</h3></article>)}</div>
+        <div className="site-width service-detail-heading">
+          <p className="section-index">Designed outcomes / 06</p>
+          <h2>What better operation should feel like.</h2>
+        </div>
+        <div className="site-width service-outcome-grid">
+          {service.outcomes.map((outcome, index) => (
+            <article key={outcome}><span>0{index + 1}</span><h3>{outcome}</h3></article>
+          ))}
+        </div>
       </section>
 
       <section className="service-next">
         <div className="site-width service-next-layout">
-          <div><p className="section-index">Start a {service.title.toLowerCase()} conversation</p><h2>Begin with the workflow and the result you need.</h2><a href="/contact">Discuss this service <ArrowUpRight /></a></div>
-          <a className="service-next-card" href={nextServiceHref}><span>Next service / {nextService.number}</span><strong>{nextService.title}</strong><ArrowUpRight /></a>
+          <div>
+            <p className="section-index">Start a {service.title.toLowerCase()} conversation</p>
+            <h2>Begin with the workflow and the result you need.</h2>
+            <div className="flex flex-wrap items-center gap-6">
+              <Link href="/contact">Discuss this service <ArrowUpRight aria-hidden="true" /></Link>
+              <Link href="/projects">See related projects <ArrowUpRight aria-hidden="true" /></Link>
+              <Link href="/solutions">Explore industry solutions <ArrowUpRight aria-hidden="true" /></Link>
+            </div>
+          </div>
+          <Link className="service-next-card" href={nextServiceHref}>
+            <span>Next service / {nextService.number}</span>
+            <strong>{nextService.title}</strong>
+            <ArrowUpRight aria-hidden="true" />
+          </Link>
         </div>
       </section>
       <SiteFooter />

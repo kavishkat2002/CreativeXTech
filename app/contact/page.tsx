@@ -1,26 +1,33 @@
 import type { Metadata } from "next";
 import { ContactClient } from "@/components/contact-client";
-
-const baseUrl = "https://www.creativextechnology.com";
+import {
+  BRAND_NAME,
+  OG_IMAGE_URL,
+  ORG_ID,
+  SITE_URL,
+  WEBSITE_ID,
+  buildBreadcrumbJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Contact Us — Talk to Our Engineering Team",
   description:
-    "Talk to our engineering team in Colombo about your AI, ERP, or custom software project. Book a consultation or prepare your project brief with Creativex Technology.",
+    "Talk to our engineering team in Colombo about your AI, ERP, or custom software project. Book a consultation or prepare your project brief with CreativeX Technology.",
   keywords: [
-    "Contact Creativex Technology",
+    "Contact CreativeX Technology",
     "Book AI Consultation",
     "Enterprise Software Consultation",
     "Hire AI Agents Developers",
-    "Creativex Technology Contact",
+    "CreativeX Technology Contact",
   ],
   alternates: {
-    canonical: `${baseUrl}/contact`,
+    canonical: `${SITE_URL}/contact`,
     languages: {
-      "en-US": `${baseUrl}/contact`,
-      "en-AU": `${baseUrl}/contact`,
-      "en-LK": `${baseUrl}/contact`,
-      "x-default": `${baseUrl}/contact`,
+      "en-US": `${SITE_URL}/contact`,
+      "en-AU": `${SITE_URL}/contact`,
+      "en-LK": `${SITE_URL}/contact`,
+      "x-default": `${SITE_URL}/contact`,
     },
   },
   robots: {
@@ -36,21 +43,21 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Contact Creativex Technology | AI & Software Consultation",
+    title: "Contact Us — Talk to Our Engineering Team | CreativeX Technology",
     description:
-      "Get in touch with Creativex Technology to discuss your AI, enterprise software, or digital product project.",
-    url: `${baseUrl}/contact`,
+      "Get in touch with CreativeX Technology to discuss your AI, enterprise software, or digital product project.",
+    url: `${SITE_URL}/contact`,
     type: "website",
-    siteName: "Creativex Technology",
+    siteName: BRAND_NAME,
     locale: "en_US",
-    images: [{ url: `${baseUrl}/og.png`, width: 1730, height: 909, alt: "Contact Creativex Technology" }],
+    images: [{ url: OG_IMAGE_URL, width: 1730, height: 909, alt: "Contact CreativeX Technology" }],
   },
   twitter: {
     card: "summary_large_image",
     site: "@creativex_tech",
-    title: "Contact Creativex Technology",
-    description: "Get in touch with Creativex Technology for custom AI and software engineering.",
-    images: [`${baseUrl}/og.png`],
+    title: "Contact Us — Talk to Our Engineering Team | CreativeX Technology",
+    description: "Get in touch with CreativeX Technology for custom AI and software engineering.",
+    images: [OG_IMAGE_URL],
   },
 };
 
@@ -60,26 +67,25 @@ export default function ContactPage() {
     "@graph": [
       {
         "@type": "ContactPage",
-        "@id": `${baseUrl}/contact/#contactpage`,
-        name: "Contact Creativex Technology",
-        url: `${baseUrl}/contact`,
-        description: "Schedule an AI and software engineering consultation with Creativex Technology.",
-        mainEntity: { "@id": `${baseUrl}/#organization` },
-        isPartOf: { "@id": `${baseUrl}/#website` },
+        "@id": `${SITE_URL}/contact/#contactpage`,
+        name: "Contact CreativeX Technology",
+        url: `${SITE_URL}/contact`,
+        description: "Schedule an AI and software engineering consultation with CreativeX Technology.",
+        mainEntity: { "@id": ORG_ID },
+        isPartOf: { "@id": WEBSITE_ID },
         inLanguage: "en-US",
         speakable: {
           "@type": "SpeakableSpecification",
-          cssSelector: ["h1", ".contact-hero"],
+          cssSelector: ["h1", ".contact-page-hero"],
         },
       },
-      {
-        "@type": "BreadcrumbList",
-        "@id": `${baseUrl}/contact/#breadcrumb`,
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-          { "@type": "ListItem", position: 2, name: "Contact", item: `${baseUrl}/contact` },
+      buildBreadcrumbJsonLd(
+        [
+          { name: "Home", path: "/" },
+          { name: "Contact Us", path: "/contact" },
         ],
-      },
+        `${SITE_URL}/contact/#breadcrumb`
+      ),
     ],
   };
 
@@ -87,7 +93,7 @@ export default function ContactPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(contactJsonLd) }}
       />
       <ContactClient />
     </>

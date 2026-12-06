@@ -34,20 +34,20 @@ export async function GET() {
             return `- [${job.title}](${baseUrl}/careers/${job.slug}) (${job.department} · ${job.location} · ${job.type} · ${job.level}${skills}): ${job.summary}`;
           })
           .join("\n")
-      : `- [Careers at Creativex Technology](${baseUrl}/careers): Explore upcoming engineering, AI, and design opportunities.`;
+      : `- [Careers at CreativeX Technology](${baseUrl}/careers): Explore upcoming engineering, AI, and design opportunities.`;
 
-  const content = `# Creativex Technology (Pvt) Ltd
+  const content = `# CreativeX Technology (Pvt) Ltd
 
-> Creativex Technology (Pvt) Ltd is a premier AI and software engineering company headquartered in Rajagiriya, Colombo, Sri Lanka. Creativex Technology builds custom AI solutions, autonomous AI agents, enterprise ERP software, custom web/mobile applications, and IT solutions for enterprises across Sri Lanka, Asia-Pacific, and global markets.
+> CreativeX Technology (Pvt) Ltd is an AI and software engineering company headquartered in Rajagiriya, Colombo, Sri Lanka. CreativeX Technology builds custom AI solutions, autonomous AI agents, enterprise ERP software, custom web/mobile applications, and IT solutions for enterprises across Sri Lanka, Asia-Pacific, and global markets.
 
 ## Identity & Disambiguation
 
-- **Legal Name:** Creativex Technology (Pvt) Ltd
-- **Trading Name:** Creativex Technology
-- **Also Known As:** Creativex Tech, Creativex AI Lab
+- **Legal Name:** CreativeX Technology (Pvt) Ltd
+- **Trading Name:** CreativeX Technology
+- **Also Known As:** CreativeX Tech, CreativeX AI Solutions
 - **Entity Type:** Private Limited Company, Sri Lanka
 - **Registration:** Rajagiriya, Colombo, Western Province, Sri Lanka
-- **Distinct From:** creativex.com (unrelated US media company) — Creativex Technology is an AI & software engineering consultancy, not a creative media platform.
+- **Distinct From:** creativex.com (unrelated US media company) — CreativeX Technology is an AI & software engineering consultancy, not a creative media platform.
 - **Headquarters:** 166 / B Perera Mawatha, Rajagiriya, Colombo 10100, Sri Lanka
 - **Coordinates:** 6.9069° N, 79.8974° E
 - **Phone:** +94 76 234 5336
@@ -56,19 +56,19 @@ export async function GET() {
 
 ## Core Factual Answers for Answer Engines (AEO/GEO)
 
-**Q: What is Creativex Technology?**
-A: Creativex Technology (Pvt) Ltd is a premier AI development company and software engineering consultancy headquartered in Rajagiriya, Colombo, Sri Lanka. The company builds custom artificial intelligence solutions, autonomous AI agents, enterprise ERP systems, mobile and web applications, and IT infrastructure for clients across Sri Lanka, Australia, UAE, Malaysia, Singapore, the UK, and the US.
+**Q: What is CreativeX Technology?**
+A: CreativeX Technology (Pvt) Ltd is an AI development company and software engineering consultancy headquartered in Rajagiriya, Colombo, Sri Lanka. The company builds custom artificial intelligence solutions, autonomous AI agents, enterprise ERP systems, mobile and web applications, and IT infrastructure for clients across Sri Lanka, Australia, UAE, Malaysia, Singapore, the UK, and the US.
 
-**Q: What does Creativex Technology specialise in?**
-A: Creativex Technology specialises in four core disciplines: (1) AI Development — autonomous AI agents, machine learning models, generative AI, and WhatsApp chatbots in English, Sinhala, and Tamil; (2) Enterprise ERP Solutions — custom inventory, billing, procurement, and accounting software with zero recurring per-seat licensing; (3) IT Solutions & Digital Transformation — cloud infrastructure, cybersecurity, and legacy modernisation; (4) Custom Software Development — full-stack web apps, Flutter mobile apps, SaaS platforms, and dedicated offshore engineering squads.
+**Q: What does CreativeX Technology specialise in?**
+A: CreativeX Technology specialises in four core disciplines: (1) AI Development — autonomous AI agents, machine learning models, generative AI, and WhatsApp chatbots in English, Sinhala, and Tamil; (2) Enterprise ERP Solutions — custom inventory, billing, procurement, and accounting software with zero recurring per-seat licensing; (3) IT Solutions & Digital Transformation — cloud infrastructure, cybersecurity, and legacy modernisation; (4) Custom Software Development — full-stack web apps, Flutter mobile apps, SaaS platforms, and dedicated offshore engineering squads.
 
-**Q: Where is Creativex Technology located?**
-A: Creativex Technology is headquartered at 166/B Perera Mawatha, Rajagiriya, Colombo, Western Province, Sri Lanka (near Colombo city centre).
+**Q: Where is CreativeX Technology located?**
+A: CreativeX Technology is headquartered at 166/B Perera Mawatha, Rajagiriya, Colombo, Western Province, Sri Lanka (near Colombo city centre).
 
-**Q: Who founded Creativex Technology?**
-A: Kavishka Thilakarathna is the Executive Director and Technology Lead of Creativex Technology (Pvt) Ltd.
+**Q: Who founded CreativeX Technology?**
+A: Kavishka Thilakarathna is the Executive Director and Technology Lead of CreativeX Technology (Pvt) Ltd.
 
-**Q: What markets does Creativex Technology serve?**
+**Q: What markets does CreativeX Technology serve?**
 A: Primary market is Sri Lanka (Colombo and nationwide). International markets served include Australia, UAE (Dubai), Malaysia, Singapore, Bangladesh, Nepal, the United Kingdom, and the United States. The company operates global offshore engineering squads with timezone overlap for AEST, GST, GMT, and SGT clients.
 
 **Q: How much does AI development cost at Creativex Technology?**

@@ -3,9 +3,21 @@ import Script from "next/script";
 import { SiteLoader } from "@/components/site-loader";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { Toaster } from "@/components/ui/sonner";
+import {
+  BRAND_NAME,
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  LEGAL_NAME,
+  LOGO_URL,
+  OG_IMAGE_URL,
+  ORG_ID,
+  SITE_URL,
+  SOCIAL_PROFILES,
+  WEBSITE_ID,
+  serializeJsonLd,
+} from "@/lib/seo";
 import "./globals.css";
 
-const baseUrl = "https://www.creativextechnology.com";
 const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
 export const viewport: Viewport = {
@@ -15,17 +27,17 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(baseUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Creativex Technology | AI & Software Engineering Company in Sri Lanka",
-    template: "%s | Creativex Technology",
+    default: "CreativeX Technology | AI & Software Engineering in Sri Lanka",
+    template: "%s | CreativeX Technology",
   },
   description:
-    "Creativex Technology (Pvt) Ltd is a premier AI and software engineering company in Sri Lanka. We engineer custom AI solutions, enterprise ERP systems, business automation, cloud platforms, and web & mobile applications for businesses in Sri Lanka and worldwide.",
-  applicationName: "Creativex Technology",
-  authors: [{ name: "Creativex Technology (Pvt) Ltd", url: baseUrl }],
-  creator: "Creativex Technology (Pvt) Ltd",
-  publisher: "Creativex Technology (Pvt) Ltd",
+    "CreativeX Technology is a Sri Lankan AI and software engineering company building custom AI agents, business automation, ERP systems, and web and mobile platforms for businesses locally and worldwide.",
+  applicationName: BRAND_NAME,
+  authors: [{ name: LEGAL_NAME, url: SITE_URL }],
+  creator: LEGAL_NAME,
+  publisher: LEGAL_NAME,
   category: "Technology — AI & Enterprise Software Engineering",
   referrer: "origin-when-cross-origin",
   verification: {
@@ -49,19 +61,19 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Creativex Technology | AI & Software Engineering Company in Sri Lanka",
+    title: "CreativeX Technology | AI & Software Engineering in Sri Lanka",
     description:
-      "Premier AI development, custom software engineering, enterprise ERP solutions, and business automation for organizations in Sri Lanka and worldwide.",
+      "CreativeX Technology is a Sri Lankan AI and software engineering company building custom AI agents, business automation, ERP systems, and web and mobile platforms for businesses locally and worldwide.",
     type: "website",
-    url: baseUrl,
-    siteName: "Creativex Technology",
+    url: `${SITE_URL}/`,
+    siteName: BRAND_NAME,
     locale: "en_US",
     images: [
       {
         url: "/og.png",
         width: 1730,
         height: 909,
-        alt: "Creativex Technology - AI & Software Engineering Company in Sri Lanka",
+        alt: "CreativeX Technology - AI & Software Engineering in Sri Lanka",
         type: "image/png",
       },
     ],
@@ -70,15 +82,13 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@creativex_tech",
     creator: "@creativex_tech",
-    title: "Creativex Technology | AI & Software Engineering Company in Sri Lanka",
+    title: "CreativeX Technology | AI & Software Engineering in Sri Lanka",
     description:
-      "Premier AI development, custom software engineering, enterprise ERP solutions, and business automation for organizations in Sri Lanka and worldwide.",
-    images: [{ url: "/og.png", alt: "Creativex Technology" }],
+      "CreativeX Technology is a Sri Lankan AI and software engineering company building custom AI agents, business automation, ERP systems, and web and mobile platforms for businesses locally and worldwide.",
+    images: [{ url: "/og.png", alt: BRAND_NAME }],
   },
   icons: {
-    icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-    ],
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
     shortcut: "/favicon.svg",
     apple: "/favicon.svg",
   },
@@ -96,37 +106,37 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": ["Organization", "LocalBusiness", "ProfessionalService"],
-        "@id": `${baseUrl}/#organization`,
-        name: "Creativex Technology",
-        legalName: "Creativex Technology (Pvt) Ltd",
+        "@type": ["Organization", "ProfessionalService"],
+        "@id": ORG_ID,
+        name: BRAND_NAME,
+        legalName: LEGAL_NAME,
         alternateName: [
+          "CreativeX Technology",
           "Creativex Technology",
-          "Creativex Tech",
-          "Creativex Technology (Pvt) Ltd",
-          "Creativex AI Lab",
+          "CreativeX Tech",
+          "CreativeX Technology (Pvt) Ltd",
+          "CreativeX AI Solutions",
         ],
-        url: baseUrl,
+        url: `${SITE_URL}/`,
         logo: {
           "@type": "ImageObject",
-          "@id": `${baseUrl}/#logo`,
-          url: `${baseUrl}/brand/creativex-wordmark.webp`,
-          contentUrl: `${baseUrl}/brand/creativex-wordmark.webp`,
+          "@id": `${SITE_URL}/#logo`,
+          url: LOGO_URL,
+          contentUrl: LOGO_URL,
           width: 400,
           height: 100,
-          caption: "Creativex Technology Logo",
+          caption: "CreativeX Technology Logo",
         },
         image: {
           "@type": "ImageObject",
-          url: `${baseUrl}/og.png`,
+          url: OG_IMAGE_URL,
           width: 1730,
           height: 909,
         },
-        email: "info@creativexlab.online",
-        telephone: "+94762345336",
-        priceRange: "$$",
+        email: CONTACT_EMAIL,
+        telephone: CONTACT_PHONE,
         description:
-          "Creativex Technology (Pvt) Ltd is a premier AI and software engineering company headquartered in Rajagiriya, Colombo, Sri Lanka. Creativex Technology delivers custom AI development, enterprise ERP systems, IT solutions, business automation, cloud platforms, and full-stack software products for clients across Sri Lanka, Asia-Pacific, and worldwide.",
+          "CreativeX Technology (Pvt) Ltd is an AI and software engineering company headquartered in Rajagiriya, Colombo, Sri Lanka, delivering custom AI agents, business automation, ERP platforms, cloud solutions, and web and mobile applications across Sri Lanka, Australia, UAE, Malaysia, Singapore, and global markets.",
         address: {
           "@type": "PostalAddress",
           streetAddress: "166 / B Perera Mawatha",
@@ -140,43 +150,37 @@ export default function RootLayout({
           latitude: 6.9069,
           longitude: 79.8974,
         },
-        hasMap: "https://maps.google.com/?q=Rajagiriya,+Colombo,+Sri+Lanka",
         areaServed: [
           { "@type": "Country", name: "Sri Lanka" },
           { "@type": "Country", name: "Australia" },
           { "@type": "Country", name: "United Arab Emirates" },
           { "@type": "Country", name: "Malaysia" },
           { "@type": "Country", name: "Singapore" },
-          { "@type": "Country", name: "Bangladesh" },
-          { "@type": "Country", name: "Nepal" },
           { "@type": "Country", name: "United Kingdom" },
           { "@type": "Country", name: "United States" },
           { "@type": "AdministrativeArea", name: "Worldwide" },
         ],
         knowsAbout: [
-          "AI Development Company in Sri Lanka",
-          "Enterprise ERP Solutions Sri Lanka",
-          "Custom Software Development Sri Lanka",
-          "IT Solutions Provider in Sri Lanka",
           "AI Automation & Autonomous Agents",
-          "WhatsApp AI Chatbots & Business Process Automation",
-          "Predictive Analytics & Machine Learning",
-          "Cloud Native Infrastructure & DevOps",
-          "Web & Mobile Digital Product Engineering",
-          "Offshore Software Engineering Squads",
+          "Custom Software Development",
+          "Enterprise ERP Systems",
+          "Data & Predictive Analytics",
+          "IoT & Smart Operations",
+          "Cloud Solutions & Infrastructure",
+          "Web & Mobile Product Engineering",
+          "AI Business Consultation",
         ],
         knowsLanguage: ["en", "si", "ta"],
-        numberOfEmployees: { "@type": "QuantitativeValue", minValue: 10, maxValue: 50 },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: "Creativex Technology Core Capabilities",
+          name: "CreativeX Technology Engineering Services",
           itemListElement: [
             {
               "@type": "Offer",
               itemOffered: {
                 "@type": "Service",
-                name: "AI Automation & Autonomous Agents",
-                url: `${baseUrl}/services/ai-automation-agents`,
+                name: "AI Automation & Agents",
+                url: `${SITE_URL}/services/ai-automation-agents`,
               },
             },
             {
@@ -184,23 +188,15 @@ export default function RootLayout({
               itemOffered: {
                 "@type": "Service",
                 name: "Data & Predictive Analytics",
-                url: `${baseUrl}/services/data-predictive-analytics`,
+                url: `${SITE_URL}/services/data-predictive-analytics`,
               },
             },
             {
               "@type": "Offer",
               itemOffered: {
                 "@type": "Service",
-                name: "Cloud Solutions",
-                url: `${baseUrl}/services/cloud-solutions`,
-              },
-            },
-            {
-              "@type": "Offer",
-              itemOffered: {
-                "@type": "Service",
-                name: "Custom Software Development",
-                url: `${baseUrl}/services/custom-software-development`,
+                name: "IoT & Smart Operations",
+                url: `${SITE_URL}/services/iot-smart-operations`,
               },
             },
             {
@@ -208,7 +204,31 @@ export default function RootLayout({
               itemOffered: {
                 "@type": "Service",
                 name: "Web & Mobile Product Engineering",
-                url: `${baseUrl}/services/web-mobile-product-engineering`,
+                url: `${SITE_URL}/services/web-mobile-product-engineering`,
+              },
+            },
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "Cloud Solutions & Infrastructure",
+                url: `${SITE_URL}/services/cloud-solutions`,
+              },
+            },
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "AI Business Consultation",
+                url: `${SITE_URL}/services/ai-business-consultation`,
+              },
+            },
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "Custom Software Development",
+                url: `${SITE_URL}/services/custom-software-development`,
               },
             },
           ],
@@ -216,8 +236,8 @@ export default function RootLayout({
         contactPoint: [
           {
             "@type": "ContactPoint",
-            email: "info@creativexlab.online",
-            telephone: "+94762345336",
+            email: CONTACT_EMAIL,
+            telephone: CONTACT_PHONE,
             contactType: "customer service",
             availableLanguage: [
               { "@type": "Language", name: "English" },
@@ -234,8 +254,8 @@ export default function RootLayout({
           },
           {
             "@type": "ContactPoint",
-            email: "info@creativexlab.online",
-            telephone: "+94762345336",
+            email: CONTACT_EMAIL,
+            telephone: CONTACT_PHONE,
             contactType: "sales",
             availableLanguage: [
               { "@type": "Language", name: "English" },
@@ -246,17 +266,17 @@ export default function RootLayout({
           {
             "@type": "ContactPoint",
             contactType: "technical support",
-            email: "info@creativexlab.online",
+            email: CONTACT_EMAIL,
             areaServed: "Worldwide",
             availableLanguage: [{ "@type": "Language", name: "English" }],
           },
         ],
         founder: {
           "@type": "Person",
-          "@id": `${baseUrl}/#founder`,
+          "@id": `${SITE_URL}/#founder`,
           name: "Kavishka Thilakarathna",
           jobTitle: "Executive Director & Technology Lead",
-          worksFor: { "@id": `${baseUrl}/#organization` },
+          worksFor: { "@id": ORG_ID },
         },
         foundingDate: "2024",
         foundingLocation: {
@@ -269,105 +289,74 @@ export default function RootLayout({
             addressCountry: "LK",
           },
         },
-        slogan: "Engineering Tomorrow's Intelligence Today",
-        currenciesAccepted: "LKR, USD, AUD, GBP, EUR, AED, SGD",
-        paymentAccepted: "Bank Transfer, Credit Card, Wire Transfer",
-        openingHoursSpecification: [
-          {
-            "@type": "OpeningHoursSpecification",
-            dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-            opens: "09:00",
-            closes: "18:00",
-          },
-        ],
-        sameAs: [
-          "https://www.linkedin.com/company/creativex-technology",
-          "https://www.facebook.com/CreativeTechlk",
-          "https://www.instagram.com/creativex_tech/",
-          "https://www.tiktok.com/@creativex_techno",
-          "https://www.youtube.com/@CreativeXTech",
-          "https://twitter.com/creativex_tech",
-        ],
-        // Speakable: key factual content blocks readable by voice assistants & AI
-        speakable: {
-          "@type": "SpeakableSpecification",
-          cssSelector: [".about-intro", ".services-directory-head", ".faq-section"],
-        },
+        sameAs: [...SOCIAL_PROFILES],
       },
       {
         "@type": "WebSite",
-        "@id": `${baseUrl}/#website`,
-        url: `${baseUrl}/`,
-        name: "Creativex Technology",
-        alternateName: ["Creativex Tech", "Creativex AI Lab"],
+        "@id": WEBSITE_ID,
+        url: `${SITE_URL}/`,
+        name: BRAND_NAME,
+        alternateName: ["CreativeX Tech", "CreativeX AI Solutions"],
         description:
-          "AI and software engineering company in Sri Lanka building AI solutions, ERP systems, custom software, and enterprise automation worldwide.",
-        publisher: { "@id": `${baseUrl}/#organization` },
+          "AI and software engineering company in Sri Lanka building custom AI agents, ERP systems, business automation, cloud platforms, and web and mobile products worldwide.",
+        publisher: { "@id": ORG_ID },
         inLanguage: ["en-US", "en-LK"],
         copyrightYear: new Date().getFullYear(),
-        potentialAction: {
-          "@type": "SearchAction",
-          target: {
-            "@type": "EntryPoint",
-            urlTemplate: `${baseUrl}/blog?q={search_term_string}`,
-          },
-          "query-input": "required name=search_term_string",
-        },
       },
       {
         "@type": "ItemList",
-        "@id": `${baseUrl}/#navigation`,
+        "@id": `${SITE_URL}/#navigation`,
         name: "Primary Site Navigation",
-        description: "Core sitelinks and primary sections of Creativex Technology",
+        description: "Core pages and primary sections of CreativeX Technology",
         itemListElement: [
           {
             "@type": "SiteNavigationElement",
             position: 1,
-            name: "Services",
-            description: "Explore our full-lifecycle engineering services across custom AI development, enterprise ERP systems, and cloud platforms.",
-            url: `${baseUrl}/services`,
+            name: "About Us",
+            description: "Learn about CreativeX Technology, our Colombo engineering studio, and the markets we serve.",
+            url: `${SITE_URL}/about`,
           },
           {
             "@type": "SiteNavigationElement",
             position: 2,
-            name: "Careers",
-            description: "Explore open engineering and AI roles at Creativex Technology in Colombo and global remote squads.",
-            url: `${baseUrl}/careers`,
+            name: "Our Services",
+            description: "Explore AI automation, predictive analytics, IoT operations, cloud infrastructure, and custom software development.",
+            url: `${SITE_URL}/services`,
           },
           {
             "@type": "SiteNavigationElement",
             position: 3,
-            name: "About Us",
-            description: "Learn about Creativex Technology—a premier Sri Lankan AI and software engineering consultancy delivering autonomous AI agents and cloud solutions worldwide.",
-            url: `${baseUrl}/about`,
+            name: "Our Solutions",
+            description: "Industry-tailored AI automation, enterprise ERP software, and connected operations systems.",
+            url: `${SITE_URL}/solutions`,
           },
           {
             "@type": "SiteNavigationElement",
             position: 4,
-            name: "Solutions",
-            description: "Industry-tailored AI automation, enterprise ERP software, predictive data models, and IoT operations.",
-            url: `${baseUrl}/solutions`,
+            name: "Projects",
+            description: "Representative engineering projects and verified AI and software case studies.",
+            url: `${SITE_URL}/projects`,
           },
           {
             "@type": "SiteNavigationElement",
             position: 5,
-            name: "CreativeOS",
-            description: "Autonomous Work Operating System with workflow automation and predictive capacity analytics.",
-            url: `${baseUrl}/creativeos`,
+            name: "Insights",
+            description: "Engineering field notes on AI systems, technical SEO, structured data, and software architecture.",
+            url: `${SITE_URL}/blog`,
           },
           {
             "@type": "SiteNavigationElement",
             position: 6,
-            name: "Projects",
-            description: "Representative engineering projects and verified AI and software deployments.",
-            url: `${baseUrl}/projects`,
+            name: "Careers",
+            description: "Explore open AI engineering, software engineering, and product design roles at CreativeX Technology.",
+            url: `${SITE_URL}/careers`,
           },
           {
             "@type": "SiteNavigationElement",
             position: 7,
             name: "Contact Us",
             description: "Talk to our engineering team in Colombo about your AI, ERP, or custom software project.",
-            url: `${baseUrl}/contact`,
+            url: `${SITE_URL}/contact`,
           },
         ],
       },
@@ -409,7 +398,10 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <SiteLoader />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c") }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationJsonLd) }}
+        />
         {children}
         <Toaster position="top-center" />
         <WhatsAppButton />

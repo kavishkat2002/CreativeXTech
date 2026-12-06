@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
 import { HomePageClient } from "@/components/home-page-client";
-
-const baseUrl = "https://www.creativextechnology.com";
+import {
+  BRAND_NAME,
+  OG_IMAGE_URL,
+  ORG_ID,
+  SITE_URL,
+  WEBSITE_ID,
+  buildBreadcrumbJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Creativex Technology — AI & Software Engineering Company in Sri Lanka",
+    absolute: "CreativeX Technology | AI & Software Engineering in Sri Lanka",
   },
   description:
-    "Creativex Technology is a Sri Lankan AI and software engineering company delivering custom AI solutions, enterprise ERP systems, business automation, web and mobile applications, and IT solutions for businesses in Sri Lanka and worldwide.",
+    "CreativeX Technology is a Sri Lankan AI and software engineering company building custom AI agents, business automation, ERP systems, and web and mobile platforms for businesses locally and worldwide.",
   keywords: [
     "AI Development Company in Sri Lanka",
     "AI Solutions Provider in Sri Lanka",
@@ -17,20 +24,18 @@ export const metadata: Metadata = {
     "IT Solutions Provider in Sri Lanka",
     "Software Development Company in Sri Lanka",
     "Custom Software Development Sri Lanka",
-    "AI Development Company in Asia",
-    "Software Development Company in Asia",
     "WhatsApp AI Chatbot Sri Lanka",
     "Autonomous AI Agents",
     "Enterprise Software Solutions",
-    "Creativex Technology (Pvt) Ltd",
+    "CreativeX Technology",
   ],
   alternates: {
-    canonical: `${baseUrl}/`,
+    canonical: `${SITE_URL}/`,
     languages: {
-      "en-US": `${baseUrl}/`,
-      "en-GB": `${baseUrl}/`,
-      "en-LK": `${baseUrl}/`,
-      "x-default": `${baseUrl}/`,
+      "en-US": `${SITE_URL}/`,
+      "en-GB": `${SITE_URL}/`,
+      "en-LK": `${SITE_URL}/`,
+      "x-default": `${SITE_URL}/`,
     },
   },
   robots: {
@@ -46,20 +51,27 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Creativex Technology | AI & Software Engineering Company in Sri Lanka",
+    title: "CreativeX Technology | AI & Software Engineering in Sri Lanka",
     description:
-      "Creativex Technology delivers custom AI solutions, enterprise ERP software, business automation, and software engineering for businesses in Sri Lanka and worldwide.",
+      "CreativeX Technology is a Sri Lankan AI and software engineering company building custom AI agents, business automation, ERP systems, and web and mobile platforms for businesses locally and worldwide.",
     type: "website",
-    url: `${baseUrl}/`,
-    siteName: "Creativex Technology",
-    images: [{ url: `${baseUrl}/og.png`, width: 1730, height: 909, alt: "Creativex Technology - AI & Software Engineering in Sri Lanka" }],
+    url: `${SITE_URL}/`,
+    siteName: BRAND_NAME,
+    images: [
+      {
+        url: OG_IMAGE_URL,
+        width: 1730,
+        height: 909,
+        alt: "CreativeX Technology - AI & Software Engineering in Sri Lanka",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Creativex Technology | AI & Software Engineering Company in Sri Lanka",
+    title: "CreativeX Technology | AI & Software Engineering in Sri Lanka",
     description:
-      "Creativex Technology delivers custom AI solutions, enterprise ERP software, business automation, and software engineering for businesses in Sri Lanka and worldwide.",
-    images: [`${baseUrl}/og.png`],
+      "CreativeX Technology is a Sri Lankan AI and software engineering company building custom AI agents, business automation, ERP systems, and web and mobile platforms for businesses locally and worldwide.",
+    images: [OG_IMAGE_URL],
   },
 };
 
@@ -69,19 +81,19 @@ export default function Home() {
     "@graph": [
       {
         "@type": "WebPage",
-        "@id": `${baseUrl}/#webpage`,
-        url: `${baseUrl}/`,
-        name: "AI & Software Engineering Company in Sri Lanka | Creativex Technology",
+        "@id": `${SITE_URL}/#webpage`,
+        url: `${SITE_URL}/`,
+        name: "CreativeX Technology | AI & Software Engineering in Sri Lanka",
         description:
-          "Creativex Technology (Pvt) Ltd is an AI and software engineering company in Sri Lanka delivering custom AI development, enterprise ERP systems, IT solutions, and business automation.",
-        isPartOf: { "@id": `${baseUrl}/#website` },
-        about: { "@id": `${baseUrl}/#organization` },
+          "CreativeX Technology is a Sri Lankan AI and software engineering company building custom AI agents, business automation, ERP systems, and web and mobile platforms for businesses locally and worldwide.",
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": ORG_ID },
         inLanguage: "en-US",
         datePublished: "2024-01-01",
-        dateModified: "2026-11-24",
+        dateModified: "2026-12-07",
         primaryImageOfPage: {
           "@type": "ImageObject",
-          url: `${baseUrl}/og.png`,
+          url: OG_IMAGE_URL,
           width: 1730,
           height: 909,
         },
@@ -89,30 +101,18 @@ export default function Home() {
           "@type": "SpeakableSpecification",
           cssSelector: ["h1", ".about-intro", ".faq-section", ".services-directory-head"],
         },
-        // Internal breadcrumb for homepage
-        breadcrumb: {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-          ],
-        },
+        breadcrumb: buildBreadcrumbJsonLd([{ name: "Home", path: "/" }]),
       },
       {
         "@type": "SoftwareApplication",
-        "@id": `${baseUrl}/creativeos/#app`,
+        "@id": `${SITE_URL}/creativeos/#app`,
         name: "CreativeOS Work Operating System",
         applicationCategory: "BusinessApplication",
         operatingSystem: "Cloud / Multi-Platform",
-        url: `${baseUrl}/creativeos`,
-        publisher: { "@id": `${baseUrl}/#organization` },
-        description: "Multi-tasking Work Operating System with workflow automation and predictive analytics, engineered for Sri Lankan Startups, Mid-Range SMEs, and Enterprises.",
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: "USD",
-          availability: "https://schema.org/InStock",
-          url: `${baseUrl}/contact`,
-        },
+        url: `${SITE_URL}/creativeos`,
+        publisher: { "@id": ORG_ID },
+        description:
+          "Multi-tasking Work Operating System with workflow automation and predictive analytics, engineered for Sri Lankan startups, SMEs, and enterprises.",
       },
     ],
   };
@@ -121,10 +121,9 @@ export default function Home() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeJsonLd) }}
       />
       <HomePageClient />
     </>
   );
 }
-

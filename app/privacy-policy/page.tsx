@@ -3,25 +3,33 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Check, Clock3, FileText, Mail, MapPin, Phone } from "lucide-react";
 
 import { SiteFooter, SiteHeader } from "@/components/site-header";
+import {
+  BRAND_NAME,
+  ORG_ID,
+  SITE_URL,
+  WEBSITE_ID,
+  buildBreadcrumbJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 
-const baseUrl = "https://www.creativextechnology.com";
+const baseUrl = SITE_URL;
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "Learn how Creativex Technology (Pvt) Ltd collects, uses, processes, and protects personal information when you visit our website or use our technology and digital services.",
+    "Learn how CreativeX Technology (Pvt) Ltd collects, uses, processes, and protects personal information when you visit our website or use our technology and digital services.",
   keywords: [
     "Privacy Policy",
-    "Creativex Technology Privacy",
+    "CreativeX Technology Privacy",
     "Data Protection Sri Lanka",
     "Sri Lanka PDPA Compliance",
     "Enterprise AI Data Security",
     "Confidentiality & Privacy",
   ],
   alternates: {
-    canonical: "https://www.creativextechnology.com/privacy-policy",
+    canonical: `${baseUrl}/privacy-policy`,
     languages: {
-      "x-default": "https://www.creativextechnology.com/privacy-policy",
+      "x-default": `${baseUrl}/privacy-policy`,
     },
   },
   robots: {
@@ -37,19 +45,20 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Privacy Policy | Creativex Technology (Pvt) Ltd",
+    title: `Privacy Policy | ${BRAND_NAME}`,
     description:
-      "Learn how Creativex Technology (Pvt) Ltd collects, uses, processes, and protects personal information when you visit our website or use our technology and digital services.",
+      "Learn how CreativeX Technology (Pvt) Ltd collects, uses, processes, and protects personal information when you visit our website or use our technology and digital services.",
     url: `${baseUrl}/privacy-policy`,
     type: "website",
-    siteName: "Creativex Technology",
-    images: [{ url: `${baseUrl}/og.png`, width: 1730, height: 909, alt: "Creativex Technology Privacy Policy" }],
+    siteName: BRAND_NAME,
+    images: [{ url: `${baseUrl}/og.png`, width: 1730, height: 909, alt: "CreativeX Technology Privacy Policy" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Privacy Policy | Creativex Technology (Pvt) Ltd",
+    site: "@creativex_tech",
+    title: `Privacy Policy | ${BRAND_NAME}`,
     description:
-      "Learn how Creativex Technology (Pvt) Ltd collects, uses, processes, and protects personal information when you visit our website or use our technology and digital services.",
+      "Learn how CreativeX Technology (Pvt) Ltd collects, uses, processes, and protects personal information when you visit our website or use our technology and digital services.",
     images: [`${baseUrl}/og.png`],
   },
 };
@@ -349,36 +358,15 @@ export default function PrivacyPolicyPage() {
         "@type": "WebPage",
         "@id": `${baseUrl}/privacy-policy#webpage`,
         url: `${baseUrl}/privacy-policy`,
-        name: "Privacy Policy | Creativex Technology (Pvt) Ltd",
+        name: `Privacy Policy | ${BRAND_NAME}`,
         description:
-          "Learn how Creativex Technology (Pvt) Ltd collects, uses, processes, and protects personal information when you visit our website or use our technology and digital services.",
-        breadcrumb: {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-            { "@type": "ListItem", position: 2, name: "Privacy Policy", item: `${baseUrl}/privacy-policy` },
-          ],
-        },
-      },
-      {
-        "@type": "Organization",
-        "@id": `${baseUrl}/#organization`,
-        name: "Creativex Technology (Pvt) Ltd",
-        url: baseUrl,
-        logo: `${baseUrl}/brand/creativex-wordmark.webp`,
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: "166 / B Perera Mawatha",
-          addressLocality: "Rajagiriya",
-          addressRegion: "Western Province",
-          addressCountry: "LK",
-        },
-        contactPoint: {
-          "@type": "ContactPoint",
-          telephone: "+94762345336",
-          contactType: "customer service",
-          email: "info@creativexlab.online",
-        },
+          "Learn how CreativeX Technology (Pvt) Ltd collects, uses, processes, and protects personal information when you visit our website or use our technology and digital services.",
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": ORG_ID },
+        breadcrumb: buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Privacy Policy", path: "/privacy-policy" },
+        ]),
       },
     ],
   };
@@ -391,7 +379,7 @@ export default function PrivacyPolicyPage() {
       <SiteHeader />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(privacyJsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(privacyJsonLd) }}
       />
 
       <article>
