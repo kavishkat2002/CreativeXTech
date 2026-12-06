@@ -25052,3 +25052,19 @@ article#retail-distribution {
   color: rgba(255, 255, 255, 0.9);
   font-weight: 600;
 }
+
+/* ── Seasonal Christmas Ambiance (Matte Editorial) ── */
+.cx-christmas-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 48;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-christmas-canvas {
+    display: none;
+  }
+}

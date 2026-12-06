@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { SiteLoader } from "@/components/site-loader";
 import { WhatsAppButton } from "@/components/whatsapp-button";
+import { ChristmasAmbiance } from "@/components/christmas-ambiance";
 import { Toaster } from "@/components/ui/sonner";
 import {
   BRAND_NAME,
@@ -405,6 +406,7 @@ export default function RootLayout({
         {children}
         <Toaster position="top-center" />
         <WhatsAppButton />
+        <ChristmasAmbiance />
       </body>
     </html>
   );
