@@ -23465,6 +23465,28 @@ article#retail-distribution {
   animation: cxSheenSweep 4.8s ease-in-out infinite;
 }
 
+.cx-hero-pill {
+  box-shadow:
+    0 16px 36px -12px rgba(21, 21, 21, 0.14),
+    0 2px 6px rgba(21, 21, 21, 0.05);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease,
+    border-color 260ms ease;
+}
+
+.cx-hero-pill:hover,
+.cx-hero-pill:focus-visible {
+  transform: translateY(-4px);
+  box-shadow:
+    0 22px 44px -12px rgba(255, 75, 35, 0.24),
+    0 4px 12px rgba(21, 21, 21, 0.07);
+}
+
+.cx-hero-pill:active {
+  transform: scale(0.98);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cx-signal-pulse,
   .cx-float-a,
