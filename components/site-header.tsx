@@ -22,7 +22,6 @@ const navigation = [
   { label: "Solutions", section: "solutions" },
   { label: "Projects", section: "projects" },
   { label: "Insights", section: "blog" },
-  { label: "Careers", section: "careers" },
   { label: "About", section: "about" },
   { label: "Contact", section: "contact" },
 ];
@@ -30,13 +29,11 @@ const navigation = [
 const footerNavigation = [
   { label: "Home", section: "home" },
   { label: "About Us", section: "about" },
-  { label: "Our Services", section: "services" },
-  { label: "Our Solutions", section: "solutions" },
   { label: "CreativeOS", section: "creativeos" },
-  { label: "Projects", section: "projects" },
   { label: "Insights", section: "blog" },
   { label: "Careers", section: "careers" },
   { label: "Contact Us", section: "contact" },
+  { label: "Employee Portal", section: "employee" },
 ];
 
 function sectionHref(section: string, homePage: boolean) {
@@ -49,6 +46,7 @@ function sectionHref(section: string, homePage: boolean) {
   if (section === "careers") return "/careers";
   if (section === "about") return "/about";
   if (section === "contact") return "/contact";
+  if (section === "employee") return "/employee";
   return `${homePage ? "" : "/"}#${section}`;
 }
 
@@ -78,6 +76,14 @@ export function SiteHeader({
 }) {
   const [liveServices, setLiveServices] = useState<Service[]>(services as Service[]);
   const [liveSolutions, setLiveSolutions] = useState<Solution[]>(solutions as Solution[]);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     async function fetchLiveNav() {
@@ -105,7 +111,7 @@ export function SiteHeader({
   }, []);
 
   return (
-    <header className="site-header">
+    <header className={`site-header${isScrolled ? " is-scrolled" : ""}`}>
       <span className="scroll-progress" style={{ width: `${scrollProgress}%` }} aria-hidden="true" />
       <div className="site-width header-inner">
         <Link href={homePage ? "#top" : "/"} className="brand-link"><Brand /></Link>
@@ -331,6 +337,7 @@ export function SiteFooter({ homePage = false }: { homePage?: boolean }) {
             <Link
               key={item.section}
               href={sectionHref(item.section, homePage)}
+              rel={item.section === "employee" ? "nofollow" : undefined}
               className="footer-nav-link"
             >
               {item.label}
