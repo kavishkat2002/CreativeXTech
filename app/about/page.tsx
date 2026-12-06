@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, Bot, BriefcaseBusiness, ChartNoAxesCombined, CloudCog, Code2, RadioTower } from "lucide-react";
 
 import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { SeoBreadcrumb } from "@/components/seo-breadcrumb";
 import { GlobalReachSection } from "@/components/global-reach-section";
 import {
   BRAND_NAME,
@@ -164,6 +165,13 @@ export default function AboutPage() {
         <div className="site-width about-hero-layout">
           <p className="section-index">About CreativeX Technology / 2026</p>
           <div>
+            <SeoBreadcrumb
+              tone="dark"
+              items={[
+                { label: "Home", href: "/" },
+                { label: "About Us" },
+              ]}
+            />
             <p className="about-kicker">AI strategy · Product design · Software engineering</p>
             <h1>Technology should leave the business clearer.</h1>
             <p>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 
 import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { SeoBreadcrumb } from "@/components/seo-breadcrumb";
 import { getServices, getServiceIcon } from "@/lib/services";
 import {
   BRAND_NAME,
@@ -123,6 +124,13 @@ export default async function ServicesPage() {
         <div className="site-width services-page-hero-layout">
           <p className="section-index">CreativeX Technology services / 2026</p>
           <div>
+            <SeoBreadcrumb
+              tone="dark"
+              items={[
+                { label: "Home", href: "/" },
+                { label: "Our Services" },
+              ]}
+            />
             <p className="services-page-kicker">Strategy · Product · Engineering · Operations</p>
             <h1>Services designed around the work.</h1>
             <p>

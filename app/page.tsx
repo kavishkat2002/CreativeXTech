@@ -17,17 +17,12 @@ export const metadata: Metadata = {
   description:
     "CreativeX Technology is a Sri Lankan AI and software engineering company building custom AI agents, business automation, ERP systems, and web and mobile platforms for businesses locally and worldwide.",
   keywords: [
-    "AI Development Company in Sri Lanka",
-    "AI Solutions Provider in Sri Lanka",
-    "AI Automation Company in Sri Lanka",
-    "ERP Solutions Provider in Sri Lanka",
-    "IT Solutions Provider in Sri Lanka",
-    "Software Development Company in Sri Lanka",
-    "Custom Software Development Sri Lanka",
-    "WhatsApp AI Chatbot Sri Lanka",
-    "Autonomous AI Agents",
-    "Enterprise Software Solutions",
     "CreativeX Technology",
+    "CreativeX Technology Sri Lanka",
+    "CreativeX Technology Colombo",
+    "CreativeX AI Solutions",
+    "AI and Software Engineering Company Sri Lanka",
+    "Software Engineering Colombo",
   ],
   alternates: {
     canonical: `${SITE_URL}/`,

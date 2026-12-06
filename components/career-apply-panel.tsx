@@ -315,7 +315,7 @@ export function CareerApplyPanel({
 
             {job.media_url && (
               <div className="career-detail-hero-media">
-                <img src={job.media_url} alt={job.title} />
+                <img src={job.media_url} alt={job.title} width={1200} height={630} loading="lazy" />
               </div>
             )}
           </div>
@@ -604,7 +604,7 @@ export function CareerApplyPanel({
                       rows={5}
                       minLength={100}
                       required
-                      placeholder="Write your cover letter introducing your relevant experience, key skills, and why you want to join Creativex Technology (minimum 100 characters)..."
+                      placeholder="Write your cover letter introducing your relevant experience, key skills, and why you want to join CreativeX Technology (minimum 100 characters)..."
                     />
                   </div>
 

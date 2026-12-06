@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowUpRight, BookOpen, Braces, ChartNoAxesCombined, Ga
 import Link from "next/link";
 
 import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { SeoBreadcrumb } from "@/components/seo-breadcrumb";
 import { getArticles, formatArticleDate } from "@/lib/articles";
 import {
   BRAND_NAME,
@@ -126,6 +127,13 @@ export default async function BlogPage() {
         <div className="site-width blog-hero-layout">
           <p className="section-index">CreativeX Technology field notes / 2026</p>
           <div>
+            <SeoBreadcrumb
+              tone="dark"
+              items={[
+                { label: "Home", href: "/" },
+                { label: "Insights" },
+              ]}
+            />
             <p className="blog-kicker">Technology · Search · Generative discovery</p>
             <h1>Ideas for discoverable, useful technology.</h1>
             <p>Clear, evidence-led thinking for teams building AI products, digital platforms, and the content systems people use to understand them.</p>

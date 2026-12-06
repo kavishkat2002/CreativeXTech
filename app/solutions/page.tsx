@@ -3,6 +3,7 @@ import { ArrowUpRight, Check } from "lucide-react";
 import Link from "next/link";
 
 import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { SeoBreadcrumb } from "@/components/seo-breadcrumb";
 import { getSolutions, getSolutionIcon } from "@/lib/solutions";
 import { StartupsSaasSolutionSection } from "@/components/startups-saas-solution";
 import { HospitalitySolutionSection } from "@/components/hospitality-solution";
@@ -16,29 +17,30 @@ import {
   SITE_URL,
   WEBSITE_ID,
   buildBreadcrumbJsonLd,
+  canonicalUrl,
   serializeJsonLd,
 } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Our Solutions — Industry AI & Enterprise Software",
+  title: "ERP Software & Industry AI Solutions in Sri Lanka",
   description:
-    "Explore tailored AI automation, enterprise ERP software, predictive data models, IoT operations, and custom software solutions for export & logistics, hospitality, retail, professional services, and startups.",
+    "Explore custom ERP software solutions, industry AI automation, predictive analytics, IoT operations, and enterprise platforms built in Sri Lanka for export, logistics, hospitality, retail, and growth businesses.",
   keywords: [
+    "ERP Software Solutions Sri Lanka",
+    "Enterprise ERP Sri Lanka",
+    "Industry AI Solutions Sri Lanka",
     "Logistics AI Solutions",
     "Hospitality AI Automation",
     "Retail Predictive Analytics",
-    "Professional Services Software",
-    "SaaS Product Engineering",
-    "Smart Operations IoT",
     "CreativeX Technology Solutions",
   ],
   alternates: {
-    canonical: `${SITE_URL}/solutions`,
+    canonical: canonicalUrl("/solutions"),
     languages: {
-      "en-US": `${SITE_URL}/solutions`,
-      "en-AU": `${SITE_URL}/solutions`,
-      "en-LK": `${SITE_URL}/solutions`,
-      "x-default": `${SITE_URL}/solutions`,
+      "en-US": canonicalUrl("/solutions"),
+      "en-AU": canonicalUrl("/solutions"),
+      "en-LK": canonicalUrl("/solutions"),
+      "x-default": canonicalUrl("/solutions"),
     },
   },
   robots: {
@@ -54,21 +56,21 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Our Solutions — Industry AI & Enterprise Software | CreativeX Technology",
+    title: "ERP Software & Industry AI Solutions in Sri Lanka | CreativeX Technology",
     description:
-      "Operational AI, data analytics, IoT platforms, and digital product engineering tailored for logistics, hospitality, retail, professional services, and SaaS.",
-    url: `${SITE_URL}/solutions`,
+      "Tailored ERP software, AI automation, predictive analytics, and operational platforms engineered in Sri Lanka for export, logistics, hospitality, retail, and service enterprises.",
+    url: canonicalUrl("/solutions"),
     type: "website",
     siteName: BRAND_NAME,
     locale: "en_US",
-    images: [{ url: OG_IMAGE_URL, width: 1730, height: 909, alt: "CreativeX Technology Industry Solutions" }],
+    images: [{ url: OG_IMAGE_URL, width: 1730, height: 909, alt: "CreativeX Technology Industry & ERP Solutions" }],
   },
   twitter: {
     card: "summary_large_image",
     site: "@creativex_tech",
-    title: "Our Solutions — Industry AI & Enterprise Software | CreativeX Technology",
+    title: "ERP Software & Industry AI Solutions in Sri Lanka | CreativeX Technology",
     description:
-      "Operational AI, data analytics, IoT platforms, and digital product engineering tailored for global industries.",
+      "Tailored ERP software, AI automation, predictive analytics, and operational platforms engineered in Sri Lanka.",
     images: [OG_IMAGE_URL],
   },
 };
@@ -129,8 +131,15 @@ export default async function SolutionsPage() {
           <div className="site-width solutions-page-hero-inner">
             <p className="section-index">Industry solutions / 01—05</p>
             <div>
+              <SeoBreadcrumb
+                tone="light"
+                items={[
+                  { label: "Home", href: "/" },
+                  { label: "Our Solutions" },
+                ]}
+              />
               <h1>Software that understands the operation.</h1>
-              <p>We combine AI, data, cloud, IoT, and product engineering around the workflows, constraints, and decisions that make each industry move.</p>
+              <p>We combine custom ERP modules, AI automation, data analytics, cloud, IoT, and product engineering around the workflows, inventory, finance, and decisions that make each industry move in Sri Lanka and worldwide.</p>
             </div>
           </div>
           <div className="solutions-page-word" aria-hidden="true">SOLUTIONS</div>

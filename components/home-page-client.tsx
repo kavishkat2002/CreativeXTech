@@ -389,6 +389,8 @@ export function HomePageClient() {
                                 src={project.media_url}
                                 alt=""
                                 aria-hidden="true"
+                                width={640}
+                                height={400}
                                 className="home-project-cover-img"
                                 loading="lazy"
                               />
@@ -469,6 +471,8 @@ export function HomePageClient() {
                         <img
                           src={item.avatarImage as string}
                           alt={item.company || item.role}
+                          width={48}
+                          height={48}
                           className={`client-feedback-avatar-img ${item.avatarType === "logo" ? "avatar-logo" : "avatar-photo"}`}
                         />
                       ) : (

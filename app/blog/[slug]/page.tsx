@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 
 import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { SeoBreadcrumb } from "@/components/seo-breadcrumb";
 import { getArticles, getArticle, getArticleSlugs, formatArticleDate } from "@/lib/articles";
 import {
   BRAND_NAME,
@@ -144,6 +145,14 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <header className="article-hero">
           <div className="article-grid-overlay" aria-hidden="true" />
           <div className="site-width">
+            <SeoBreadcrumb
+              tone="dark"
+              items={[
+                { label: "Home", href: "/" },
+                { label: "Insights", href: "/blog" },
+                { label: article.title },
+              ]}
+            />
             <Link className="article-back" href="/blog"><ArrowLeft aria-hidden="true" /> All field notes</Link>
             <div className="article-hero-layout">
               <div className="article-number"><span>{article.number}</span><small>Research note</small></div>

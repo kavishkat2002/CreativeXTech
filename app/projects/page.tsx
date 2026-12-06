@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 import { ProjectGallery } from "@/components/project-gallery";
+import { SeoBreadcrumb } from "@/components/seo-breadcrumb";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { getProjects, isExplicitlyHiddenProject } from "@/lib/projects";
 import {
@@ -128,6 +129,13 @@ export default async function ProjectsPage() {
           <div className="site-width projects-page-hero-inner">
             <p className="section-index">CreativeX Technology projects / 2026</p>
             <div>
+              <SeoBreadcrumb
+                tone="dark"
+                items={[
+                  { label: "Home", href: "/" },
+                  { label: "Projects" },
+                ]}
+              />
               <p className="projects-hero-kicker">AI systems · Software products · Connected operations</p>
               <h1>Work designed to operate.</h1>
               <p>

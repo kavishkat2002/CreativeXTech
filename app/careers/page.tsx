@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, Cpu, Globe2, ShieldCheck, Sparkles } from "lucide-react";
 
 import { CareersBoard } from "@/components/careers-board";
+import { SeoBreadcrumb } from "@/components/seo-breadcrumb";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { getJobs } from "@/lib/careers";
 import { TALENT_POOL_TRACKS } from "@/lib/talent-pool";
@@ -188,9 +189,16 @@ export default async function CareersPage() {
         <div className="careers-hero-grid" aria-hidden="true" />
         <div className="site-width careers-hero-inner">
           <p className="section-index">
-            Creative<span style={{ color: "var(--signal)" }}>x</span> careers / 2026
+            Creative<span style={{ color: "var(--signal)" }}>X</span> careers / 2026
           </p>
           <div>
+            <SeoBreadcrumb
+              tone="dark"
+              items={[
+                { label: "Home", href: "/" },
+                { label: "Careers" },
+              ]}
+            />
             <p className="careers-kicker">
               AI engineering · Edge platforms · Systems design
             </p>

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 
 import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { SeoBreadcrumb } from "@/components/seo-breadcrumb";
 import { CustomSoftwareClient } from "@/components/custom-software-client";
 import { IotSmartOperationsClient } from "@/components/iot-smart-operations-client";
 import { getService, getServices, getServiceIcon, iotFaqs } from "@/lib/services";
@@ -17,6 +18,99 @@ import {
   buildBreadcrumbJsonLd,
   serializeJsonLd,
 } from "@/lib/seo";
+
+interface ServiceSeoOverride {
+  title: string;
+  description: string;
+  keywords: string[];
+}
+
+const SERVICE_SEO_MAP: Record<string, ServiceSeoOverride> = {
+  "ai-automation-agents": {
+    title: "AI Development & Automation Company in Sri Lanka",
+    description:
+      "CreativeX Technology builds governed AI agents, WhatsApp and omnichannel assistants, and workflow automation systems in Sri Lanka for local and international enterprises.",
+    keywords: [
+      "AI Development Company Sri Lanka",
+      "AI Automation Company Sri Lanka",
+      "Autonomous AI Agents",
+      "WhatsApp AI Chatbot Sri Lanka",
+      "CreativeX Technology AI",
+    ],
+  },
+  "custom-software-development": {
+    title: "Custom Software Development in Sri Lanka",
+    description:
+      "End-to-end custom software engineering, multi-tenant SaaS platforms, enterprise web apps, and dedicated engineering squads from CreativeX Technology in Colombo, Sri Lanka.",
+    keywords: [
+      "Custom Software Development Sri Lanka",
+      "Software Engineering Company Colombo",
+      "Enterprise Web Platforms",
+      "Dedicated Software Squads",
+      "CreativeX Technology",
+    ],
+  },
+  "cloud-solutions": {
+    title: "Cloud Solutions & DevOps Engineering in Sri Lanka",
+    description:
+      "Resilient cloud architecture, migration, CI/CD automation, and FinOps cost optimization on AWS, Azure, Google Cloud, and Cloudflare for growing enterprises.",
+    keywords: [
+      "Cloud Solutions Sri Lanka",
+      "Cloud Migration Sri Lanka",
+      "DevOps Engineering Colombo",
+      "Enterprise Cloud Infrastructure",
+      "CreativeX Technology",
+    ],
+  },
+  "data-predictive-analytics": {
+    title: "Data & Predictive Analytics Services in Sri Lanka",
+    description:
+      "Unified data pipelines, executive BI dashboards, demand forecasting, and predictive analytics platforms built in Sri Lanka for operational decision-making.",
+    keywords: [
+      "Data Analytics Sri Lanka",
+      "Predictive Analytics Sri Lanka",
+      "Business Intelligence Dashboards",
+      "Demand Forecasting AI",
+      "CreativeX Technology",
+    ],
+  },
+  "iot-smart-operations": {
+    title: "IoT & Smart Operations Platforms in Sri Lanka",
+    description:
+      "Connected hardware telemetry, facility monitoring, fleet tracking, and real-time operational control towers engineered by CreativeX Technology in Sri Lanka.",
+    keywords: [
+      "IoT Solutions Sri Lanka",
+      "Smart Operations Platform",
+      "Industrial IoT Telemetry",
+      "Connected Facility Monitoring",
+      "CreativeX Technology",
+    ],
+  },
+  "web-mobile-product-engineering": {
+    title: "Web & Mobile App Development in Sri Lanka",
+    description:
+      "High-performance web applications, React and Next.js platforms, iOS and Android mobile apps, and API backends engineered by CreativeX Technology.",
+    keywords: [
+      "Web and Mobile App Development Sri Lanka",
+      "Next.js Engineering Sri Lanka",
+      "Mobile Product Engineering",
+      "SaaS Application Development",
+      "CreativeX Technology",
+    ],
+  },
+  "ai-business-consultation": {
+    title: "AI Strategy & Business Consultation in Sri Lanka",
+    description:
+      "Practical AI readiness audits, architecture roadmaps, ROI scoping, and governed pilot planning for leadership teams in Sri Lanka and overseas.",
+    keywords: [
+      "AI Consultation Sri Lanka",
+      "AI Strategy Advisory Colombo",
+      "Enterprise AI Roadmap",
+      "Software Architecture Audit",
+      "CreativeX Technology",
+    ],
+  },
+};
 
 export async function generateStaticParams() {
   const allServices = await getServices();
@@ -32,11 +126,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       robots: { index: false, follow: false },
     };
   }
+  const seoOverride = SERVICE_SEO_MAP[service.slug];
+  const title = seoOverride?.title ?? `${service.title} — Services`;
+  const description = seoOverride?.description ?? service.copy;
+  const keywords = seoOverride?.keywords ?? service.features;
   const canonical = `${SITE_URL}/services/${service.slug}`;
   return {
-    title: `${service.title} — Services`,
-    description: service.copy,
-    keywords: service.features,
+    title,
+    description,
+    keywords,
     alternates: {
       canonical,
       languages: {
@@ -58,8 +156,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       },
     },
     openGraph: {
-      title: `${service.title} | ${BRAND_NAME}`,
-      description: service.copy,
+      title: `${title} | ${BRAND_NAME}`,
+      description,
       url: canonical,
       siteName: BRAND_NAME,
       locale: "en_US",
@@ -69,8 +167,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     twitter: {
       card: "summary_large_image",
       site: "@creativex_tech",
-      title: `${service.title} | ${BRAND_NAME}`,
-      description: service.copy,
+      title: `${title} | ${BRAND_NAME}`,
+      description,
       images: [OG_IMAGE_URL],
     },
   };
@@ -192,6 +290,14 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       <section className="service-detail-hero">
         <div className="service-detail-grid" aria-hidden="true" />
         <div className="site-width">
+          <SeoBreadcrumb
+            tone="dark"
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Our Services", href: "/services" },
+              { label: service.title },
+            ]}
+          />
           <Link className="service-detail-back" href="/services"><ArrowLeft aria-hidden="true" /> All services</Link>
           <div className="service-detail-hero-layout">
             <div className="service-detail-mark">

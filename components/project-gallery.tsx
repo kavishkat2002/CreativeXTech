@@ -56,7 +56,10 @@ export function ProjectGallery() {
                     ) : (
                       <img
                         src={project.media_url}
-                        alt=""
+                        alt={project.title}
+                        width={640}
+                        height={400}
+                        loading="lazy"
                         className="project-card-cover-img"
                       />
                     )

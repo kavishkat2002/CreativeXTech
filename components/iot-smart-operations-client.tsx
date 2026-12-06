@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { SeoBreadcrumb } from "@/components/seo-breadcrumb";
 import {
   Activity,
   AlertTriangle,
@@ -568,6 +569,15 @@ export function IotSmartOperationsClient() {
         <div className="site-width relative z-10">
           {/* Top Service Breadcrumb */}
           <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 sm:mb-12 border-b border-[#151515]/10">
+            <SeoBreadcrumb
+              tone="light"
+              className="!mb-0"
+              items={[
+                { label: "Home", href: "/" },
+                { label: "Our Services", href: "/services" },
+                { label: "IoT & Smart Operations" },
+              ]}
+            />
             <Link
               href="/services"
               className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.12em] !text-[#151515]/70 hover:!text-[#FF4B23] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF4B23]"
@@ -575,9 +585,6 @@ export function IotSmartOperationsClient() {
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               All Engineering Services
             </Link>
-            <div className="inline-flex items-center text-[11px] font-mono uppercase tracking-[0.14em] text-[#151515]/60">
-              <span>Service 03 / Physical-to-Digital Systems</span>
-            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
