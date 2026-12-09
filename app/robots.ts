@@ -38,6 +38,9 @@ export default function robots(): MetadataRoute.Robots {
           "/_env",
           "/rss.xml",
           "/careers/rss.xml",
+          "/store/cart",
+          "/store/checkout",
+          "/store/wishlist",
         ],
       },
       // ── AI / LLM crawlers — allow full content access for GEO/AEO ──────
@@ -63,7 +66,7 @@ export default function robots(): MetadataRoute.Robots {
           "PetalBot",
           "Kangaroo Bot",
         ],
-        allow: ["/", "/llms.txt", "/sitemap.xml"],
+        allow: ["/", "/llms.txt", "/sitemap.xml", "/store/catalog.json"],
         disallow: [
           "/admin",
           "/admin/",
@@ -73,6 +76,9 @@ export default function robots(): MetadataRoute.Robots {
           "/employee/",
           "/rss.xml",
           "/careers/rss.xml",
+          "/store/cart",
+          "/store/checkout",
+          "/store/wishlist",
         ],
       },
       // ── Wildcard fallback ───────────────────────────────────────────────
@@ -89,6 +95,9 @@ export default function robots(): MetadataRoute.Robots {
           "/_env",
           "/rss.xml",
           "/careers/rss.xml",
+          "/store/cart",
+          "/store/checkout",
+          "/store/wishlist",
         ],
       },
     ],

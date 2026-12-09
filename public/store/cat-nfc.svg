@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#FFFFFF"/>
+  <ellipse cx="205" cy="316" rx="135" ry="14" fill="#141413" fill-opacity="0.08"/>
+  <!-- Back Burnt Orange Card -->
+  <g transform="translate(88 92) rotate(-8)">
+    <rect width="236" height="148" rx="14" fill="#EA580C" stroke="#C2410C" stroke-width="2"/>
+    <rect x="20" y="22" width="38" height="28" rx="5" fill="#FDBA74" fill-opacity="0.35" stroke="#FED7AA" stroke-width="1.5"/>
+    <text x="22" y="122" fill="#FFFFFF" font-family="Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0.5">CreativeX</text>
+  </g>
+  <!-- Front Matte Obsidian Card -->
+  <g transform="translate(96 138) rotate(4)">
+    <rect width="244" height="154" rx="14" fill="#171716" stroke="#2E2E2C" stroke-width="2"/>
+    <rect x="22" y="24" width="38" height="28" rx="5" fill="#2A2A28" stroke="#44403C" stroke-width="1.5"/>
+    <path d="M204 28c6 6 6 16 0 22M212 22c9 9 9 25 0 34M220 16c13 13 13 33 0 46" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="22" y="124" fill="#FFFFFF" font-family="Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="800" letter-spacing="-0.3">Creative<tspan fill="#EA580C">X</tspan></text>
+    <text x="22" y="139" fill="#A8A29E" font-family="Helvetica Neue, Arial, sans-serif" font-size="9" font-weight="600" letter-spacing="2">SMART NFC CARD</text>
+  </g>
+</svg>

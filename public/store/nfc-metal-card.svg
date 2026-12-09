@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#FFFFFF"/>
+  <ellipse cx="200" cy="306" rx="135" ry="13" fill="#141413" fill-opacity="0.1"/>
+  <g transform="translate(56 108)">
+    <rect width="288" height="182" rx="16" fill="#171716" stroke="#3F3F3C" stroke-width="2"/>
+    <rect x="1" y="1" width="286" height="180" rx="15" stroke="#FFFFFF" stroke-opacity="0.06"/>
+    <!-- Subtle geometric accent bar -->
+    <rect x="26" y="152" width="48" height="4" rx="2" fill="#EA580C"/>
+    <!-- EMV-style brushed chip -->
+    <rect x="26" y="28" width="40" height="30" rx="6" fill="#2A2A28" stroke="#57534E" stroke-width="1.5"/>
+    <path d="M26 43h40M46 28v30" stroke="#57534E" stroke-width="1"/>
+    <!-- Contactless wave -->
+    <path d="M242 36c6 6 6 16 0 22M250 30c10 10 10 24 0 34M258 24c14 14 14 32 0 46" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="26" y="114" fill="#FFFFFF" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.4">Creative<tspan fill="#EA580C">X</tspan></text>
+    <text x="26" y="134" fill="#A8A29E" font-family="Helvetica Neue, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="2.2">MATTE OBSIDIAN METAL</text>
+  </g>
+</svg>

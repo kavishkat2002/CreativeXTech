@@ -20,6 +20,7 @@ const navigation = [
   { label: "Home", section: "home" },
   { label: "Services", section: "services" },
   { label: "Solutions", section: "solutions" },
+  { label: "Store", section: "store" },
   { label: "Projects", section: "projects" },
   { label: "Insights", section: "blog" },
   { label: "About", section: "about" },
@@ -30,6 +31,7 @@ const footerNavigation = [
   { label: "Home", section: "home" },
   { label: "About Us", section: "about" },
   { label: "CreativeOS", section: "creativeos" },
+  { label: "CreativeX Store", section: "store" },
   { label: "Insights", section: "blog" },
   { label: "Careers", section: "careers" },
   { label: "Contact Us", section: "contact" },
@@ -40,6 +42,7 @@ function sectionHref(section: string, homePage: boolean) {
   if (section === "home") return "/";
   if (section === "services") return "/services";
   if (section === "creativeos") return "/creativeos";
+  if (section === "store") return "/store";
   if (section === "solutions") return "/solutions";
   if (section === "projects") return "/projects";
   if (section === "blog") return "/blog";

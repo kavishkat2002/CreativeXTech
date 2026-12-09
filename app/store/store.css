@@ -1,0 +1,75 @@
+/* Scoped Light Theme for CreativeX Store — zero neon, zero AI gradients */
+
+.cx-store-root,
+[data-store-portal="true"] {
+  --store-bg: #faf9f7;
+  --store-surface: #ffffff;
+  --store-tile: #f4f3f1;
+  --store-tile-active: #fff2eb;
+  --store-ink: #141413;
+  --store-ink-secondary: #57534e;
+  --store-ink-muted: #78716c;
+  --store-border: #e7e5e4;
+  --store-border-strong: #d6d3d1;
+  --store-accent: #ea580c;
+  --store-accent-hover: #c2410c;
+  --store-accent-active: #9a3412;
+
+  /* Override root dark-theme shadcn variables locally */
+  --background: #faf9f7;
+  --foreground: #141413;
+  --card: #ffffff;
+  --card-foreground: #141413;
+  --popover: #ffffff;
+  --popover-foreground: #141413;
+  --primary: #ea580c;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f3f1;
+  --secondary-foreground: #141413;
+  --muted: #f4f3f1;
+  --muted-foreground: #78716c;
+  --accent: #f4f3f1;
+  --accent-foreground: #141413;
+  --destructive: #dc2626;
+  --border: #e7e5e4;
+  --input: #e7e5e4;
+  --ring: #ea580c;
+
+  color-scheme: light;
+  background-color: var(--store-bg);
+  color: var(--store-ink);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.cx-store-root ::selection {
+  background: #ea580c;
+  color: #ffffff;
+}
+
+.cx-store-container {
+  width: 100%;
+  max-width: 1380px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+@media (min-width: 640px) {
+  .cx-store-container {
+    padding-inline: 24px;
+  }
+}
+
+.cx-store-badge-new {
+  background-color: #15803d;
+  color: #ffffff;
+}
+
+.cx-store-badge-hot {
+  background-color: #dc2626;
+  color: #ffffff;
+}
+
+.cx-store-badge-bestseller {
+  background-color: #d97706;
+  color: #ffffff;
+}

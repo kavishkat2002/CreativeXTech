@@ -121,7 +121,7 @@ export function ChristmasAmbiance() {
     getSnowServerSnapshot
   );
 
-  const shouldHide = Boolean(pathname?.startsWith("/admin") || pathname?.startsWith("/employee"));
+  const shouldHide = Boolean(pathname?.startsWith("/admin") || pathname?.startsWith("/employee") || pathname?.startsWith("/store") || pathname?.startsWith("/xcard"));
   const isActive = mode === "on" && !shouldHide;
 
   useEffect(() => {
