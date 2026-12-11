@@ -3480,7 +3480,7 @@ export function EmployeePortal() {
                             <div>
                               <h4 className="text-white text-sm font-semibold m-0">Ikram Lantra</h4>
                               <p className="text-xs text-[#a1a1aa] m-0">
-                                CX-EMP-041 · Business Development Intern (Probation) in 20 Days
+                                CX-EMP-041 · Business Development Intern (Probation) in 30 Days
                               </p>
                             </div>
                           </div>
@@ -3772,12 +3772,12 @@ export function EmployeePortal() {
                     ───────────────────────────────────────────────────────────── */}
                     {bdiSubTab === "overview" && (
                       <div className="space-y-4">
-                        {/* 1. Probation Card (20 Days Track) */}
+                        {/* 1. Probation Card (30 Days Track) */}
                         <div className="ems-role-spotlight-card">
                           <div className="ems-spotlight-head">
                             <div className="ems-spotlight-title">
                               <Award size={18} className="text-[#ff5a36]" />
-                              <h3>Role Charter: Business Development Intern (Probation) in 20 Days</h3>
+                              <h3>Role Charter: Business Development Intern (Probation) in 30 Days</h3>
                             </div>
                             <span className="ems-spotlight-badge">Tier 01</span>
                           </div>
@@ -3836,7 +3836,7 @@ export function EmployeePortal() {
                                   </div>
                                   <div className="ems-comp-body">
                                     <span>Probation Benchmark:</span>
-                                    <strong className="text-white">20-Day Probation Assessment (Advancement to Tier 02)</strong>
+                                    <strong className="text-white">30-Day Probation Assessment (Advancement to Tier 02)</strong>
                                   </div>
                                 </div>
                               </div>
@@ -3859,7 +3859,7 @@ export function EmployeePortal() {
                           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#faf8f3] border border-[#e6e1d5] text-xs text-[#57564f] mb-4">
                             <Lock size={13} className="text-[#ff5a36] shrink-0" />
                             <span>
-                              <strong>Tier 02 Track Locked:</strong> Unlocks automatically upon completing the 20-Day Probation evaluation.
+                              <strong>Tier 02 Track Locked:</strong> Unlocks automatically upon completing the 30-Day Probation evaluation.
                             </span>
                           </div>
 
@@ -3928,7 +3928,7 @@ export function EmployeePortal() {
                                   disabled
                                   aria-disabled="true"
                                   className="ems-btn-secondary w-full opacity-50 cursor-not-allowed pointer-events-none select-none flex items-center justify-center gap-1.5"
-                                  title="Unlocks upon completing 20-day probation"
+                                  title="Unlocks upon completing 30-day probation"
                                 >
                                   <Lock size={13} /> Tier 02 Locked (Unlocks Post-Probation)
                                 </button>

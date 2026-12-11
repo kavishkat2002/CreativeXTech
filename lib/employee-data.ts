@@ -267,7 +267,7 @@ export const INITIAL_EMPLOYEES: Employee[] = [
     email: "ikram@creativex.online",
     password: "CreativexIkram041",
     role: "employee",
-    designation: "Business Development Intern (Probation) in 20 Days",
+    designation: "Business Development Intern (Probation) in 30 Days",
     department: "Business Development & Sales",
     supervisorId: "emp-sup-001",
     supervisorName: "Thimathi Dissanayaka (Head Of Engineering and Business Development)",
