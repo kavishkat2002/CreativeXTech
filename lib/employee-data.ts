@@ -32,6 +32,36 @@ export interface AttendanceRecord {
   workMode: "Remote" | "Office (Rajagiriya)" | "Client Visit";
 }
 
+export type ActivityPresenceStatus = "active" | "idle" | "away" | "offline";
+
+export interface ActivityIdleEvent {
+  id: string;
+  date: string;
+  startedAt: string;
+  endedAt?: string;
+  durationSeconds: number;
+  trigger: "inactivity" | "tab_hidden";
+  reason?: string;
+  acknowledgedByEmployee?: boolean;
+}
+
+export interface EmployeeActivityTelemetry {
+  date: string;
+  status: ActivityPresenceStatus;
+  sessionStartedAt: string;
+  lastInteractionAt: string;
+  lastHeartbeatAt: string;
+  activeSecondsToday: number;
+  idleSecondsToday: number;
+  tabHiddenSecondsToday: number;
+  interactionCountToday: number;
+  currentIdleSince?: string;
+  idleAlertsCount: number;
+  tabVisible: boolean;
+  workMode: "Remote" | "Office (Rajagiriya)" | "Client Visit";
+  recentIdleEvents: ActivityIdleEvent[];
+}
+
 export interface LeadPipelineItem {
   id: string;
   clientName: string;
@@ -123,6 +153,7 @@ export interface Employee {
   kpis: EmployeeKPI[];
   weeklyReviews: SupervisorReview[];
   attendance: AttendanceRecord[];
+  activityTelemetry?: EmployeeActivityTelemetry;
   leads?: LeadPipelineItem[];
   checklist?: DailyChecklistItem[];
   eodReports?: EodReportItem[];
@@ -583,7 +614,12 @@ export function getStoredEmployees(): Employee[] {
         if (!p.kpis || p.kpis.length === 0) {
           if (seed?.kpis) p.kpis = seed.kpis;
         }
-        // Ensure attendance has this week's seeded days if missing
+        // Ensure attendance excludes internal telemetry sentinel rows and includes this week's seeded days
+        if (Array.isArray(p.attendance)) {
+          p.attendance = p.attendance.filter(
+            (a: any) => a && a.date !== ACTIVITY_TELEMETRY_DATE_KEY && a.__kind !== "activity_telemetry"
+          );
+        }
         if (seed?.attendance) {
           if (!p.attendance || p.attendance.length === 0) {
             p.attendance = [...seed.attendance];
@@ -1062,5 +1098,127 @@ export function syncDealKpisFromLeads(kpis: EmployeeKPI[], leads: LeadPipelineIt
       status: nextStatus,
     };
   });
+}
+
+// ── Remote / WFH Browser Activity & Inactivity Tracking Helpers ──
+export const ACTIVITY_IDLE_THRESHOLD_SECONDS = 300; // 5 minutes without interaction
+export const ACTIVITY_OFFLINE_THRESHOLD_SECONDS = 120; // 2 minutes without heartbeat
+export const ACTIVITY_TELEMETRY_DATE_KEY = "__activity_telemetry__";
+
+export function formatDurationCompact(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  if (hrs > 0) {
+    return `${hrs}h ${mins}m`;
+  }
+  if (mins > 0) {
+    return `${mins}m`;
+  }
+  if (secs > 0) {
+    return `${secs}s`;
+  }
+  return "0m";
+}
+
+export function computeEffectiveActivityStatus(
+  telemetry: EmployeeActivityTelemetry | undefined,
+  nowMs = Date.now()
+): {
+  status: ActivityPresenceStatus;
+  liveIdleSeconds: number;
+  secondsSinceInteraction: number;
+  productivityPct: number;
+} {
+  if (!telemetry) {
+    return {
+      status: "offline",
+      liveIdleSeconds: 0,
+      secondsSinceInteraction: 0,
+      productivityPct: 0,
+    };
+  }
+
+  const totalTracked = telemetry.activeSecondsToday + telemetry.idleSecondsToday;
+  const productivityPct =
+    totalTracked > 0 ? Math.round((telemetry.activeSecondsToday / totalTracked) * 100) : 100;
+
+  const heartbeatMs = Date.parse(telemetry.lastHeartbeatAt || "");
+  const interactionMs = Date.parse(telemetry.lastInteractionAt || "");
+  const idleSinceMs = telemetry.currentIdleSince ? Date.parse(telemetry.currentIdleSince) : NaN;
+
+  const secondsSinceHeartbeat = Number.isFinite(heartbeatMs)
+    ? Math.max(0, Math.floor((nowMs - heartbeatMs) / 1000))
+    : ACTIVITY_OFFLINE_THRESHOLD_SECONDS + 1;
+  const secondsSinceInteraction = Number.isFinite(interactionMs)
+    ? Math.max(0, Math.floor((nowMs - interactionMs) / 1000))
+    : 0;
+
+  if (
+    telemetry.status === "offline" ||
+    secondsSinceHeartbeat > ACTIVITY_OFFLINE_THRESHOLD_SECONDS
+  ) {
+    return {
+      status: "offline",
+      liveIdleSeconds: 0,
+      secondsSinceInteraction,
+      productivityPct,
+    };
+  }
+
+  if (
+    telemetry.status === "idle" ||
+    secondsSinceInteraction >= ACTIVITY_IDLE_THRESHOLD_SECONDS
+  ) {
+    const liveIdleSeconds = Number.isFinite(idleSinceMs)
+      ? Math.max(0, Math.floor((nowMs - idleSinceMs) / 1000))
+      : secondsSinceInteraction;
+    return {
+      status: "idle",
+      liveIdleSeconds,
+      secondsSinceInteraction,
+      productivityPct,
+    };
+  }
+
+  if (!telemetry.tabVisible || telemetry.status === "away") {
+    return {
+      status: "away",
+      liveIdleSeconds: secondsSinceInteraction,
+      secondsSinceInteraction,
+      productivityPct,
+    };
+  }
+
+  return {
+    status: "active",
+    liveIdleSeconds: 0,
+    secondsSinceInteraction,
+    productivityPct,
+  };
+}
+
+export async function pushEmployeeActivityHeartbeat(
+  employeeId: string,
+  activityTelemetry: EmployeeActivityTelemetry
+): Promise<boolean> {
+  if (typeof window === "undefined" || typeof fetch !== "function") return false;
+  try {
+    const res = await fetch("/api/employee/sync", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "activity_heartbeat",
+        employeeId,
+        activityTelemetry,
+      }),
+    });
+    const data = await res.json().catch(() => null);
+    return Boolean(res.ok && data?.success === true && data?.persistedToSupabase === true);
+  } catch {
+    return false;
+  }
 }
 
