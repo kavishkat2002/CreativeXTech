@@ -267,3 +267,17 @@ test("pipeline includes Follow-up Needed and Not Interested stages in types, dro
   assert.match(portalSource, /"Not Interested":\s*"stage-danger"/);
   assert.match(portalSource, /l\.stage !== "Closed Won" && l\.stage !== "Not Interested"/);
 });
+
+test("weekly schedule includes Saturday and 48.0 hrs standard with only Sunday off", async () => {
+  const portalSource = await readFile(path.join(root, "components/employee-portal.tsx"), "utf8");
+
+  assert.match(
+    portalSource,
+    /dayNames\s*=\s*\["Monday",\s*"Tuesday",\s*"Wednesday",\s*"Thursday",\s*"Friday",\s*"Saturday"\]/
+  );
+  assert.match(portalSource, /Monday to Saturday/);
+  assert.doesNotMatch(portalSource, /Monday to Friday/);
+  assert.match(portalSource, /48\.0 hrs standard/);
+  assert.match(portalSource, /Standard 48\.0 hrs target met/);
+  assert.match(portalSource, /return day === 0;/);
+});

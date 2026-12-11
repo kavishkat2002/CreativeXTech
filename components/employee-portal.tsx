@@ -1152,7 +1152,7 @@ export function EmployeePortal() {
     const [y, m, d] = iso.split("-").map(Number);
     if (!y || !m || !d) return false;
     const day = new Date(y, m - 1, d).getDay();
-    return day === 0 || day === 6;
+    return day === 0;
   };
 
   const getNextWorkingDayIso = (iso: string): string => {
@@ -1160,7 +1160,7 @@ export function EmployeePortal() {
     const next = new Date(y, m - 1, d);
     do {
       next.setDate(next.getDate() + 1);
-    } while (next.getDay() === 0 || next.getDay() === 6);
+    } while (next.getDay() === 0);
     return formatLocalDate(next);
   };
 
@@ -2287,7 +2287,7 @@ export function EmployeePortal() {
 
   // Real-time synchronization of weekly schedule, hours, and attendance
   const weekData = useMemo(() => {
-    const dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] as const;
+    const dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
     const now = currentClock;
     const currentDayOfWeek = now.getDay(); // 0: Sun, 1: Mon, ... 4: Thu, 5: Fri, 6: Sat
     const diffToMon = (currentDayOfWeek === 0 ? -6 : 1) - currentDayOfWeek;
@@ -4501,7 +4501,7 @@ export function EmployeePortal() {
                               {isPastShift && !isSupervisor
                                 ? "This shift is closed. Employees cannot add tasks to past shifts."
                                 : isActiveDayWeekend && workflowFilter === "all"
-                                  ? "Standard operations run Monday–Friday (09:00 – 18:00). No shift tasks are scheduled for this weekend day."
+                                  ? "Standard operations run Monday–Saturday (09:00 – 18:00). No shift tasks are scheduled for Sunday."
                                   : workflowFilter === "all"
                                     ? "No tasks have been scheduled for this shift yet. Organize outreach, meetings, and follow-ups by adding a task."
                                     : `No tasks match the "${workflowFilter}" filter on this day.`}
@@ -5174,7 +5174,7 @@ export function EmployeePortal() {
                       Work Schedule &amp; Attendance Log: {currentViewEmp.name}
                     </h2>
                     <p className="text-xs text-[#a1a1aa]">
-                      Standard Operating Shift: <strong>09:00 – 18:00 (Colombo · UTC+05:30)</strong> · Monday to Friday
+                      Standard Operating Shift: <strong>09:00 – 18:00 (Colombo · UTC+05:30)</strong> · Monday to Saturday
                     </p>
                     <div className="flex items-center gap-2 mt-2">
                       <span className="text-xs px-2.5 py-1 rounded-md bg-white border border-[#e6e1d5] text-[#17181a] shadow-2xs font-medium flex items-center gap-1.5">
@@ -5237,7 +5237,7 @@ export function EmployeePortal() {
                       <span className="ems-section-kicker">Weekly Cadence</span>
                       <h3 className="text-white text-sm font-bold">This Week&apos;s Operating Schedule</h3>
                       <p className="text-xs text-[#a1a1aa] mt-0.5">
-                        Assigned schedule for {currentViewEmp.name} (40.0 hrs standard)
+                        Assigned schedule for {currentViewEmp.name} (48.0 hrs standard)
                       </p>
                     </div>
 
@@ -5283,7 +5283,7 @@ export function EmployeePortal() {
                       <span className="ems-summary-label">Total Hours This Week</span>
                       <span className="ems-summary-value tabular-nums">{weekData.totalHours.toFixed(1)} hrs</span>
                       <span className="ems-summary-sub">
-                        Standard 40.0 hrs target met ({Math.min(100, Math.round((weekData.totalHours / 40.0) * 100))}%)
+                        Standard 48.0 hrs target met ({Math.min(100, Math.round((weekData.totalHours / 48.0) * 100))}%)
                       </span>
                     </div>
 
@@ -6879,7 +6879,7 @@ export function EmployeePortal() {
                       <span className="ems-hr-exec-label">Operating Schedule</span>
                       <div className="ems-hr-exec-value">
                         <div>09:00 – 18:00 (Colombo Time)</div>
-                        <span className="ems-hr-exec-sub">Monday to Friday · Standard 40h/wk</span>
+                        <span className="ems-hr-exec-sub">Monday to Saturday · Standard 48h/wk</span>
                       </div>
                     </div>
                     <div className="ems-hr-exec-row">
