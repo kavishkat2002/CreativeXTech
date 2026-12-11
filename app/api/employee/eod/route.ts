@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseInsert, supabaseSelect, supabaseUpdate } from "@/lib/supabase";
 
+export const dynamic = "force-dynamic";
+
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+  Pragma: "no-cache",
+};
+
 export interface CachedEodRecord {
   id: string;
   employeeId: string;
@@ -17,7 +24,7 @@ export interface CachedEodRecord {
   supervisorNotes?: string;
 }
 
-let cachedEodReports: CachedEodRecord[] = [];
+let fallbackEodReports: CachedEodRecord[] = [];
 
 export async function GET() {
   try {
@@ -40,26 +47,27 @@ export async function GET() {
         signedOffAt: r.signed_off_at ? String(r.signed_off_at) : undefined,
         supervisorNotes: r.supervisor_notes ? String(r.supervisor_notes) : undefined,
       }));
-      const mergedMap = new Map<string, CachedEodRecord>();
-      dbReports.forEach((r) => mergedMap.set(r.id, r));
-      cachedEodReports.forEach((r) => {
-        if (!mergedMap.has(r.id)) mergedMap.set(r.id, r);
-      });
-      return NextResponse.json({
-        success: true,
-        source: "supabase",
-        reports: Array.from(mergedMap.values()),
-      });
+      return NextResponse.json(
+        {
+          success: true,
+          source: "supabase",
+          reports: dbReports,
+        },
+        { headers: NO_STORE_HEADERS }
+      );
     }
   } catch (err) {
     console.warn("[ems-eod] Supabase read note:", err);
   }
 
-  return NextResponse.json({
-    success: true,
-    source: "cache",
-    reports: cachedEodReports,
-  });
+  return NextResponse.json(
+    {
+      success: true,
+      source: "cache",
+      reports: fallbackEodReports,
+    },
+    { headers: NO_STORE_HEADERS }
+  );
 }
 
 export async function POST(req: NextRequest) {
@@ -70,7 +78,7 @@ export async function POST(req: NextRequest) {
     if (!employeeId || !accomplishments) {
       return NextResponse.json(
         { error: "Missing required fields for EOD report" },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -89,8 +97,6 @@ export async function POST(req: NextRequest) {
       status: "pending_review" as const,
     };
 
-    cachedEodReports = [newReport, ...cachedEodReports.filter((r) => r.id !== reportId)];
-
     const insertError = await supabaseInsert("ems_eod_reports", {
       id: reportId,
       employee_id: employeeId,
@@ -104,22 +110,26 @@ export async function POST(req: NextRequest) {
 
     if (insertError) {
       console.warn("[ems-eod] Supabase EOD insert note:", insertError);
+      fallbackEodReports = [newReport, ...fallbackEodReports.filter((r) => r.id !== reportId)];
     }
 
-    return NextResponse.json({
-      success: true,
-      report: newReport,
-      persistedToSupabase: !insertError,
-      message: insertError
-        ? "EOD report logged locally (Supabase table setup pending)"
-        : "EOD report securely stored in Supabase database",
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        report: newReport,
+        persistedToSupabase: !insertError,
+        message: insertError
+          ? "EOD report logged locally (Supabase table setup pending)"
+          : "EOD report securely stored in Supabase database",
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to submit EOD report";
     console.error("[ems-eod] Error:", err);
     return NextResponse.json(
       { error: message },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }
@@ -129,10 +139,10 @@ export async function PATCH(req: NextRequest) {
     const body = await req.json();
     const { reportId, status, signedOffBy, signedOffAt, supervisorNotes } = body;
     if (!reportId) {
-      return NextResponse.json({ error: "Missing reportId" }, { status: 400 });
+      return NextResponse.json({ error: "Missing reportId" }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
-    cachedEodReports = cachedEodReports.map((r) => {
+    fallbackEodReports = fallbackEodReports.map((r) => {
       if (r.id === reportId) {
         return {
           ...r,
@@ -152,10 +162,12 @@ export async function PATCH(req: NextRequest) {
       supervisor_notes: supervisorNotes || null,
     }).catch(() => null);
 
-    return NextResponse.json({ success: true, updatedReportId: reportId });
+    return NextResponse.json(
+      { success: true, updatedReportId: reportId },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Failed to update EOD report";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: 500, headers: NO_STORE_HEADERS });
   }
 }
-

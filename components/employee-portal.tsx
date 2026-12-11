@@ -68,6 +68,9 @@ import {
   authenticateEmployee,
   calculateOverallKPIScore,
   fetchEmployeesFromSupabase,
+  getLocalMutationSeq,
+  hasPendingEmployeeSync,
+  isEmployeeSyncInFlight,
   INITIAL_EMPLOYEES,
   parseDealValueToLKR,
   formatLKR,
@@ -250,7 +253,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [currentViewEmp.id]);
     showToast(
       willBeCompleted
         ? `Marked "${taskTitle.slice(0, 32)}..." as completed!`
@@ -283,7 +286,7 @@ export function EmployeePortal() {
       return emp;
     });
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [currentViewEmp.id]);
     showToast(
       completed
         ? `All tasks for ${selectedTaskDate === "all" ? "all days" : targetDate} marked as completed!`
@@ -303,7 +306,7 @@ export function EmployeePortal() {
       return emp;
     });
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [currentViewEmp.id]);
     showToast("Task removed from daily schedule.");
   };
 
@@ -340,7 +343,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [currentViewEmp.id]);
 
     // Dispatches to Supabase EOD reports API
     if (typeof fetch === "function") {
@@ -454,7 +457,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [currentViewEmp.id]);
 
     if (isPendingApproval) {
       showToast(
@@ -544,7 +547,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [currentViewEmp.id]);
 
     if (isPendingApproval) {
       showToast(
@@ -564,10 +567,12 @@ export function EmployeePortal() {
     let approvedClient = "";
     let commissionAmt = 0;
     let internName = "";
+    const affectedEmpIds: string[] = [];
 
     const updated: Employee[] = employees.map((emp) => {
       const isTarget = empId ? emp.id === empId : (emp.leads && emp.leads.some((l) => l.id === leadId));
       if (isTarget && emp.leads) {
+        affectedEmpIds.push(emp.id);
         internName = emp.name;
         const nextLeads: LeadPipelineItem[] = emp.leads.map((lead) => {
           if (lead.id === leadId) {
@@ -597,7 +602,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, affectedEmpIds.length > 0 ? affectedEmpIds : undefined);
     showToast(
       `Deal for "${approvedClient}" APPROVED! Marked Complete Won and 10% commission (+${formatLKR(commissionAmt)}) officially assigned to ${internName}. 🎉`
     );
@@ -606,9 +611,11 @@ export function EmployeePortal() {
   const handleSupervisorRejectLead = (leadId: string, empId?: string) => {
     lastLocalActionRef.current = Date.now();
     let rejectedClient = "";
+    const affectedEmpIds: string[] = [];
     const updated: Employee[] = employees.map((emp) => {
       const isTarget = empId ? emp.id === empId : (emp.leads && emp.leads.some((l) => l.id === leadId));
       if (isTarget && emp.leads) {
+        affectedEmpIds.push(emp.id);
         const nextLeads: LeadPipelineItem[] = emp.leads.map((lead) => {
           if (lead.id === leadId) {
             rejectedClient = lead.clientName;
@@ -628,16 +635,18 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, affectedEmpIds.length > 0 ? affectedEmpIds : undefined);
     showToast(`Deal for "${rejectedClient}" returned to Proposal Sent for revision.`);
   };
 
   const handleSupervisorApproveEdit = (leadId: string, empId?: string) => {
     lastLocalActionRef.current = Date.now();
     let client = "";
+    const affectedEmpIds: string[] = [];
     const updated: Employee[] = employees.map((emp) => {
       const isTarget = empId ? emp.id === empId : (emp.leads && emp.leads.some((l) => l.id === leadId));
       if (isTarget && emp.leads) {
+        affectedEmpIds.push(emp.id);
         const nextLeads: LeadPipelineItem[] = emp.leads.map((lead) => {
           if (lead.id === leadId && lead.pendingEditData) {
             client = lead.pendingEditData.clientName || lead.clientName;
@@ -663,16 +672,18 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, affectedEmpIds.length > 0 ? affectedEmpIds : undefined);
     showToast(`Proposed edits for "${client}" APPROVED and applied successfully. ✔`);
   };
 
   const handleSupervisorRejectEdit = (leadId: string, empId?: string) => {
     lastLocalActionRef.current = Date.now();
     let client = "";
+    const affectedEmpIds: string[] = [];
     const updated: Employee[] = employees.map((emp) => {
       const isTarget = empId ? emp.id === empId : (emp.leads && emp.leads.some((l) => l.id === leadId));
       if (isTarget && emp.leads) {
+        affectedEmpIds.push(emp.id);
         const nextLeads: LeadPipelineItem[] = emp.leads.map((lead) => {
           if (lead.id === leadId) {
             client = lead.clientName;
@@ -691,17 +702,19 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, affectedEmpIds.length > 0 ? affectedEmpIds : undefined);
     showToast(`Edit request for "${client}" was rejected. Original lead retained.`);
   };
 
   const handleSupervisorApproveDelete = (leadId: string, empId?: string) => {
     lastLocalActionRef.current = Date.now();
     let clientName = "Lead";
+    const affectedEmpIds: string[] = [];
 
     const updated: Employee[] = employees.map((emp) => {
       const isTarget = empId ? emp.id === empId : (emp.leads && emp.leads.some((l) => l.id === leadId));
       if (isTarget && emp.leads) {
+        affectedEmpIds.push(emp.id);
         const targetLead = emp.leads.find((l) => l.id === leadId);
         if (targetLead) clientName = targetLead.clientName;
         return {
@@ -713,16 +726,18 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, affectedEmpIds.length > 0 ? affectedEmpIds : undefined);
     showToast(`Deletion for "${clientName}" APPROVED. Lead removed from pipeline.`);
   };
 
   const handleSupervisorRejectDelete = (leadId: string, empId?: string) => {
     lastLocalActionRef.current = Date.now();
     let client = "";
+    const affectedEmpIds: string[] = [];
     const updated: Employee[] = employees.map((emp) => {
       const isTarget = empId ? emp.id === empId : (emp.leads && emp.leads.some((l) => l.id === leadId));
       if (isTarget && emp.leads) {
+        affectedEmpIds.push(emp.id);
         const nextLeads: LeadPipelineItem[] = emp.leads.map((lead) => {
           if (lead.id === leadId) {
             client = lead.clientName;
@@ -740,7 +755,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, affectedEmpIds.length > 0 ? affectedEmpIds : undefined);
     showToast(`Deletion request for "${client}" rejected. Lead remains active in pipeline.`);
   };
 
@@ -771,7 +786,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [employeeId]);
 
     // Sync sign-off to API
     if (typeof fetch === "function") {
@@ -832,7 +847,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [targetEmpId]);
     setShowAddLeadModal(false);
     setNewLeadClient("");
     setNewLeadContact("");
@@ -945,7 +960,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [currentViewEmp.id]);
     setShowEditLeadModal(false);
     setEditingLeadId(null);
 
@@ -989,7 +1004,7 @@ export function EmployeePortal() {
       });
 
       setEmployees(updated);
-      saveStoredEmployees(updated);
+      saveStoredEmployees(updated, [currentViewEmp.id]);
       showToast(
         `Deletion request for "${clientName}" submitted to Supervisor (${currentViewEmp.supervisorName || "Thimathi Dissanayaka"}) for approval.`
       );
@@ -1008,7 +1023,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [currentViewEmp.id]);
     showToast(`Lead "${clientName}" deleted from sales pipeline.`);
   };
 
@@ -1030,6 +1045,7 @@ export function EmployeePortal() {
     e.preventDefault();
     if (!editProfileEmpId || !editProfileName.trim()) return;
 
+    lastLocalActionRef.current = Date.now();
     const updated: Employee[] = employees.map((emp) => {
       if (emp.id === editProfileEmpId) {
         return {
@@ -1049,7 +1065,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [editProfileEmpId]);
 
     // Refresh active session if the user updated their own profile
     if (session && session.employee.id === editProfileEmpId) {
@@ -1070,6 +1086,7 @@ export function EmployeePortal() {
     e.preventDefault();
     if (!newTaskTitle.trim()) return;
 
+    lastLocalActionRef.current = Date.now();
     const targetEmpId = isSupervisor && assigneeEmpId ? assigneeEmpId : currentViewEmp.id;
     const targetEmp = employees.find((emp) => emp.id === targetEmpId) || currentViewEmp;
 
@@ -1109,7 +1126,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [targetEmpId]);
     setShowAddTaskModal(false);
     setNewTaskTitle("");
     setNewTaskNotes("");
@@ -1211,7 +1228,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [currentViewEmp.id]);
     const supervisor = currentViewEmp.supervisorName || "Assigned Supervisor";
     showToast(`Remote Clock-IN verified at ${timeStr}. Real-time notification dispatched to supervisor ${supervisor}.`);
   };
@@ -1255,7 +1272,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [currentViewEmp.id]);
     const supervisor = currentViewEmp.supervisorName || "Assigned Supervisor";
     showToast(`Remote Clock-OUT logged at ${timeStr}. Shift summary dispatched to supervisor ${supervisor}.`);
   };
@@ -1293,7 +1310,7 @@ export function EmployeePortal() {
         return emp;
       });
       setEmployees(updated);
-      saveStoredEmployees(updated);
+      saveStoredEmployees(updated, [currentViewEmp.id]);
       const supervisor = currentViewEmp.supervisorName || "Assigned Supervisor";
       showToast(`Clock-IN (${mode}) verified at ${timeStr}. Dispatched to supervisor ${supervisor}.`);
     }
@@ -1309,14 +1326,32 @@ export function EmployeePortal() {
     }
 
     let isMounted = true;
+    let isSyncingRemote = false;
+    let realtimeDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+
     const syncFromRemote = async () => {
-      // Pause remote overwrite if a local edit/delete/add occurred within 3.5 seconds
-      if (Date.now() - lastLocalActionRef.current < 3500) {
+      if (isSyncingRemote) {
         return;
       }
+      // Pause remote overwrite if a local edit/delete/add occurred within 3.5 seconds
+      if (Date.now() - lastLocalActionRef.current < 3500 && !hasPendingEmployeeSync()) {
+        return;
+      }
+      if (isEmployeeSyncInFlight() && Date.now() - lastLocalActionRef.current < 1500) {
+        return;
+      }
+      const seqBefore = getLocalMutationSeq();
+      isSyncingRemote = true;
       try {
         const remoteEmployees = await fetchEmployeesFromSupabase();
-        if (Date.now() - lastLocalActionRef.current < 3500) {
+        if (
+          !isMounted ||
+          !remoteEmployees ||
+          remoteEmployees.length === 0 ||
+          getLocalMutationSeq() !== seqBefore ||
+          hasPendingEmployeeSync() ||
+          Date.now() - lastLocalActionRef.current < 1500
+        ) {
           return;
         }
         if (isMounted && remoteEmployees && remoteEmployees.length > 0) {
@@ -1412,11 +1447,22 @@ export function EmployeePortal() {
         }
       } catch (err) {
         console.warn("[ems] Realtime sync error:", err);
+      } finally {
+        isSyncingRemote = false;
       }
     };
 
+    const scheduleRealtimeSync = () => {
+      if (realtimeDebounceTimer) {
+        clearTimeout(realtimeDebounceTimer);
+      }
+      realtimeDebounceTimer = setTimeout(() => {
+        void syncFromRemote();
+      }, 350);
+    };
+
     // 1. Initial sync from Supabase
-    syncFromRemote();
+    void syncFromRemote();
 
     // 2. Realtime WebSocket subscription to Supabase postgres_changes
     let realtimeChannel: any = null;
@@ -1430,28 +1476,28 @@ export function EmployeePortal() {
               "postgres_changes",
               { event: "*", schema: "public", table: "ems_employees" },
               () => {
-                syncFromRemote();
+                scheduleRealtimeSync();
               }
             )
             .on(
               "postgres_changes",
               { event: "*", schema: "public", table: "ems_leads" },
               () => {
-                syncFromRemote();
+                scheduleRealtimeSync();
               }
             )
             .on(
               "postgres_changes",
               { event: "*", schema: "public", table: "ems_workflow_tasks" },
               () => {
-                syncFromRemote();
+                scheduleRealtimeSync();
               }
             )
             .on(
               "postgres_changes",
               { event: "*", schema: "public", table: "ems_eod_reports" },
               () => {
-                syncFromRemote();
+                scheduleRealtimeSync();
               }
             )
             .subscribe();
@@ -1459,10 +1505,10 @@ export function EmployeePortal() {
       })
       .catch(() => { });
 
-    // 3. Proactive heartbeat polling (every 4 seconds) for continuous real-time sync across devices
+    // 3. Proactive heartbeat polling (every 5 seconds) for continuous real-time sync across devices
     const pollInterval = setInterval(() => {
-      syncFromRemote();
-    }, 4000);
+      void syncFromRemote();
+    }, 5000);
 
     // 4. Cross-tab instant storage sync
     const handleStorageChange = (e: StorageEvent) => {
@@ -1572,6 +1618,9 @@ export function EmployeePortal() {
 
     return () => {
       isMounted = false;
+      if (realtimeDebounceTimer) {
+        clearTimeout(realtimeDebounceTimer);
+      }
       clearInterval(pollInterval);
       window.removeEventListener("storage", handleStorageChange);
       window.removeEventListener("ems_local_sync", handleCustomLocalSync);
@@ -1647,6 +1696,7 @@ export function EmployeePortal() {
       return;
     }
 
+    lastLocalActionRef.current = Date.now();
     const newEmp: Employee = {
       id: `emp-${Date.now()}`,
       employeeId: `CX-EMP-0${employees.length + 40}`,
@@ -1692,7 +1742,7 @@ export function EmployeePortal() {
 
     const updated = [...employees, newEmp];
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [newEmp.id]);
     setShowAddEmpModal(false);
     setSelectedEmpId(newEmp.id);
     showToast(`Created employee profile for ${newEmp.name} successfully.`);
@@ -1705,18 +1755,20 @@ export function EmployeePortal() {
 
   // ── Admin: Toggle Employee Status
   const handleToggleStatus = (empId: string, currentStatus: EmployeeStatus) => {
+    lastLocalActionRef.current = Date.now();
     const nextStatus: EmployeeStatus = currentStatus === "active" ? "suspended" : "active";
     const updated = employees.map((emp) => (emp.id === empId ? { ...emp, status: nextStatus } : emp));
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [empId]);
     showToast(`Updated status to ${nextStatus.toUpperCase()} for ${employees.find((e) => e.id === empId)?.name}.`);
   };
 
   // ── Admin: Change Employee Role
   const handleChangeRole = (empId: string, newRole: EmployeeRole) => {
+    lastLocalActionRef.current = Date.now();
     const updated = employees.map((emp) => (emp.id === empId ? { ...emp, role: newRole } : emp));
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [empId]);
     showToast(`Role updated to ${newRole.toUpperCase()}.`);
   };
 
@@ -1752,7 +1804,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [targetEmpId]);
     setShowAddReviewModal(false);
     setReviewStrengths("");
     setReviewImprovements("");
@@ -1794,7 +1846,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [targetEmpId]);
     setShowAddKpiModal(false);
     setKpiTitle("");
     setKpiNotes("");
@@ -1852,7 +1904,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [empId]);
     setShowUpdateKpiModal(null);
     showToast(`Updated "${kpi.title}": ${newVal} / ${newTarget} ${kpi.unit}.`);
   };
@@ -1869,7 +1921,7 @@ export function EmployeePortal() {
       return emp;
     });
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [empId]);
     showToast(`Removed KPI "${kpiTitle}".`);
   };
 
@@ -2192,7 +2244,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [currentViewEmp.id]);
     showToast(`Carried forward ${pendingPastTasks.length} pending task(s) to ${targetDate}!`);
   };
   const todayAttendance = currentViewEmp?.attendance?.find((a) => a.date === todayIsoDate);
@@ -2385,7 +2437,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [currentViewEmp.id]);
     showToast(`Supervisor reset "${kpiName}" to 0 for ${currentViewEmp.name}.`);
   };
 
@@ -2407,7 +2459,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [target.id]);
     showToast(`Supervisor cleared all pipeline deals for ${target.name}.`);
   };
 
@@ -2514,7 +2566,7 @@ export function EmployeePortal() {
     });
 
     setEmployees(updated);
-    saveStoredEmployees(updated);
+    saveStoredEmployees(updated, [targetInternObj.id]);
     setShowResetInternModal(false);
     showToast(`Supervisor successfully reset sprint data for ${targetInternObj.name} (${targetInternObj.employeeId}).`);
   };

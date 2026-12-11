@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseSelect, supabaseUpsert, supabaseDelete } from "@/lib/supabase";
+import { supabaseSelect, supabaseUpsert, supabaseUpdate, supabaseDelete } from "@/lib/supabase";
 import { Employee, INITIAL_EMPLOYEES, syncDealKpisFromLeads } from "@/lib/employee-data";
 
-// In-memory cache to guarantee state consistency across rapid reads/writes
-let inMemoryEmployeeCache: Employee[] | null = null;
+export const dynamic = "force-dynamic";
+
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+  Pragma: "no-cache",
+};
 
 export async function GET() {
   try {
@@ -95,17 +99,14 @@ export async function GET() {
         };
       });
 
-      // If Supabase database still holds the legacy credentials, persist the corrected record to DB
+      // If Supabase database still holds legacy credentials, persist the corrected fields cleanly via PATCH
       if (needsDatabaseFix) {
-        supabaseUpsert("ems_employees", [
-          {
-            id: "emp-bdi-001",
-            name: "Ikram Lantra",
-            email: "ikram@creativex.online",
-            password: "CreativexIkram041",
-            phone: "+94 77 690 2960",
-          },
-        ]).catch(() => {});
+        supabaseUpdate("ems_employees", "id", "emp-bdi-001", {
+          name: "Ikram Lantra",
+          email: "ikram@creativex.online",
+          password: "CreativexIkram041",
+          phone: "+94 77 690 2960",
+        }).catch(() => {});
       }
 
       // Ensure any initial team profile not yet in the DB is available
@@ -116,7 +117,7 @@ export async function GET() {
         }
       });
 
-      // Also pull standalone EOD reports from ems_eod_reports so supervisor always receives them
+      // Pull standalone EOD reports from ems_eod_reports so supervisor always receives them
       let remoteEodRows: Array<Record<string, unknown>> = [];
       try {
         remoteEodRows = await supabaseSelect<Record<string, unknown>>("ems_eod_reports", {
@@ -124,9 +125,7 @@ export async function GET() {
         });
       } catch {}
 
-      // Merge any EOD reports from ems_eod_reports & inMemoryEmployeeCache so supervisor never misses pending items
       const mergedEmployees = employees.map((emp) => {
-        const cachedEmp = inMemoryEmployeeCache?.find((ce) => ce.id === emp.id);
         const eodMap = new Map<string, NonNullable<Employee["eodReports"]>[number]>();
         (emp.eodReports || []).forEach((rep) => eodMap.set(rep.id, rep));
 
@@ -154,38 +153,8 @@ export async function GET() {
             }
           });
 
-        (cachedEmp?.eodReports || []).forEach((rep) => {
-          const existing = eodMap.get(rep.id);
-          if (!existing || (existing.status !== "signed_off" && rep.status === "signed_off")) {
-            eodMap.set(rep.id, rep);
-          }
-        });
-
-        const leadMap = new Map<string, NonNullable<Employee["leads"]>[number]>();
-        (emp.leads || []).forEach((l) => leadMap.set(l.id, l));
-        (cachedEmp?.leads || []).forEach((cl) => {
-          const existing = leadMap.get(cl.id);
-          if (!existing || (cl.approvalStatus === "pending" && existing.approvalStatus !== "pending")) {
-            leadMap.set(cl.id, cl);
-          }
-        });
-
-        const kpiMap = new Map<string, NonNullable<Employee["kpis"]>[number]>();
-        (emp.kpis || []).forEach((k) => kpiMap.set(k.id, k));
-        (cachedEmp?.kpis || []).forEach((ck) => {
-          const existing = kpiMap.get(ck.id);
-          if (
-            !existing ||
-            (ck.notes && ck.notes.includes("updated by supervisor") && existing.notes !== ck.notes) ||
-            ck.target !== existing.target ||
-            ck.current !== existing.current
-          ) {
-            kpiMap.set(ck.id, ck);
-          }
-        });
-
-        const finalLeads = Array.from(leadMap.values());
-        let finalKpis = Array.from(kpiMap.values()).filter(
+        const finalLeads = Array.isArray(emp.leads) ? emp.leads : [];
+        let finalKpis = (Array.isArray(emp.kpis) ? emp.kpis : []).filter(
           (k) => k.title !== "20 Days Probation Challenge" && k.title !== "B2B Sales"
         );
         if (emp.id === "emp-bdi-001") {
@@ -216,87 +185,62 @@ export async function GET() {
           finalKpis = syncDealKpisFromLeads(finalKpis, finalLeads);
         }
 
-        const reviewMap = new Map<string, NonNullable<Employee["weeklyReviews"]>[number]>();
-        (emp.weeklyReviews || []).forEach((rev) => reviewMap.set(rev.id, rev));
-        (cachedEmp?.weeklyReviews || []).forEach((crev) => {
-          if (!reviewMap.has(crev.id)) {
-            reviewMap.set(crev.id, crev);
-          }
-        });
-
-        const attendanceMap = new Map<string, NonNullable<Employee["attendance"]>[number]>();
-        (emp.attendance || []).forEach((att) => attendanceMap.set(att.date, att));
-        (cachedEmp?.attendance || []).forEach((catt) => {
-          const existing = attendanceMap.get(catt.date);
-          if (!existing || (!existing.checkOut && catt.checkOut)) {
-            attendanceMap.set(catt.date, catt);
-          }
-        });
-
-        const checklistMap = new Map<string, NonNullable<Employee["checklist"]>[number]>();
-        (emp.checklist || []).forEach((chk) => checklistMap.set(chk.id, chk));
-        (cachedEmp?.checklist || []).forEach((cchk) => {
-          const existing = checklistMap.get(cchk.id);
-          if (!existing || (!existing.completed && cchk.completed)) {
-            checklistMap.set(cchk.id, cchk);
-          }
-        });
-
         return {
           ...emp,
           kpis: finalKpis,
           leads: finalLeads,
-          attendance: Array.from(attendanceMap.values()),
-          checklist: Array.from(checklistMap.values()),
+          attendance: Array.isArray(emp.attendance) ? emp.attendance : [],
+          checklist: Array.isArray(emp.checklist) ? emp.checklist : [],
           eodReports: Array.from(eodMap.values()),
-          weeklyReviews: Array.from(reviewMap.values()),
+          weeklyReviews: Array.isArray(emp.weeklyReviews) ? emp.weeklyReviews : [],
         };
       });
 
-      inMemoryEmployeeCache = mergedEmployees;
-      return NextResponse.json({
-        success: true,
-        source: "supabase",
-        employees: mergedEmployees,
-      });
+      return NextResponse.json(
+        {
+          success: true,
+          source: "supabase",
+          employees: mergedEmployees,
+        },
+        { headers: NO_STORE_HEADERS }
+      );
     }
   } catch (err: any) {
     console.warn("[ems-sync] Supabase read note:", err.message);
   }
 
-  // If in-memory cache exists from recent supervisor/intern updates, serve it
-  if (inMemoryEmployeeCache && inMemoryEmployeeCache.length > 0) {
-    return NextResponse.json({
+  // Fallback to initial seed if table not yet initialized in Supabase or unreachable
+  return NextResponse.json(
+    {
       success: true,
-      source: "cache",
-      employees: inMemoryEmployeeCache,
-    });
-  }
-
-  // Fallback to initial seed if table not yet initialized in Supabase
-  return NextResponse.json({
-    success: true,
-    source: "fallback",
-    employees: INITIAL_EMPLOYEES,
-  });
+      source: "fallback",
+      employees: INITIAL_EMPLOYEES,
+    },
+    { headers: NO_STORE_HEADERS }
+  );
 }
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { employees, employee, action } = body;
+    const { employees, employee, action, changedEmployeeIds } = body;
 
-    const listToSync: Employee[] = employees || (employee ? [employee] : []);
+    const rawList: Employee[] = employees || (employee ? [employee] : []);
 
-    if (listToSync.length === 0) {
+    if (rawList.length === 0) {
       return NextResponse.json(
         { error: "No employee data supplied for sync" },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
-    // Instantly update in-memory cache so subsequent GETs reflect new KPIs and leads
-    inMemoryEmployeeCache = listToSync;
+    let listToSync = rawList;
+    if (Array.isArray(changedEmployeeIds) && changedEmployeeIds.length > 0) {
+      const filtered = rawList.filter((e) => changedEmployeeIds.includes(e.id));
+      if (filtered.length > 0) {
+        listToSync = filtered;
+      }
+    }
 
     const dbRows = listToSync.map((emp) => {
       const isIkram =
@@ -311,14 +255,20 @@ export async function POST(req: NextRequest) {
         emp.email === "thimathi@creativexlab.online";
       return {
         id: emp.id,
-        employee_id: emp.employeeId,
-        name: isIkram ? "Ikram Lantra" : isThimathi ? "Thimathi Dissanayaka" : emp.name,
-        email: isIkram ? "ikram@creativex.online" : isThimathi ? "thimathi@creativexlab.online" : emp.email,
+        employee_id: emp.employeeId || emp.id,
+        name: isIkram ? "Ikram Lantra" : isThimathi ? "Thimathi Dissanayaka" : emp.name || "Employee",
+        email: isIkram
+          ? "ikram@creativex.online"
+          : isThimathi
+          ? "thimathi@creativexlab.online"
+          : emp.email || `${emp.id}@creativex.online`,
         password: isIkram ? "CreativexIkram041" : isThimathi ? "thimathi@2001" : emp.password,
-        role: emp.role,
-        designation: isThimathi ? "Head Of Engineering and Business Development" : emp.designation,
-        department: emp.department,
-        supervisor_id: emp.supervisorId,
+        role: emp.role || "employee",
+        designation: isThimathi
+          ? "Head Of Engineering and Business Development"
+          : emp.designation || "Team Member",
+        department: emp.department || "General",
+        supervisor_id: emp.supervisorId || "",
         supervisor_name: isThimathi
           ? ""
           : (emp.supervisorName || "")
@@ -328,12 +278,12 @@ export async function POST(req: NextRequest) {
               .replace(/\s*&\s*Kavishka\s*(T\.|Thilakarathna)?/gi, "")
               .replace(/^Kavishka\s*(T\.|Thilakarathna)?$/gi, "")
               .trim(),
-        joining_date: emp.joiningDate,
-        contract_type: emp.contractType,
-        work_location: emp.workLocation,
-        phone: isIkram ? "+94 77 690 2960" : emp.phone,
+        joining_date: emp.joiningDate || "",
+        contract_type: emp.contractType || "",
+        work_location: emp.workLocation || "",
+        phone: isIkram ? "+94 77 690 2960" : emp.phone || "",
         allocated_territory: emp.allocatedTerritory || null,
-        status: emp.status,
+        status: emp.status || "active",
         avatar: emp.avatar || null,
         bio: emp.bio || null,
         kpis: emp.kpis || [],
@@ -341,109 +291,147 @@ export async function POST(req: NextRequest) {
         attendance: emp.attendance || [],
         leads: emp.leads || [],
         checklist: emp.checklist || [],
-        eod_reports: emp.eodReports || [],
         updated_at: new Date().toISOString(),
       };
     });
 
-    // 1. Upsert each employee individually so one conflict never blocks others
-    let empErrors: string[] = [];
-    for (const empRow of dbRows) {
-      const err = await supabaseUpsert("ems_employees", empRow, "id");
-      if (err) {
-        empErrors.push(`${empRow.id}: ${err}`);
-        console.warn(`[ems-sync] ems_employees upsert note for ${empRow.id}:`, err);
-      }
+    // 1. Upsert target employee rows into ems_employees in parallel
+    const empResults = await Promise.all(
+      dbRows.map(async (empRow) => {
+        const err = await supabaseUpsert("ems_employees", empRow, "id");
+        if (err) {
+          console.warn(`[ems-sync] ems_employees upsert error for ${empRow.id}:`, err);
+          return `${empRow.id}: ${err}`;
+        }
+        return null;
+      })
+    );
+    const empErrors = empResults.filter((err): err is string => Boolean(err));
+
+    if (empErrors.length > 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          persistedToSupabase: false,
+          errors: empErrors,
+          message: `Failed to persist to Supabase: ${empErrors.join("; ")}`,
+        },
+        { status: 502, headers: NO_STORE_HEADERS }
+      );
     }
 
-    // 2. Also sync leads into ems_leads table and clean up deleted ones
-    for (const emp of listToSync) {
-      if (Array.isArray(emp.leads)) {
-        const keepLeadIds = new Set(emp.leads.map((l) => l.id));
-        try {
-          const existingLeads = await supabaseSelect<any>("ems_leads", {
-            employee_id: `eq.${emp.id}`,
-          });
-          for (const el of existingLeads) {
-            if (!keepLeadIds.has(el.id)) {
-              await supabaseDelete("ems_leads", "id", el.id);
-            }
-          }
-        } catch {}
+    // 2. Sync secondary mirror tables (ems_leads and ems_workflow_tasks) in parallel batches
+    await Promise.all(
+      listToSync.map(async (emp) => {
+        const tasks: Array<Promise<unknown>> = [];
 
-        if (emp.leads.length > 0) {
-          const leadRows = emp.leads.map((l) => ({
-            id: l.id,
-            employee_id: emp.id,
-            client_name: l.clientName,
-            contact_person: l.contactPerson,
-            channel: l.channel,
-            corridor: l.corridor,
-            deal_value: l.dealValue,
-            stage: l.stage,
-            next_follow_up: l.nextFollowUp,
-            notes: l.notes,
-            assigned_by: l.assignedBy || null,
-            assigned_to: l.assignedTo || emp.id,
-            updated_at: new Date().toISOString(),
-          }));
-          for (const lr of leadRows) {
-            await supabaseUpsert("ems_leads", lr, "id").catch(() => null);
-          }
+        if (Array.isArray(emp.leads)) {
+          tasks.push(
+            (async () => {
+              const keepLeadIds = new Set(emp.leads!.map((l) => l.id));
+              try {
+                const existingLeads = await supabaseSelect<any>("ems_leads", {
+                  employee_id: `eq.${emp.id}`,
+                });
+                const toDelete = existingLeads.filter((el) => !keepLeadIds.has(el.id));
+                if (toDelete.length > 0) {
+                  await Promise.all(toDelete.map((el) => supabaseDelete("ems_leads", "id", el.id).catch(() => null)));
+                }
+              } catch (err) {
+                console.warn(`[ems-sync] ems_leads cleanup warning for ${emp.id}:`, err);
+              }
+
+              if (emp.leads!.length > 0) {
+                const leadRows = emp.leads!.map((l) => ({
+                  id: l.id,
+                  employee_id: emp.id,
+                  client_name: l.clientName,
+                  contact_person: l.contactPerson,
+                  channel: l.channel,
+                  corridor: l.corridor,
+                  deal_value: l.dealValue,
+                  stage: l.stage,
+                  next_follow_up: l.nextFollowUp,
+                  notes: l.notes,
+                  assigned_by: l.assignedBy || null,
+                  assigned_to: l.assignedTo || emp.id,
+                  updated_at: new Date().toISOString(),
+                }));
+                const leadErr = await supabaseUpsert("ems_leads", leadRows, "id").catch((e) => String(e));
+                if (leadErr) {
+                  console.warn(`[ems-sync] ems_leads batch upsert warning for ${emp.id}:`, leadErr);
+                }
+              }
+            })()
+          );
         }
-      }
 
-      // 3. Also sync workflow tasks into ems_workflow_tasks table and clean up deleted ones
-      if (Array.isArray(emp.checklist)) {
-        const keepTaskIds = new Set(emp.checklist.map((t) => t.id));
-        try {
-          const existingTasks = await supabaseSelect<any>("ems_workflow_tasks", {
-            employee_id: `eq.${emp.id}`,
-          });
-          for (const et of existingTasks) {
-            if (!keepTaskIds.has(et.id)) {
-              await supabaseDelete("ems_workflow_tasks", "id", et.id);
-            }
-          }
-        } catch {}
+        if (Array.isArray(emp.checklist)) {
+          tasks.push(
+            (async () => {
+              const keepTaskIds = new Set(emp.checklist!.map((t) => t.id));
+              try {
+                const existingTasks = await supabaseSelect<any>("ems_workflow_tasks", {
+                  employee_id: `eq.${emp.id}`,
+                });
+                const toDelete = existingTasks.filter((et) => !keepTaskIds.has(et.id));
+                if (toDelete.length > 0) {
+                  await Promise.all(
+                    toDelete.map((et) => supabaseDelete("ems_workflow_tasks", "id", et.id).catch(() => null))
+                  );
+                }
+              } catch (err) {
+                console.warn(`[ems-sync] ems_workflow_tasks cleanup warning for ${emp.id}:`, err);
+              }
 
-        if (emp.checklist.length > 0) {
-          const taskRows = emp.checklist.map((t) => ({
-            id: t.id,
-            employee_id: emp.id,
-            task: t.task,
-            time_slot: t.timeSlot,
-            completed: t.completed,
-            category: t.category,
-            priority: t.priority || "normal",
-            shift_block: t.shiftBlock || "morning",
-            notes: t.notes || null,
-            completed_at: t.completedAt || null,
-            assigned_by: t.assignedBy || null,
-            assigned_to: t.assignedTo || emp.id,
-            updated_at: new Date().toISOString(),
-          }));
-          for (const tr of taskRows) {
-            await supabaseUpsert("ems_workflow_tasks", tr, "id").catch(() => null);
-          }
+              if (emp.checklist!.length > 0) {
+                const taskRows = emp.checklist!.map((t) => ({
+                  id: t.id,
+                  employee_id: emp.id,
+                  task: t.task,
+                  time_slot: t.timeSlot,
+                  completed: t.completed,
+                  category: t.category,
+                  priority: t.priority || "normal",
+                  shift_block: t.shiftBlock || "morning",
+                  notes: t.notes || null,
+                  completed_at: t.completedAt || null,
+                  assigned_by: t.assignedBy || null,
+                  assigned_to: t.assignedTo || emp.id,
+                  updated_at: new Date().toISOString(),
+                }));
+                const taskErr = await supabaseUpsert("ems_workflow_tasks", taskRows, "id").catch((e) => String(e));
+                if (taskErr) {
+                  console.warn(`[ems-sync] ems_workflow_tasks batch upsert warning for ${emp.id}:`, taskErr);
+                }
+              }
+            })()
+          );
         }
-      }
-    }
 
-    return NextResponse.json({
-      success: true,
-      syncedCount: listToSync.length,
-      action: action || "upsert",
-      persistedToSupabase: empErrors.length === 0,
-      errors: empErrors.length > 0 ? empErrors : undefined,
-      message: empErrors.length > 0 ? `Synced with warnings: ${empErrors.join("; ")}` : "Successfully synced to Supabase database",
-    });
+        await Promise.all(tasks);
+      })
+    );
+
+    return NextResponse.json(
+      {
+        success: true,
+        syncedCount: listToSync.length,
+        action: action || "upsert",
+        persistedToSupabase: true,
+        message: "Successfully synced to Supabase database",
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (err: any) {
     console.error("[ems-sync] Error saving to Supabase:", err);
     return NextResponse.json(
-      { error: err.message || "Failed to sync with Supabase" },
-      { status: 500 }
+      {
+        success: false,
+        persistedToSupabase: false,
+        error: err.message || "Failed to sync with Supabase",
+      },
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }
-
