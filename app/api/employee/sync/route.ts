@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseSelect, supabaseUpsert, supabaseUpdate, supabaseDelete } from "@/lib/supabase";
-import { Employee, INITIAL_EMPLOYEES, syncDealKpisFromLeads } from "@/lib/employee-data";
+import {
+  ACTIVITY_TELEMETRY_DATE_KEY,
+  AttendanceRecord,
+  Employee,
+  EmployeeActivityTelemetry,
+  INITIAL_EMPLOYEES,
+  syncDealKpisFromLeads,
+} from "@/lib/employee-data";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +15,59 @@ const NO_STORE_HEADERS = {
   "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
   Pragma: "no-cache",
 };
+
+function extractAttendanceAndTelemetry(
+  rawAttendance: unknown,
+  fallbackAttendance: AttendanceRecord[] = []
+): {
+  attendance: AttendanceRecord[];
+  activityTelemetry?: EmployeeActivityTelemetry;
+} {
+  if (!Array.isArray(rawAttendance)) {
+    return { attendance: fallbackAttendance };
+  }
+  let activityTelemetry: EmployeeActivityTelemetry | undefined;
+  const cleanAttendance: AttendanceRecord[] = [];
+  for (const row of rawAttendance) {
+    if (!row || typeof row !== "object") continue;
+    const rec = row as Record<string, unknown>;
+    if (rec.date === ACTIVITY_TELEMETRY_DATE_KEY || rec.__kind === "activity_telemetry") {
+      if (rec.telemetry && typeof rec.telemetry === "object") {
+        activityTelemetry = rec.telemetry as EmployeeActivityTelemetry;
+      }
+      continue;
+    }
+    cleanAttendance.push(row as AttendanceRecord);
+  }
+  return {
+    attendance: cleanAttendance.length > 0 ? cleanAttendance : fallbackAttendance,
+    activityTelemetry,
+  };
+}
+
+function packAttendanceWithTelemetry(
+  attendance: AttendanceRecord[],
+  telemetry?: EmployeeActivityTelemetry
+): Array<Record<string, unknown>> {
+  const clean: Array<Record<string, unknown>> = (Array.isArray(attendance) ? attendance : [])
+    .filter(
+      (row: any) => row && row.date !== ACTIVITY_TELEMETRY_DATE_KEY && row.__kind !== "activity_telemetry"
+    )
+    .map((row) => ({ ...row }));
+
+  if (telemetry) {
+    clean.push({
+      __kind: "activity_telemetry",
+      date: ACTIVITY_TELEMETRY_DATE_KEY,
+      checkIn: "",
+      checkOut: "",
+      status: "present",
+      workMode: telemetry.workMode || "Remote",
+      telemetry,
+    });
+  }
+  return clean;
+}
 
 export async function GET() {
   try {
@@ -67,6 +127,11 @@ export async function GET() {
           correctedSupervisor = "";
         }
 
+        const { attendance: parsedAttendance, activityTelemetry } = extractAttendanceAndTelemetry(
+          r.attendance,
+          seedEmp?.attendance || []
+        );
+
         return {
           id: r.id,
           employeeId: r.employee_id || r.id,
@@ -88,7 +153,8 @@ export async function GET() {
           bio: r.bio || "",
           kpis: Array.isArray(r.kpis) && r.kpis.length > 0 ? r.kpis : seedEmp?.kpis || [],
           weeklyReviews: Array.isArray(r.weekly_reviews) && r.weekly_reviews.length > 0 ? r.weekly_reviews : seedEmp?.weeklyReviews || [],
-          attendance: Array.isArray(r.attendance) && r.attendance.length > 0 ? r.attendance : seedEmp?.attendance || [],
+          attendance: parsedAttendance,
+          activityTelemetry,
           leads: Array.isArray(r.leads) ? r.leads : seedEmp?.leads || [],
           checklist: Array.isArray(r.checklist) ? r.checklist : seedEmp?.checklist || [],
           eodReports: Array.isArray(r.eod_reports)
@@ -225,6 +291,50 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { employees, employee, action, changedEmployeeIds } = body;
 
+    // Fast, conflict-free telemetry heartbeat update (never touches leads, KPIs, or checklist)
+    if (action === "activity_heartbeat") {
+      const targetId = String(body.employeeId || "").trim();
+      const telemetry = body.activityTelemetry as EmployeeActivityTelemetry | undefined;
+      if (!targetId || !telemetry || typeof telemetry !== "object") {
+        return NextResponse.json(
+          { success: false, persistedToSupabase: false, error: "Missing employeeId or activityTelemetry" },
+          { status: 400, headers: NO_STORE_HEADERS }
+        );
+      }
+
+      const existingRows = await supabaseSelect<any>("ems_employees", {
+        id: `eq.${targetId}`,
+      }).catch(() => []);
+      const { attendance: existingAttendance } = extractAttendanceAndTelemetry(
+        existingRows?.[0]?.attendance
+      );
+      const nextAttendance = packAttendanceWithTelemetry(existingAttendance, telemetry);
+      const updateErr = await supabaseUpdate("ems_employees", "id", targetId, {
+        attendance: nextAttendance,
+        updated_at: new Date().toISOString(),
+      });
+
+      if (updateErr) {
+        return NextResponse.json(
+          {
+            success: false,
+            persistedToSupabase: false,
+            error: updateErr,
+          },
+          { status: 502, headers: NO_STORE_HEADERS }
+        );
+      }
+
+      return NextResponse.json(
+        {
+          success: true,
+          persistedToSupabase: true,
+          action: "activity_heartbeat",
+        },
+        { headers: NO_STORE_HEADERS }
+      );
+    }
+
     const rawList: Employee[] = employees || (employee ? [employee] : []);
 
     if (rawList.length === 0) {
@@ -288,7 +398,7 @@ export async function POST(req: NextRequest) {
         bio: emp.bio || null,
         kpis: emp.kpis || [],
         weekly_reviews: emp.weeklyReviews || [],
-        attendance: emp.attendance || [],
+        attendance: packAttendanceWithTelemetry(emp.attendance || [], emp.activityTelemetry),
         leads: emp.leads || [],
         checklist: emp.checklist || [],
         updated_at: new Date().toISOString(),

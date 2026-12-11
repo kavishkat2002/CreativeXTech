@@ -49,6 +49,10 @@ import {
   Zap,
   RotateCcw,
   SlidersHorizontal,
+  Activity,
+  Bell,
+  BellRing,
+  Monitor,
 } from "lucide-react";
 import {
   Employee,
@@ -57,6 +61,13 @@ import {
   EmployeeKPI,
   SupervisorReview,
   AttendanceRecord,
+  ActivityPresenceStatus,
+  ActivityIdleEvent,
+  EmployeeActivityTelemetry,
+  ACTIVITY_IDLE_THRESHOLD_SECONDS,
+  formatDurationCompact,
+  computeEffectiveActivityStatus,
+  pushEmployeeActivityHeartbeat,
   EMSUserSession,
   LeadPipelineItem,
   DailyChecklistItem,
@@ -83,6 +94,21 @@ export function EmployeePortal() {
   const [session, setSession] = useState<EMSUserSession | null>(null);
   const [mounted, setMounted] = useState(false);
   const lastLocalActionRef = React.useRef<number>(0);
+  const sessionRef = React.useRef<EMSUserSession | null>(null);
+  sessionRef.current = session;
+
+  // ── Remote / WFH Browser Activity & Inactivity Tracking State
+  const [liveActivityTelemetry, setLiveActivityTelemetry] = useState<EmployeeActivityTelemetry | null>(null);
+  const liveActivityRef = React.useRef<EmployeeActivityTelemetry | null>(null);
+  const lastInteractionMsRef = React.useRef<number>(Date.now());
+  const lastTickMsRef = React.useRef<number>(Date.now());
+  const lastHeartbeatSentMsRef = React.useRef<number>(0);
+  const [showIdleAlertModal, setShowIdleAlertModal] = useState(false);
+  const showIdleAlertModalRef = React.useRef(false);
+  showIdleAlertModalRef.current = showIdleAlertModal;
+  const [idleAwayReason, setIdleAwayReason] = useState<string>("Working in Portal");
+  const [notifPermission, setNotifPermission] = useState<string>("default");
+  const prevSupervisedStatusRef = React.useRef<Record<string, ActivityPresenceStatus>>({});
 
   // ── 24-Hour Real-Time Clock State
   const [currentClock, setCurrentClock] = useState<Date>(new Date());
@@ -1319,6 +1345,11 @@ export function EmployeePortal() {
 
   useEffect(() => {
     setMounted(true);
+    if (typeof Notification !== "undefined") {
+      setNotifPermission(Notification.permission);
+    } else {
+      setNotifPermission("unsupported");
+    }
     const stored = getStoredEmployees();
     setEmployees(stored);
     const existingSession = getStoredEMSSession();
@@ -1412,6 +1443,15 @@ export function EmployeePortal() {
                 .replace(/^Kavishka\s*(T\.|Thilakarathna)?$/gi, "")
                 .trim();
 
+            const todayKey = formatLocalDate(new Date());
+            const preservedTelemetry =
+              sessionRef.current?.role === "employee" &&
+              e.id === sessionRef.current.employee.id &&
+              liveActivityRef.current &&
+              liveActivityRef.current.date === todayKey
+                ? liveActivityRef.current
+                : e.activityTelemetry;
+
             return {
               ...e,
               name: isIkram ? "Ikram Lantra" : isThimathi ? "Thimathi Dissanayaka" : e.name,
@@ -1425,6 +1465,7 @@ export function EmployeePortal() {
                 : isIkram
                   ? (cleanedSup || "Thimathi Dissanayaka (Head Of Engineering and Business Development)")
                   : cleanedSup,
+              activityTelemetry: preservedTelemetry,
               eodReports: mergedEodReports,
               weeklyReviews: mergedWeeklyReviews,
             };
@@ -1661,6 +1702,17 @@ export function EmployeePortal() {
   };
 
   const handleLogout = () => {
+    if (session?.role === "employee" && liveActivityRef.current) {
+      void pushEmployeeActivityHeartbeat(session.employee.id, {
+        ...liveActivityRef.current,
+        status: "offline",
+        tabVisible: false,
+        lastHeartbeatAt: new Date().toISOString(),
+      });
+    }
+    liveActivityRef.current = null;
+    setLiveActivityTelemetry(null);
+    setShowIdleAlertModal(false);
     saveStoredEMSSession(null);
     setSession(null);
     setEmailInput("");
@@ -2102,6 +2154,401 @@ export function EmployeePortal() {
 
   const totalPendingSupervisorApprovals =
     allSupervisedPendingApprovals.length + allSupervisedPendingEodReports.length;
+
+  const formatActivityTime = (iso?: string): string => {
+    if (!iso) return "—";
+    const parsed = Date.parse(iso);
+    if (!Number.isFinite(parsed)) return "—";
+    return new Date(parsed).toLocaleTimeString("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+  };
+
+  const sendDesktopNotification = (title: string, body: string) => {
+    if (typeof window === "undefined" || typeof Notification === "undefined") return;
+    if (Notification.permission === "granted") {
+      try {
+        new Notification(title, { body, tag: "creativex-ems-activity" });
+      } catch {}
+    }
+  };
+
+  const handleRequestDesktopNotifications = async () => {
+    if (typeof Notification === "undefined") {
+      showToast("Desktop notifications are not supported by this browser.");
+      return;
+    }
+    try {
+      const perm = await Notification.requestPermission();
+      setNotifPermission(perm);
+      if (perm === "granted") {
+        showToast("Desktop activity & inactivity alerts enabled.");
+      } else {
+        showToast("Desktop notifications blocked; in-app alerts remain active.");
+      }
+    } catch {}
+  };
+
+  const handleResumeFromIdle = () => {
+    if (!session || session.role !== "employee") {
+      setShowIdleAlertModal(false);
+      return;
+    }
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    const reason = idleAwayReason.trim() || "Working in Portal";
+    lastInteractionMsRef.current = nowMs;
+    lastTickMsRef.current = nowMs;
+    showIdleAlertModalRef.current = false;
+    setShowIdleAlertModal(false);
+
+    const cur = liveActivityRef.current;
+    if (cur) {
+      const updatedEvents = (cur.recentIdleEvents || []).map((ev, idx) =>
+        idx === 0 && !ev.endedAt
+          ? {
+              ...ev,
+              endedAt: nowIso,
+              durationSeconds: Math.max(
+                ev.durationSeconds,
+                Math.floor((nowMs - Date.parse(ev.startedAt)) / 1000)
+              ),
+              reason,
+              acknowledgedByEmployee: true,
+            }
+          : ev
+      );
+      const resumed: EmployeeActivityTelemetry = {
+        ...cur,
+        status: "active",
+        tabVisible: true,
+        lastInteractionAt: nowIso,
+        lastHeartbeatAt: nowIso,
+        currentIdleSince: undefined,
+        interactionCountToday: cur.interactionCountToday + 1,
+        recentIdleEvents: updatedEvents,
+      };
+      liveActivityRef.current = resumed;
+      setLiveActivityTelemetry(resumed);
+      setEmployees((prev) =>
+        prev.map((e) => (e.id === session.employee.id ? { ...e, activityTelemetry: resumed } : e))
+      );
+      lastHeartbeatSentMsRef.current = nowMs;
+      void pushEmployeeActivityHeartbeat(session.employee.id, resumed);
+    }
+
+    setIdleAwayReason("Working in Portal");
+    showToast("Active WFH session resumed. Assigned supervisor status updated.");
+  };
+
+  // ── Employee Browser Interaction & WFH Activity Telemetry Engine
+  useEffect(() => {
+    if (!mounted || !session || session.role !== "employee") {
+      return;
+    }
+
+    const empId = session.employee.id;
+    const nowMsInit = Date.now();
+    const nowIsoInit = new Date(nowMsInit).toISOString();
+    const todayKey = formatLocalDate(new Date(nowMsInit));
+
+    const storedEmp = getStoredEmployees().find((e) => e.id === empId);
+    const todayAtt = storedEmp?.attendance?.find((a) => a.date === todayKey);
+    const activeWorkMode = todayAtt?.workMode || "Remote";
+    const prevTel = storedEmp?.activityTelemetry;
+    const sameDay = prevTel && prevTel.date === todayKey;
+
+    const initialTelemetry: EmployeeActivityTelemetry = {
+      date: todayKey,
+      status:
+        typeof document !== "undefined" && document.visibilityState === "hidden"
+          ? "away"
+          : "active",
+      sessionStartedAt: sameDay ? prevTel.sessionStartedAt : nowIsoInit,
+      lastInteractionAt: nowIsoInit,
+      lastHeartbeatAt: nowIsoInit,
+      activeSecondsToday: sameDay ? prevTel.activeSecondsToday : 0,
+      idleSecondsToday: sameDay ? prevTel.idleSecondsToday : 0,
+      tabHiddenSecondsToday: sameDay ? prevTel.tabHiddenSecondsToday : 0,
+      interactionCountToday: sameDay ? prevTel.interactionCountToday + 1 : 1,
+      currentIdleSince: undefined,
+      idleAlertsCount: sameDay ? prevTel.idleAlertsCount : 0,
+      tabVisible: typeof document !== "undefined" ? document.visibilityState !== "hidden" : true,
+      workMode: activeWorkMode,
+      recentIdleEvents: sameDay ? prevTel.recentIdleEvents || [] : [],
+    };
+
+    lastInteractionMsRef.current = nowMsInit;
+    lastTickMsRef.current = nowMsInit;
+    lastHeartbeatSentMsRef.current = nowMsInit;
+    liveActivityRef.current = initialTelemetry;
+    setLiveActivityTelemetry(initialTelemetry);
+    setEmployees((prev) =>
+      prev.map((e) => (e.id === empId ? { ...e, activityTelemetry: initialTelemetry } : e))
+    );
+    void pushEmployeeActivityHeartbeat(empId, initialTelemetry);
+
+    const syncStateAndMaybePush = (next: EmployeeActivityTelemetry, forcePush = false) => {
+      liveActivityRef.current = next;
+      setLiveActivityTelemetry(next);
+      setEmployees((prev) =>
+        prev.map((e) => (e.id === empId ? { ...e, activityTelemetry: next } : e))
+      );
+      const nowMs = Date.now();
+      if (forcePush || nowMs - lastHeartbeatSentMsRef.current >= 30000) {
+        lastHeartbeatSentMsRef.current = nowMs;
+        void pushEmployeeActivityHeartbeat(empId, next);
+      }
+    };
+
+    let lastInteractionThrottleMs = nowMsInit;
+    const handleUserInteraction = () => {
+      if (showIdleAlertModalRef.current) return;
+      const nowMs = Date.now();
+      if (nowMs - lastInteractionThrottleMs < 1000) return;
+      lastInteractionThrottleMs = nowMs;
+      lastInteractionMsRef.current = nowMs;
+
+      const cur = liveActivityRef.current;
+      if (!cur) return;
+      const wasAway = cur.status === "away";
+      const nowIso = new Date(nowMs).toISOString();
+      const next: EmployeeActivityTelemetry = {
+        ...cur,
+        status: "active",
+        tabVisible: true,
+        lastInteractionAt: nowIso,
+        lastHeartbeatAt: wasAway ? nowIso : cur.lastHeartbeatAt,
+        interactionCountToday: cur.interactionCountToday + 1,
+      };
+      syncStateAndMaybePush(next, wasAway);
+    };
+
+    const handleVisibilityOrFocus = () => {
+      const cur = liveActivityRef.current;
+      if (!cur) return;
+      const isVisible =
+        typeof document !== "undefined" ? document.visibilityState !== "hidden" : true;
+      const nowMs = Date.now();
+      const nowIso = new Date(nowMs).toISOString();
+
+      if (!isVisible && cur.status === "active") {
+        syncStateAndMaybePush(
+          {
+            ...cur,
+            status: "away",
+            tabVisible: false,
+            lastHeartbeatAt: nowIso,
+          },
+          true
+        );
+      } else if (isVisible && cur.status === "away" && !showIdleAlertModalRef.current) {
+        lastInteractionMsRef.current = nowMs;
+        syncStateAndMaybePush(
+          {
+            ...cur,
+            status: "active",
+            tabVisible: true,
+            lastInteractionAt: nowIso,
+            lastHeartbeatAt: nowIso,
+          },
+          true
+        );
+      } else if (cur.tabVisible !== isVisible) {
+        syncStateAndMaybePush({ ...cur, tabVisible: isVisible }, false);
+      }
+    };
+
+    const tickInterval = setInterval(() => {
+      const cur = liveActivityRef.current;
+      if (!cur) return;
+      const nowMs = Date.now();
+      const nowIso = new Date(nowMs).toISOString();
+      const deltaSec = Math.min(3600, Math.max(1, Math.round((nowMs - lastTickMsRef.current) / 1000)));
+      lastTickMsRef.current = nowMs;
+
+      const todayNow = formatLocalDate(new Date(nowMs));
+      const base: EmployeeActivityTelemetry =
+        cur.date !== todayNow
+          ? {
+              ...cur,
+              date: todayNow,
+              sessionStartedAt: nowIso,
+              activeSecondsToday: 0,
+              idleSecondsToday: 0,
+              tabHiddenSecondsToday: 0,
+              interactionCountToday: 1,
+              idleAlertsCount: 0,
+              currentIdleSince: undefined,
+              recentIdleEvents: [],
+            }
+          : cur;
+
+      const isTabVisible =
+        typeof document !== "undefined" ? document.visibilityState !== "hidden" : true;
+      const secondsSinceInteraction = Math.max(
+        0,
+        Math.floor((nowMs - lastInteractionMsRef.current) / 1000)
+      );
+
+      if (
+        showIdleAlertModalRef.current ||
+        secondsSinceInteraction >= ACTIVITY_IDLE_THRESHOLD_SECONDS
+      ) {
+        const transitioningToIdle = base.status !== "idle";
+        const idleStartIso =
+          base.currentIdleSince ||
+          new Date(Math.min(nowMs, lastInteractionMsRef.current)).toISOString();
+
+        let nextEvents = [...(base.recentIdleEvents || [])];
+        if (transitioningToIdle) {
+          const newEvent: ActivityIdleEvent = {
+            id: `idle-${nowMs}`,
+            date: todayNow,
+            startedAt: idleStartIso,
+            durationSeconds: Math.max(deltaSec, secondsSinceInteraction),
+            trigger: isTabVisible ? "inactivity" : "tab_hidden",
+            acknowledgedByEmployee: false,
+          };
+          nextEvents = [newEvent, ...nextEvents].slice(0, 20);
+        } else if (nextEvents.length > 0 && !nextEvents[0].endedAt) {
+          nextEvents[0] = {
+            ...nextEvents[0],
+            durationSeconds: Math.max(
+              nextEvents[0].durationSeconds,
+              Math.floor((nowMs - Date.parse(nextEvents[0].startedAt)) / 1000)
+            ),
+          };
+        }
+
+        const next: EmployeeActivityTelemetry = {
+          ...base,
+          status: "idle",
+          tabVisible: isTabVisible,
+          lastHeartbeatAt: nowIso,
+          idleSecondsToday: base.idleSecondsToday + deltaSec,
+          tabHiddenSecondsToday: isTabVisible
+            ? base.tabHiddenSecondsToday
+            : base.tabHiddenSecondsToday + deltaSec,
+          currentIdleSince: idleStartIso,
+          idleAlertsCount: transitioningToIdle
+            ? base.idleAlertsCount + 1
+            : base.idleAlertsCount,
+          recentIdleEvents: nextEvents,
+        };
+
+        if (transitioningToIdle) {
+          showIdleAlertModalRef.current = true;
+          setShowIdleAlertModal(true);
+          showToast(
+            "Inactivity Alert: No browser interaction for 5+ minutes. Assigned supervisor has been notified."
+          );
+          sendDesktopNotification(
+            "Creativex EMS — Inactivity Check-In",
+            "No system interaction detected for 5+ minutes. Please confirm your WFH activity; your supervisor has been notified."
+          );
+        }
+
+        syncStateAndMaybePush(next, transitioningToIdle);
+      } else if (!isTabVisible) {
+        const transitioningToAway = base.status !== "away";
+        syncStateAndMaybePush(
+          {
+            ...base,
+            status: "away",
+            tabVisible: false,
+            lastHeartbeatAt: nowIso,
+            tabHiddenSecondsToday: base.tabHiddenSecondsToday + deltaSec,
+            idleSecondsToday: base.idleSecondsToday + deltaSec,
+          },
+          transitioningToAway
+        );
+      } else {
+        syncStateAndMaybePush(
+          {
+            ...base,
+            status: "active",
+            tabVisible: true,
+            lastHeartbeatAt: nowIso,
+            activeSecondsToday: base.activeSecondsToday + deltaSec,
+            currentIdleSince: undefined,
+          },
+          false
+        );
+      }
+    }, 1000);
+
+    const handlePageHide = () => {
+      const cur = liveActivityRef.current;
+      if (cur) {
+        void pushEmployeeActivityHeartbeat(empId, {
+          ...cur,
+          status: "offline",
+          tabVisible: false,
+          lastHeartbeatAt: new Date().toISOString(),
+        });
+      }
+    };
+
+    const interactionEvents = [
+      "mousemove",
+      "mousedown",
+      "keydown",
+      "scroll",
+      "touchstart",
+      "click",
+      "input",
+    ] as const;
+    interactionEvents.forEach((evt) =>
+      window.addEventListener(evt, handleUserInteraction, { passive: true })
+    );
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
+    window.addEventListener("focus", handleVisibilityOrFocus);
+    window.addEventListener("blur", handleVisibilityOrFocus);
+    window.addEventListener("pagehide", handlePageHide);
+
+    return () => {
+      clearInterval(tickInterval);
+      interactionEvents.forEach((evt) =>
+        window.removeEventListener(evt, handleUserInteraction)
+      );
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
+      window.removeEventListener("focus", handleVisibilityOrFocus);
+      window.removeEventListener("blur", handleVisibilityOrFocus);
+      window.removeEventListener("pagehide", handlePageHide);
+    };
+  }, [mounted, session?.employee.id, session?.role]);
+
+  // ── Supervised Employees & Real-Time Supervisor Inactivity Alerts
+  const supervisedEmployees = useMemo(() => {
+    return employees.filter(
+      (emp) =>
+        emp.role === "employee" &&
+        (isAdmin || emp.supervisorId === session?.employee.id || !emp.supervisorId)
+    );
+  }, [employees, isAdmin, session?.employee.id]);
+
+  useEffect(() => {
+    if (!mounted || !isSupervisor) return;
+    const nowMs = Date.now();
+    supervisedEmployees.forEach((emp) => {
+      const eff = computeEffectiveActivityStatus(emp.activityTelemetry, nowMs);
+      const prevStatus = prevSupervisedStatusRef.current[emp.id];
+      if (prevStatus !== undefined && prevStatus !== "idle" && eff.status === "idle") {
+        const idleDur = formatDurationCompact(eff.liveIdleSeconds);
+        showToast(
+          `Inactivity Alert: ${emp.name} (${emp.employeeId}) has not interacted with the system for ${idleDur}.`
+        );
+        sendDesktopNotification(
+          "Creativex EMS — WFH Inactivity Alert",
+          `${emp.name} has had no browser interaction for ${idleDur}.`
+        );
+      }
+      prevSupervisedStatusRef.current[emp.id] = eff.status;
+    });
+  }, [mounted, isSupervisor, supervisedEmployees]);
 
   // B2B Intern KPI Progress Values (Dynamic with fallback)
   const kpiLeads = currentViewEmp?.kpis?.find((k) => k.id === "kpi-bdi-1") || currentViewEmp?.kpis?.[0];
@@ -2988,7 +3435,7 @@ export function EmployeePortal() {
                 <Calendar size={15} />
                 <span>Work Schedule &amp; Activity</span>
                 <span className="ems-tab-pill">
-                  {todayAttendance ? (isCurrentlyClockedIn ? "Active" : "Logged") : "40h / Wk"}
+                  {todayAttendance ? (isCurrentlyClockedIn ? "Active" : "Logged") : "48h / Wk"}
                 </span>
               </button>
 
@@ -3025,6 +3472,46 @@ export function EmployeePortal() {
                   </div>
 
                   <div className="ems-clock24-right">
+                    {session?.role === "employee" && liveActivityTelemetry && (() => {
+                      const effSelf = computeEffectiveActivityStatus(
+                        liveActivityTelemetry,
+                        currentClock.getTime()
+                      );
+                      const statusPillClass =
+                        effSelf.status === "active"
+                          ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
+                          : effSelf.status === "idle"
+                            ? "bg-red-500/10 text-red-700 border-red-500/30"
+                            : "bg-amber-500/10 text-amber-700 border-amber-500/30";
+                      return (
+                        <div className="flex items-center gap-2 mr-1">
+                          <span
+                            className={`text-[11px] font-semibold px-2.5 py-1 rounded-md border flex items-center gap-1.5 tabular-nums ${statusPillClass}`}
+                            title="Live WFH Browser Interaction & Activity Tracker"
+                          >
+                            <Activity size={12} />
+                            <span>
+                              {effSelf.status === "active"
+                                ? `Active · ${formatDurationCompact(liveActivityTelemetry.activeSecondsToday)}`
+                                : effSelf.status === "idle"
+                                  ? `Idle · ${formatDurationCompact(effSelf.liveIdleSeconds)}`
+                                  : `Away · ${formatDurationCompact(liveActivityTelemetry.activeSecondsToday)}`}
+                            </span>
+                          </span>
+                          {notifPermission === "default" && (
+                            <button
+                              type="button"
+                              onClick={handleRequestDesktopNotifications}
+                              className="text-[11px] font-medium px-2 py-1 rounded-md bg-white border border-[#e6e1d5] text-[#57564f] hover:text-[#17181a] flex items-center gap-1"
+                              title="Enable browser desktop popup alerts for inactivity notifications"
+                            >
+                              <Bell size={11} />
+                              <span>Enable Alerts</span>
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })()}
                     {!isCurrentlyClockedIn ? (
                       <button
                         type="button"
@@ -3130,6 +3617,241 @@ export function EmployeePortal() {
                         </div>
                       </div>
                     </div>
+
+                    {/* 1b. Supervisor WFH Browser Activity & Inactivity Monitor */}
+                    {supervisedEmployees.length > 0 && (() => {
+                      const nowMs = currentClock.getTime();
+                      const todayKey = formatLocalDate(currentClock);
+                      const supervisedTelemetry = supervisedEmployees.map((emp) => {
+                        const tel = emp.activityTelemetry?.date === todayKey ? emp.activityTelemetry : undefined;
+                        const eff = computeEffectiveActivityStatus(tel, nowMs);
+                        return { emp, tel, eff };
+                      });
+                      const inactiveAlertEntries = supervisedTelemetry.filter(
+                        (item) => item.eff.status === "idle" || item.eff.status === "away"
+                      );
+
+                      return (
+                        <div className="space-y-4">
+                          {inactiveAlertEntries.length > 0 && (
+                            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                              <div className="flex items-start gap-2.5">
+                                <BellRing size={17} className="text-amber-700 shrink-0 mt-0.5" />
+                                <div className="space-y-0.5">
+                                  <div className="text-xs font-bold text-amber-950">
+                                    WFH Inactivity Notice — Immediate Supervisor Visibility
+                                  </div>
+                                  <p className="text-[11.5px] text-amber-900 m-0">
+                                    {inactiveAlertEntries
+                                      .map(({ emp, eff }) =>
+                                        eff.status === "idle"
+                                          ? `${emp.name} (${emp.employeeId}) has had no browser interaction for ${formatDurationCompact(eff.liveIdleSeconds)}`
+                                          : `${emp.name} (${emp.employeeId}) switched away from the portal tab (${formatDurationCompact(eff.liveIdleSeconds)} since last interaction)`
+                                      )
+                                      .join(" · ")}
+                                  </p>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedEmpId(inactiveAlertEntries[0].emp.id);
+                                  setActiveTab("attendance");
+                                }}
+                                className="ems-btn-secondary py-1.5 px-3 text-xs shrink-0"
+                              >
+                                Inspect Activity Log &rarr;
+                              </button>
+                            </div>
+                          )}
+
+                          <div className="ems-card">
+                            <div className="ems-pipeline-header">
+                              <div className="ems-pipeline-header-info">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <Monitor size={16} className="text-[#ff5a36]" />
+                                  <h3 className="ems-subview-title">
+                                    Remote / WFH Browser Activity &amp; Productivity Monitor
+                                  </h3>
+                                  <span className="ems-count-pill">Live Telemetry</span>
+                                </div>
+                                <p className="ems-subview-desc">
+                                  Tracks logged-in browser interaction, active browsing time, idle alerts (5m+ threshold), and WFH focus ratio for assigned staff.
+                                </p>
+                              </div>
+                              {notifPermission === "default" && (
+                                <button
+                                  type="button"
+                                  onClick={handleRequestDesktopNotifications}
+                                  className="ems-btn-secondary py-1.5 px-3 text-xs"
+                                >
+                                  <Bell size={13} />
+                                  <span>Enable Desktop Alerts</span>
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="space-y-3 mt-3">
+                              {supervisedTelemetry.map(({ emp, tel, eff }) => {
+                                const activeSec = tel?.activeSecondsToday ?? 0;
+                                const idleSec = tel?.idleSecondsToday ?? 0;
+                                const totalSec = activeSec + idleSec;
+                                const activeBarPct =
+                                  totalSec > 0 ? Math.round((activeSec / totalSec) * 100) : 100;
+                                const todayIncidents = (tel?.recentIdleEvents || []).filter(
+                                  (ev) => ev.date === todayKey
+                                );
+
+                                const badgeStyle =
+                                  eff.status === "active"
+                                    ? "bg-emerald-500/15 text-emerald-700 border-emerald-500/30"
+                                    : eff.status === "idle"
+                                      ? "bg-red-500/15 text-red-700 border-red-500/30"
+                                      : eff.status === "away"
+                                        ? "bg-amber-500/15 text-amber-800 border-amber-500/30"
+                                        : "bg-[#f4f4f5] text-[#57564f] border-[#d4d4d8]";
+
+                                const badgeLabel =
+                                  eff.status === "active"
+                                    ? "Active Now"
+                                    : eff.status === "idle"
+                                      ? `Idle · ${formatDurationCompact(eff.liveIdleSeconds)}`
+                                      : eff.status === "away"
+                                        ? "Away (Tab Hidden)"
+                                        : "Offline";
+
+                                return (
+                                  <div
+                                    key={emp.id}
+                                    className="p-4 rounded-xl bg-[#faf8f3] border border-[#e6e1d5] space-y-3"
+                                  >
+                                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                      <div className="flex items-center gap-2.5 flex-wrap">
+                                        <strong className="text-sm font-bold text-[#17181a]">
+                                          {emp.name}
+                                        </strong>
+                                        <span className="text-xs text-[#57564f] font-mono">
+                                          {emp.employeeId}
+                                        </span>
+                                        <span className="text-[11px] px-2 py-0.5 rounded bg-white border border-[#e6e1d5] text-[#57564f]">
+                                          {tel?.workMode || "Remote"}
+                                        </span>
+                                      </div>
+                                      <div className="flex items-center gap-2">
+                                        <span
+                                          className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border tabular-nums ${badgeStyle}`}
+                                        >
+                                          {badgeLabel}
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setSelectedEmpId(emp.id);
+                                            setActiveTab("attendance");
+                                          }}
+                                          className="ems-btn-secondary py-1 px-2.5 text-[11px]"
+                                        >
+                                          Full Log
+                                        </button>
+                                      </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                      <div className="p-2.5 rounded-lg bg-white border border-[#e6e1d5]">
+                                        <div className="text-[10.5px] uppercase tracking-wider text-[#71717a] font-semibold">
+                                          Active Browsing
+                                        </div>
+                                        <div className="text-sm font-bold text-[#17181a] tabular-nums mt-0.5">
+                                          {formatDurationCompact(activeSec)}
+                                        </div>
+                                      </div>
+                                      <div className="p-2.5 rounded-lg bg-white border border-[#e6e1d5]">
+                                        <div className="text-[10.5px] uppercase tracking-wider text-[#71717a] font-semibold">
+                                          Idle / Inactive
+                                        </div>
+                                        <div className="text-sm font-bold text-[#17181a] tabular-nums mt-0.5">
+                                          {formatDurationCompact(idleSec)}
+                                          {tel && tel.idleAlertsCount > 0 ? (
+                                            <span className="text-[11px] font-normal text-amber-700 ml-1">
+                                              ({tel.idleAlertsCount} alert{tel.idleAlertsCount === 1 ? "" : "s"})
+                                            </span>
+                                          ) : null}
+                                        </div>
+                                      </div>
+                                      <div className="p-2.5 rounded-lg bg-white border border-[#e6e1d5]">
+                                        <div className="text-[10.5px] uppercase tracking-wider text-[#71717a] font-semibold">
+                                          WFH Productivity
+                                        </div>
+                                        <div className="text-sm font-bold text-[#17181a] tabular-nums mt-0.5">
+                                          {tel ? `${eff.productivityPct}% Focus` : "No Session"}
+                                        </div>
+                                      </div>
+                                      <div className="p-2.5 rounded-lg bg-white border border-[#e6e1d5]">
+                                        <div className="text-[10.5px] uppercase tracking-wider text-[#71717a] font-semibold">
+                                          Last Interaction
+                                        </div>
+                                        <div className="text-sm font-bold text-[#17181a] tabular-nums mt-0.5">
+                                          {formatActivityTime(tel?.lastInteractionAt)}
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    {tel && (
+                                      <div className="space-y-1">
+                                        <div className="flex items-center justify-between text-[11px] text-[#57564f]">
+                                          <span>Active vs. Idle Ratio Today</span>
+                                          <span className="tabular-nums">
+                                            {tel.interactionCountToday.toLocaleString()} interactions · Session start {formatActivityTime(tel.sessionStartedAt)}
+                                          </span>
+                                        </div>
+                                        <div className="h-2 w-full rounded-full bg-[#e6e1d5] overflow-hidden">
+                                          <div
+                                            className="h-full bg-emerald-600 transition-all"
+                                            style={{ width: `${activeBarPct}%` }}
+                                          />
+                                        </div>
+                                      </div>
+                                    )}
+
+                                    {todayIncidents.length > 0 && (
+                                      <div className="pt-2 border-t border-[#e6e1d5] space-y-1.5">
+                                        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#57564f]">
+                                          Today&apos;s Inactivity Incident Log ({todayIncidents.length})
+                                        </div>
+                                        <div className="space-y-1">
+                                          {todayIncidents.slice(0, 5).map((ev) => (
+                                            <div
+                                              key={ev.id}
+                                              className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] bg-white px-2.5 py-1.5 rounded border border-[#e6e1d5]"
+                                            >
+                                              <span className="font-mono text-[#17181a]">
+                                                {formatActivityTime(ev.startedAt)} &rarr;{" "}
+                                                {ev.endedAt ? formatActivityTime(ev.endedAt) : "Ongoing"}
+                                              </span>
+                                              <span className="text-[#57564f]">
+                                                {ev.trigger === "tab_hidden" ? "Tab Away / Hidden" : "No Interaction (5m+)"} ·{" "}
+                                                <strong>{formatDurationCompact(ev.durationSeconds)}</strong>
+                                              </span>
+                                              <span className="text-[#57564f]">
+                                                {ev.reason
+                                                  ? `Reason: ${ev.reason}`
+                                                  : ev.acknowledgedByEmployee
+                                                    ? "Acknowledged"
+                                                    : "Pending Check-In"}
+                                              </span>
+                                            </div>
+                                          ))}
+                                        </div>
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                     {/* 2. Intern Sign-Off & Approvals Command Center */}
                     <div className="ems-supervisor-approvals-section">
@@ -5229,6 +5951,143 @@ export function EmployeePortal() {
                   </div>
                 </div>
 
+                {/* 1b. Live Browser Activity & WFH Productivity Panel */}
+                {(() => {
+                  const nowMs = currentClock.getTime();
+                  const todayKey = formatLocalDate(currentClock);
+                  const activeTel =
+                    session?.role === "employee" &&
+                    currentViewEmp.id === session.employee.id &&
+                    liveActivityTelemetry
+                      ? liveActivityTelemetry
+                      : currentViewEmp.activityTelemetry?.date === todayKey
+                        ? currentViewEmp.activityTelemetry
+                        : undefined;
+                  const effView = computeEffectiveActivityStatus(activeTel, nowMs);
+                  const todayEvents = (activeTel?.recentIdleEvents || []).filter(
+                    (ev) => ev.date === todayKey
+                  );
+
+                  return (
+                    <div className="ems-card">
+                      <div className="ems-pipeline-header">
+                        <div className="ems-pipeline-header-info">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <Activity size={16} className="text-[#ff5a36]" />
+                            <h3 className="ems-subview-title">
+                              Browser Activity &amp; WFH Productivity Telemetry
+                            </h3>
+                            <span
+                              className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                                effView.status === "active"
+                                  ? "bg-emerald-500/15 text-emerald-700 border-emerald-500/30"
+                                  : effView.status === "idle"
+                                    ? "bg-red-500/15 text-red-700 border-red-500/30"
+                                    : effView.status === "away"
+                                      ? "bg-amber-500/15 text-amber-800 border-amber-500/30"
+                                      : "bg-[#f4f4f5] text-[#57564f] border-[#d4d4d8]"
+                              }`}
+                            >
+                              {effView.status === "active"
+                                ? "Active Now"
+                                : effView.status === "idle"
+                                  ? `Idle · ${formatDurationCompact(effView.liveIdleSeconds)}`
+                                  : effView.status === "away"
+                                    ? "Away (Tab Hidden)"
+                                    : "Offline"}
+                            </span>
+                          </div>
+                          <p className="ems-subview-desc">
+                            Real-time system interaction tracking shared with{" "}
+                            {currentViewEmp.supervisorName || "Assigned Supervisor"}. Alerts trigger after 5 minutes of inactivity.
+                          </p>
+                        </div>
+                        {notifPermission === "default" && (
+                          <button
+                            type="button"
+                            onClick={handleRequestDesktopNotifications}
+                            className="ems-btn-secondary py-1.5 px-3 text-xs"
+                          >
+                            <Bell size={13} />
+                            <span>Enable Desktop Alerts</span>
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-3">
+                        <div className="p-3 rounded-lg bg-[#faf8f3] border border-[#e6e1d5]">
+                          <div className="text-[11px] text-[#71717a] uppercase font-semibold">
+                            Active Time Today
+                          </div>
+                          <div className="text-base font-bold text-[#17181a] tabular-nums mt-0.5">
+                            {formatDurationCompact(activeTel?.activeSecondsToday ?? 0)}
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-lg bg-[#faf8f3] border border-[#e6e1d5]">
+                          <div className="text-[11px] text-[#71717a] uppercase font-semibold">
+                            Idle / Away Time
+                          </div>
+                          <div className="text-base font-bold text-[#17181a] tabular-nums mt-0.5">
+                            {formatDurationCompact(activeTel?.idleSecondsToday ?? 0)}
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-lg bg-[#faf8f3] border border-[#e6e1d5]">
+                          <div className="text-[11px] text-[#71717a] uppercase font-semibold">
+                            Productivity Focus
+                          </div>
+                          <div className="text-base font-bold text-[#17181a] tabular-nums mt-0.5">
+                            {activeTel ? `${effView.productivityPct}%` : "—"}
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-lg bg-[#faf8f3] border border-[#e6e1d5]">
+                          <div className="text-[11px] text-[#71717a] uppercase font-semibold">
+                            Interactions
+                          </div>
+                          <div className="text-base font-bold text-[#17181a] tabular-nums mt-0.5">
+                            {(activeTel?.interactionCountToday ?? 0).toLocaleString()}
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-lg bg-[#faf8f3] border border-[#e6e1d5]">
+                          <div className="text-[11px] text-[#71717a] uppercase font-semibold">
+                            Last Active
+                          </div>
+                          <div className="text-base font-bold text-[#17181a] tabular-nums mt-0.5">
+                            {formatActivityTime(activeTel?.lastInteractionAt)}
+                          </div>
+                        </div>
+                      </div>
+
+                      {todayEvents.length > 0 && (
+                        <div className="mt-4 pt-3 border-t border-[#e6e1d5] space-y-1.5">
+                          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#57564f]">
+                            Today&apos;s Inactivity &amp; Check-In Log ({todayEvents.length})
+                          </div>
+                          <div className="space-y-1.5">
+                            {todayEvents.map((ev) => (
+                              <div
+                                key={ev.id}
+                                className="flex flex-wrap items-center justify-between gap-2 text-xs bg-[#faf8f3] px-3 py-2 rounded-lg border border-[#e6e1d5]"
+                              >
+                                <span className="font-mono text-[#17181a]">
+                                  {formatActivityTime(ev.startedAt)} &rarr;{" "}
+                                  {ev.endedAt ? formatActivityTime(ev.endedAt) : "Ongoing"}
+                                </span>
+                                <span className="text-[#57564f]">
+                                  {ev.trigger === "tab_hidden" ? "Tab Away / Hidden" : "Inactivity (5m+)"} ·{" "}
+                                  <strong>{formatDurationCompact(ev.durationSeconds)}</strong>
+                                </span>
+                                <span className="text-[#57564f]">
+                                  {ev.reason ? `Reason: ${ev.reason}` : "Awaiting Check-In"}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
                 {/* 2. Side-by-Side: Weekly Roster (Left) & Timesheet Summary (Right) */}
                 <div className="ems-schedule-dual-grid">
                   {/* Left Column: Weekly Schedule */}
@@ -6992,6 +7851,102 @@ export function EmployeePortal() {
           </div>
         </div>
       )}
+
+      {/* ─────────────────────────────────────────────────────────────
+          MODAL: EMPLOYEE INACTIVITY CHECK-IN POPUP
+      ───────────────────────────────────────────────────────────── */}
+      {showIdleAlertModal && session?.role === "employee" && (() => {
+        const effIdle = computeEffectiveActivityStatus(
+          liveActivityTelemetry || undefined,
+          currentClock.getTime()
+        );
+        const idleElapsed = Math.max(
+          ACTIVITY_IDLE_THRESHOLD_SECONDS,
+          effIdle.liveIdleSeconds || ACTIVITY_IDLE_THRESHOLD_SECONDS
+        );
+        const quickReasons = [
+          "Working in Portal",
+          "Client Call / WhatsApp",
+          "External Research / Pitch Prep",
+          "Short Break",
+        ];
+
+        return (
+          <div className="ems-modal-backdrop">
+            <div className="ems-modal-card modal-md" onClick={(e) => e.stopPropagation()}>
+              <div className="ems-modal-header">
+                <div className="flex items-center gap-2">
+                  <BellRing size={18} className="text-[#ff5a36]" />
+                  <h3>Inactivity Check-In Required</h3>
+                </div>
+              </div>
+
+              <div className="ems-modal-form space-y-4">
+                <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-300/80 text-xs text-amber-950 leading-relaxed">
+                  <strong>No system interaction detected for {formatDurationCompact(idleElapsed)}.</strong>{" "}
+                  Your assigned supervisor ({currentViewEmp.supervisorName || "Thimathi Dissanayaka"}) has been notified of this idle period in real time.
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-3 rounded-lg bg-[#faf8f3] border border-[#e6e1d5]">
+                    <div className="text-[11px] uppercase tracking-wider text-[#71717a] font-semibold">
+                      Active Today
+                    </div>
+                    <div className="text-base font-bold text-[#17181a] tabular-nums mt-0.5">
+                      {formatDurationCompact(liveActivityTelemetry?.activeSecondsToday ?? 0)}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#faf8f3] border border-[#e6e1d5]">
+                    <div className="text-[11px] uppercase tracking-wider text-[#71717a] font-semibold">
+                      Idle Duration
+                    </div>
+                    <div className="text-base font-bold text-red-700 tabular-nums mt-0.5">
+                      {formatDurationCompact(idleElapsed)}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ems-form-group">
+                  <label>WFH Activity Reason (Logged for Supervisor Review)</label>
+                  <div className="flex flex-wrap gap-1.5 mb-2">
+                    {quickReasons.map((reason) => (
+                      <button
+                        key={reason}
+                        type="button"
+                        onClick={() => setIdleAwayReason(reason)}
+                        className={`text-xs px-2.5 py-1.5 rounded-md border transition-colors ${
+                          idleAwayReason === reason
+                            ? "bg-[#ff5a36] text-white border-[#ff5a36] font-semibold"
+                            : "bg-white text-[#57564f] border-[#e6e1d5] hover:text-[#17181a]"
+                        }`}
+                      >
+                        {reason}
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Optional note on what you were working on..."
+                    value={idleAwayReason}
+                    onChange={(e) => setIdleAwayReason(e.target.value)}
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={handleResumeFromIdle}
+                    className="ems-btn-primary"
+                  >
+                    <Activity size={14} />
+                    <span>Resume Active Session</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

@@ -281,3 +281,171 @@ test("weekly schedule includes Saturday and 48.0 hrs standard with only Sunday o
   assert.match(portalSource, /Standard 48\.0 hrs target met/);
   assert.match(portalSource, /return day === 0;/);
 });
+
+test("computeEffectiveActivityStatus and formatDurationCompact classify active, away, idle, and offline states", async () => {
+  const { computeEffectiveActivityStatus, formatDurationCompact } = await vite.ssrLoadModule(
+    "/lib/employee-data.ts"
+  );
+
+  assert.equal(formatDurationCompact(0), "0m");
+  assert.equal(formatDurationCompact(45), "45s");
+  assert.equal(formatDurationCompact(720), "12m");
+  assert.equal(formatDurationCompact(8100), "2h 15m");
+
+  const nowMs = Date.parse("2026-12-11T10:00:00.000Z");
+  const baseTel = {
+    date: "2026-12-11",
+    status: "active",
+    sessionStartedAt: "2026-12-11T09:00:00.000Z",
+    lastInteractionAt: "2026-12-11T09:59:30.000Z",
+    lastHeartbeatAt: "2026-12-11T09:59:50.000Z",
+    activeSecondsToday: 2700,
+    idleSecondsToday: 300,
+    tabHiddenSecondsToday: 0,
+    interactionCountToday: 120,
+    idleAlertsCount: 0,
+    tabVisible: true,
+    workMode: "Remote",
+    recentIdleEvents: [],
+  };
+
+  const activeRes = computeEffectiveActivityStatus(baseTel, nowMs);
+  assert.equal(activeRes.status, "active");
+  assert.equal(activeRes.liveIdleSeconds, 0);
+  assert.equal(activeRes.productivityPct, 90);
+
+  const awayRes = computeEffectiveActivityStatus(
+    { ...baseTel, status: "away", tabVisible: false },
+    nowMs
+  );
+  assert.equal(awayRes.status, "away");
+
+  const idleRes = computeEffectiveActivityStatus(
+    {
+      ...baseTel,
+      lastInteractionAt: "2026-12-11T09:54:00.000Z",
+      currentIdleSince: "2026-12-11T09:54:00.000Z",
+    },
+    nowMs
+  );
+  assert.equal(idleRes.status, "idle");
+  assert.equal(idleRes.liveIdleSeconds, 360);
+
+  const offlineRes = computeEffectiveActivityStatus(
+    { ...baseTel, lastHeartbeatAt: "2026-12-11T09:57:00.000Z" },
+    nowMs
+  );
+  assert.equal(offlineRes.status, "offline");
+});
+
+test("activity_heartbeat persists telemetry inside attendance without touching leads or KPIs, and GET extracts it cleanly", async () => {
+  const originalFetch = globalThis.fetch;
+  const routeMod = await vite.ssrLoadModule("/app/api/employee/sync/route.ts");
+  const { ACTIVITY_TELEMETRY_DATE_KEY } = await vite.ssrLoadModule("/lib/employee-data.ts");
+
+  const sampleTelemetry = {
+    date: "2026-12-11",
+    status: "active",
+    sessionStartedAt: "2026-12-11T09:00:00.000Z",
+    lastInteractionAt: "2026-12-11T09:59:30.000Z",
+    lastHeartbeatAt: "2026-12-11T09:59:50.000Z",
+    activeSecondsToday: 1200,
+    idleSecondsToday: 0,
+    tabHiddenSecondsToday: 0,
+    interactionCountToday: 42,
+    idleAlertsCount: 0,
+    tabVisible: true,
+    workMode: "Remote",
+    recentIdleEvents: [],
+  };
+
+  let patchedPayload = null;
+  try {
+    globalThis.fetch = async (url, init) => {
+      const urlStr = String(url);
+      if (urlStr.includes("/rest/v1/ems_employees") && init?.method === "GET") {
+        return new Response(
+          JSON.stringify([
+            {
+              id: "emp-bdi-001",
+              employee_id: "CX-EMP-041",
+              name: "Ikram Lantra",
+              email: "ikram@creativex.online",
+              role: "employee",
+              designation: "Business Development Intern",
+              department: "BD",
+              attendance: [
+                {
+                  date: "2026-12-11",
+                  checkIn: "09:00",
+                  checkOut: "Active",
+                  status: "present",
+                  workMode: "Remote",
+                },
+                ...(patchedPayload ? patchedPayload.attendance.filter((a) => a.date === ACTIVITY_TELEMETRY_DATE_KEY) : []),
+              ],
+              leads: [],
+              kpis: [],
+              checklist: [],
+            },
+          ]),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      if (urlStr.includes("/rest/v1/ems_employees") && init?.method === "PATCH") {
+        patchedPayload = JSON.parse(String(init.body));
+        assert.equal("leads" in patchedPayload, false);
+        assert.equal("kpis" in patchedPayload, false);
+        assert.ok(Array.isArray(patchedPayload.attendance));
+        assert.ok(
+          patchedPayload.attendance.some((a) => a.date === ACTIVITY_TELEMETRY_DATE_KEY),
+          "Expected telemetry sentinel inside patched attendance"
+        );
+        return new Response(null, { status: 204 });
+      }
+      if (urlStr.includes("/rest/v1/ems_eod_reports")) {
+        return new Response("[]", { status: 200 });
+      }
+      return new Response(null, { status: 204 });
+    };
+
+    const hbReq = new Request("http://localhost/api/employee/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "activity_heartbeat",
+        employeeId: "emp-bdi-001",
+        activityTelemetry: sampleTelemetry,
+      }),
+    });
+    const hbRes = await routeMod.POST(hbReq);
+    assert.equal(hbRes.status, 200);
+    const hbJson = await hbRes.json();
+    assert.equal(hbJson.persistedToSupabase, true);
+
+    const getRes = await routeMod.GET();
+    assert.equal(getRes.status, 200);
+    const getJson = await getRes.json();
+    const intern = getJson.employees.find((e) => e.id === "emp-bdi-001");
+    assert.ok(intern);
+    assert.equal(intern.activityTelemetry?.activeSecondsToday, 1200);
+    assert.equal(
+      intern.attendance.some((a) => a.date === ACTIVITY_TELEMETRY_DATE_KEY),
+      false,
+      "Sentinel row must be stripped from public emp.attendance"
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("employee-portal includes browser interaction tracking, idle popup modal, and supervisor monitor", async () => {
+  const portalSource = await readFile(path.join(root, "components/employee-portal.tsx"), "utf8");
+
+  assert.match(portalSource, /"visibilitychange"/);
+  assert.match(portalSource, /pushEmployeeActivityHeartbeat/);
+  assert.match(portalSource, /Inactivity Check-In Required/);
+  assert.match(portalSource, /Resume Active Session/);
+  assert.match(portalSource, /Remote \/ WFH Browser Activity &amp; Productivity Monitor/);
+  assert.match(portalSource, /WFH Inactivity Notice — Immediate Supervisor Visibility/);
+});
