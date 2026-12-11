@@ -61,6 +61,7 @@ import {
   EmployeeKPI,
   SupervisorReview,
   AttendanceRecord,
+  AttendanceSession,
   ActivityPresenceStatus,
   ActivityIdleEvent,
   EmployeeActivityTelemetry,
@@ -68,6 +69,11 @@ import {
   formatDurationCompact,
   computeEffectiveActivityStatus,
   pushEmployeeActivityHeartbeat,
+  getColomboTimeParts,
+  formatColomboDateIso,
+  formatColomboTime,
+  computeAttendanceWorkedSeconds,
+  formatExactShiftDuration,
   EMSUserSession,
   LeadPipelineItem,
   DailyChecklistItem,
@@ -1207,44 +1213,86 @@ export function EmployeePortal() {
     return fallbackDate;
   };
 
-  // ── Remote Attendance Clock IN
-  const handleRemoteClockIn = () => {
+  // ── Unified Accurate Colombo Attendance Clock IN / Clock OUT (Multi-Session)
+  const performClockIn = (mode: "Remote" | "Office (Rajagiriya)") => {
     lastLocalActionRef.current = Date.now();
     const now = new Date();
-    const hours24 = String(now.getHours()).padStart(2, "0");
-    const mins = String(now.getMinutes()).padStart(2, "0");
-    const timeStr = `${hours24}:${mins}`;
-    const dateStr = formatLocalDate(now);
+    const nowIso = now.toISOString();
+    const timeStr = formatColomboTime(now, true);
+    const dateStr = formatColomboDateIso(now);
+    const colomboParts = getColomboTimeParts(now);
 
-    const isLate = now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 15);
+    const isLate =
+      colomboParts.hours > 9 ||
+      (colomboParts.hours === 9 && colomboParts.minutes > 15) ||
+      (colomboParts.hours === 9 && colomboParts.minutes === 15 && colomboParts.seconds > 0);
     const punctualityStatus: AttendanceRecord["status"] = isLate ? "late" : "present";
 
+    let alreadyActiveCheckIn: string | null = null;
     const updated = employees.map((emp) => {
       if (emp.id === currentViewEmp.id) {
         const existing = emp.attendance || [];
-        const hasToday = existing.some((a) => a.date === dateStr);
-        if (hasToday) {
+        const todayRec = existing.find((a) => a.date === dateStr);
+        if (todayRec) {
+          if (todayRec.checkOut === "Active") {
+            alreadyActiveCheckIn = todayRec.checkIn;
+            return emp;
+          }
+          const baseSessions: AttendanceSession[] =
+            Array.isArray(todayRec.sessions) && todayRec.sessions.length > 0
+              ? [...todayRec.sessions]
+              : todayRec.checkIn && todayRec.checkOut && todayRec.checkOut !== "Active"
+                ? [
+                    {
+                      checkIn: todayRec.checkIn,
+                      checkOut: todayRec.checkOut,
+                      checkInIso: todayRec.checkInIso || nowIso,
+                      checkOutIso: todayRec.checkOutIso || nowIso,
+                      workMode: todayRec.workMode || mode,
+                    },
+                  ]
+                : [];
+          const nextSessions: AttendanceSession[] = [
+            ...baseSessions,
+            {
+              checkIn: timeStr,
+              checkInIso: nowIso,
+              workMode: mode,
+            },
+          ];
           return {
             ...emp,
             attendance: existing.map((a) =>
               a.date === dateStr
                 ? {
-                  ...a,
-                  checkIn: a.checkIn || timeStr,
-                  checkOut: "Active",
-                  workMode: "Remote" as const,
-                  status: punctualityStatus,
-                }
+                    ...a,
+                    checkIn: a.checkIn || timeStr,
+                    checkInIso: a.checkInIso || nowIso,
+                    checkOut: "Active",
+                    checkOutIso: undefined,
+                    workMode: mode,
+                    sessions: nextSessions,
+                  }
                 : a
             ),
           };
         }
+
         const newRecord: AttendanceRecord = {
           date: dateStr,
           checkIn: timeStr,
+          checkInIso: nowIso,
           checkOut: "Active",
           status: punctualityStatus,
-          workMode: "Remote",
+          workMode: mode,
+          sessions: [
+            {
+              checkIn: timeStr,
+              checkInIso: nowIso,
+              workMode: mode,
+            },
+          ],
+          workedSeconds: 0,
         };
         return {
           ...emp,
@@ -1254,21 +1302,30 @@ export function EmployeePortal() {
       return emp;
     });
 
+    if (alreadyActiveCheckIn) {
+      showToast(`Already clocked in since ${alreadyActiveCheckIn}.`);
+      return;
+    }
+
     setEmployees(updated);
     saveStoredEmployees(updated, [currentViewEmp.id]);
     const supervisor = currentViewEmp.supervisorName || "Assigned Supervisor";
-    showToast(`Remote Clock-IN verified at ${timeStr}. Real-time notification dispatched to supervisor ${supervisor}.`);
+    showToast(`Clock-IN (${mode}) verified at ${timeStr} Colombo time. Notification sent to ${supervisor}.`);
   };
 
-  // ── Remote Attendance Clock OUT
+  // ── Remote Attendance Clock IN
+  const handleRemoteClockIn = () => performClockIn("Remote");
+
+  // ── Attendance Clock OUT
   const handleRemoteClockOut = () => {
     lastLocalActionRef.current = Date.now();
     const now = new Date();
-    const hours24 = String(now.getHours()).padStart(2, "0");
-    const mins = String(now.getMinutes()).padStart(2, "0");
-    const timeStr = `${hours24}:${mins}`;
-    const dateStr = formatLocalDate(now);
+    const nowMs = now.getTime();
+    const nowIso = now.toISOString();
+    const timeStr = formatColomboTime(now, true);
+    const dateStr = formatColomboDateIso(now);
 
+    let totalWorkedSec = 0;
     const updated = employees.map((emp) => {
       if (emp.id === currentViewEmp.id) {
         const existing = emp.attendance || [];
@@ -1276,19 +1333,59 @@ export function EmployeePortal() {
         if (hasToday) {
           return {
             ...emp,
-            attendance: existing.map((a) =>
-              a.date === dateStr
-                ? { ...a, checkOut: timeStr, workMode: "Remote" as const }
-                : a
-            ),
+            attendance: existing.map((a) => {
+              if (a.date !== dateStr) return a;
+              const nextSessions: AttendanceSession[] | undefined =
+                Array.isArray(a.sessions) && a.sessions.length > 0
+                  ? a.sessions.map((s, idx) =>
+                      idx === a.sessions!.length - 1 && !s.checkOutIso
+                        ? { ...s, checkOut: timeStr, checkOutIso: nowIso }
+                        : s
+                    )
+                  : a.checkIn
+                    ? [
+                        {
+                          checkIn: a.checkIn,
+                          checkOut: timeStr,
+                          checkInIso: a.checkInIso || nowIso,
+                          checkOutIso: nowIso,
+                          workMode: a.workMode || "Remote",
+                        },
+                      ]
+                    : undefined;
+              const closedRecord: AttendanceRecord = {
+                ...a,
+                checkOut: timeStr,
+                checkOutIso: nowIso,
+                workMode: a.workMode || "Remote",
+                sessions: nextSessions,
+              };
+              totalWorkedSec = computeAttendanceWorkedSeconds(closedRecord, nowMs);
+              return {
+                ...closedRecord,
+                workedSeconds: totalWorkedSec,
+              };
+            }),
           };
         }
         const newRecord: AttendanceRecord = {
           date: dateStr,
-          checkIn: "09:00",
+          checkIn: timeStr,
+          checkInIso: nowIso,
           checkOut: timeStr,
+          checkOutIso: nowIso,
           status: "present",
           workMode: "Remote",
+          sessions: [
+            {
+              checkIn: timeStr,
+              checkOut: timeStr,
+              checkInIso: nowIso,
+              checkOutIso: nowIso,
+              workMode: "Remote",
+            },
+          ],
+          workedSeconds: 0,
         };
         return {
           ...emp,
@@ -1301,46 +1398,13 @@ export function EmployeePortal() {
     setEmployees(updated);
     saveStoredEmployees(updated, [currentViewEmp.id]);
     const supervisor = currentViewEmp.supervisorName || "Assigned Supervisor";
-    showToast(`Remote Clock-OUT logged at ${timeStr}. Shift summary dispatched to supervisor ${supervisor}.`);
+    showToast(
+      `Clock-OUT logged at ${timeStr} (Total today: ${formatExactShiftDuration(totalWorkedSec)}). Summary sent to ${supervisor}.`
+    );
   };
 
   const handleQuickAttendanceCheckIn = (mode: "Remote" | "Office (Rajagiriya)") => {
-    if (mode === "Remote") {
-      handleRemoteClockIn();
-    } else {
-      lastLocalActionRef.current = Date.now();
-      const now = new Date();
-      const hours24 = String(now.getHours()).padStart(2, "0");
-      const mins = String(now.getMinutes()).padStart(2, "0");
-      const timeStr = `${hours24}:${mins}`;
-      const dateStr = formatLocalDate(now);
-      const updated = employees.map((emp) => {
-        if (emp.id === currentViewEmp.id) {
-          const existing = emp.attendance || [];
-          const hasToday = existing.some((a) => a.date === dateStr);
-          if (hasToday) {
-            return {
-              ...emp,
-              attendance: existing.map((a) =>
-                a.date === dateStr ? { ...a, checkOut: timeStr, workMode: mode } : a
-              ),
-            };
-          }
-          return {
-            ...emp,
-            attendance: [
-              { date: dateStr, checkIn: timeStr, checkOut: "Active", status: "present" as const, workMode: mode },
-              ...existing,
-            ],
-          };
-        }
-        return emp;
-      });
-      setEmployees(updated);
-      saveStoredEmployees(updated, [currentViewEmp.id]);
-      const supervisor = currentViewEmp.supervisorName || "Assigned Supervisor";
-      showToast(`Clock-IN (${mode}) verified at ${timeStr}. Dispatched to supervisor ${supervisor}.`);
-    }
+    performClockIn(mode);
   };
 
   useEffect(() => {
@@ -2717,25 +2781,11 @@ export function EmployeePortal() {
     return list;
   }, [currentViewEmp?.attendance, attendanceFilter]);
 
-  // Helper to parse time string ("08:58 AM", "09:00", "06:02 PM", "18:00") into minutes of day
-  const parseTimeToMinutes = (tStr?: string): number => {
-    if (!tStr) return 0;
-    const clean = tStr.trim();
-    const isPM = clean.toUpperCase().includes("PM");
-    const isAM = clean.toUpperCase().includes("AM");
-    const match = clean.match(/(\d+):(\d+)/);
-    if (!match) return 540;
-    let h = parseInt(match[1], 10);
-    const m = parseInt(match[2], 10);
-    if (isPM && h < 12) h += 12;
-    if (isAM && h === 12) h = 0;
-    return h * 60 + m;
-  };
-
   // Real-time synchronization of weekly schedule, hours, and attendance
   const weekData = useMemo(() => {
     const dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
     const now = currentClock;
+    const nowMs = now.getTime();
     const currentDayOfWeek = now.getDay(); // 0: Sun, 1: Mon, ... 4: Thu, 5: Fri, 6: Sat
     const diffToMon = (currentDayOfWeek === 0 ? -6 : 1) - currentDayOfWeek;
     const mondayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
@@ -2744,7 +2794,7 @@ export function EmployeePortal() {
     const empAttendance = currentViewEmp?.attendance || [];
     const todayIso = formatLocalDate(now);
 
-    let totalMinutesWorked = 0;
+    let totalSecondsWorked = 0;
     let completedShiftsCount = 0;
     let onTimeCount = 0;
     let tardiesCount = 0;
@@ -2761,6 +2811,8 @@ export function EmployeePortal() {
 
       let mode: "Remote" | "Rajagiriya HQ" = index === 2 ? "Rajagiriya HQ" : "Remote";
       let statusText = "Scheduled (09:00 – 18:00)";
+      let timeWindowText = "09:00 – 18:00";
+      let workedSeconds = 0;
       let shiftDurationHours = 0;
       let isActiveNow = false;
       let isCompleted = false;
@@ -2769,24 +2821,20 @@ export function EmployeePortal() {
         if (todayAttendance) {
           record = todayAttendance;
           mode = (todayAttendance.workMode && todayAttendance.workMode.includes("Office")) ? "Rajagiriya HQ" : "Remote";
+          workedSeconds = computeAttendanceWorkedSeconds(todayAttendance, nowMs);
+          shiftDurationHours = Math.round((workedSeconds / 3600) * 100) / 100;
+          totalSecondsWorked += workedSeconds;
+
           if (isCurrentlyClockedIn) {
             isActiveNow = true;
-            const checkInMin = parseTimeToMinutes(todayAttendance.checkIn || "09:00");
-            const curMin = now.getHours() * 60 + now.getMinutes();
-            const elapsed = Math.max(0, curMin - checkInMin);
-            shiftDurationHours = Math.round((elapsed / 60) * 10) / 10;
-            statusText = `Shift Active (${shiftDurationHours.toFixed(1)}h)`;
-            totalMinutesWorked += elapsed;
+            timeWindowText = `${todayAttendance.checkIn} – Active`;
+            statusText = `Shift Active · ${formatExactShiftDuration(workedSeconds)}`;
             if (todayAttendance.status === "late") tardiesCount += 1;
             else onTimeCount += 1;
           } else if (todayAttendance.checkOut && todayAttendance.checkOut !== "Active") {
             isCompleted = true;
-            const checkInMin = parseTimeToMinutes(todayAttendance.checkIn);
-            const checkOutMin = parseTimeToMinutes(todayAttendance.checkOut);
-            const duration = Math.max(0, checkOutMin - checkInMin);
-            shiftDurationHours = Math.round((duration / 60) * 10) / 10;
-            statusText = `Completed (${shiftDurationHours.toFixed(1)}h)`;
-            totalMinutesWorked += shiftDurationHours * 60;
+            timeWindowText = `${todayAttendance.checkIn} – ${todayAttendance.checkOut}`;
+            statusText = `Completed · ${formatExactShiftDuration(workedSeconds)}`;
             completedShiftsCount += 1;
             if (todayAttendance.status === "late") tardiesCount += 1;
             else onTimeCount += 1;
@@ -2796,19 +2844,19 @@ export function EmployeePortal() {
         }
       } else if (record) {
         mode = (record.workMode && record.workMode.includes("Office")) ? "Rajagiriya HQ" : "Remote";
+        workedSeconds = computeAttendanceWorkedSeconds(record, nowMs);
+        shiftDurationHours = Math.round((workedSeconds / 3600) * 100) / 100;
+
         if (record.checkOut && record.checkOut !== "Active") {
           isCompleted = true;
-          const checkInMin = parseTimeToMinutes(record.checkIn);
-          const checkOutMin = parseTimeToMinutes(record.checkOut);
-          const duration = Math.max(0, checkOutMin - checkInMin);
-          shiftDurationHours = Math.round((duration / 60) * 10) / 10;
-          if (shiftDurationHours <= 0) shiftDurationHours = 9.0;
-          statusText = `Completed (${shiftDurationHours.toFixed(1)}h)`;
-          totalMinutesWorked += shiftDurationHours * 60;
+          timeWindowText = `${record.checkIn} – ${record.checkOut}`;
+          statusText = `Completed · ${formatExactShiftDuration(workedSeconds)}`;
+          totalSecondsWorked += workedSeconds;
           completedShiftsCount += 1;
           if (record.status === "late") tardiesCount += 1;
           else onTimeCount += 1;
         } else {
+          timeWindowText = `In: ${record.checkIn || "09:00"}`;
           statusText = `Logged (${record.checkIn || "09:00"})`;
         }
       } else if (isPast) {
@@ -2825,6 +2873,9 @@ export function EmployeePortal() {
         isFuture,
         mode,
         statusText,
+        timeWindowText,
+        workedSeconds,
+        sessionCount: record?.sessions?.length || (record ? 1 : 0),
         hours: shiftDurationHours,
         isActiveNow,
         isCompleted,
@@ -2832,7 +2883,7 @@ export function EmployeePortal() {
       };
     });
 
-    const totalHours = Math.round((totalMinutesWorked / 60) * 10) / 10;
+    const totalHours = Math.round((totalSecondsWorked / 3600) * 100) / 100;
     const totalActiveDays = completedShiftsCount + (isCurrentlyClockedIn ? 1 : 0);
     const punctualityRate = totalActiveDays > 0
       ? Math.round((onTimeCount / totalActiveDays) * 100)
@@ -2841,6 +2892,7 @@ export function EmployeePortal() {
     return {
       days,
       totalHours,
+      totalSecondsWorked,
       punctualityRate,
       tardiesCount,
     };
@@ -3524,8 +3576,13 @@ export function EmployeePortal() {
                       </button>
                     ) : (
                       <div className="flex items-center gap-2">
-                        <span className="ems-shift-badge-active">
-                          <span>Remote Active ({todayAttendance?.checkIn})</span>
+                        <span className="ems-shift-badge-active tabular-nums">
+                          <span>
+                            Remote Active · In: {todayAttendance?.checkIn} ·{" "}
+                            {formatExactShiftDuration(
+                              computeAttendanceWorkedSeconds(todayAttendance, currentClock.getTime())
+                            )}
+                          </span>
                         </span>
                         <button
                           type="button"
@@ -5986,12 +6043,16 @@ export function EmployeePortal() {
                     <div className="flex items-center gap-2 mt-2">
                       <span className="text-xs px-2.5 py-1 rounded-md bg-white border border-[#e6e1d5] text-[#17181a] shadow-2xs font-medium flex items-center gap-1.5">
                         <Clock size={12} className="text-[#a1a1aa]" />
-                        <span>
+                        <span className="tabular-nums">
                           {!todayAttendance
                             ? "Standby · Not Clocked In Today"
                             : isCurrentlyClockedIn
-                              ? `Shift Active (${todayAttendance.workMode}) · In at ${todayAttendance.checkIn}`
-                              : `Shift Completed · In: ${todayAttendance.checkIn} — Out: ${todayAttendance.checkOut}`}
+                              ? `Shift Active (${todayAttendance.workMode}) · In: ${todayAttendance.checkIn} · ${formatExactShiftDuration(
+                                  computeAttendanceWorkedSeconds(todayAttendance, currentClock.getTime())
+                                )}`
+                              : `Shift Completed · In: ${todayAttendance.checkIn} — Out: ${todayAttendance.checkOut} · ${formatExactShiftDuration(
+                                  computeAttendanceWorkedSeconds(todayAttendance, currentClock.getTime())
+                                )}`}
                         </span>
                       </span>
                     </div>
@@ -6411,9 +6472,22 @@ export function EmployeePortal() {
                             </span>
                             <span className="ems-mode-pill-neutral">{day.mode}</span>
                           </div>
-                          <span className="text-xs text-[#a1a1aa] font-mono">09:00 – 18:00</span>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span
+                              className={`text-xs font-mono tabular-nums ${
+                                day.record ? "text-[#17181a] font-semibold" : "text-[#a1a1aa]"
+                              }`}
+                            >
+                              {day.timeWindowText}
+                            </span>
+                            {day.sessionCount > 1 && (
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#faf8f3] border border-[#e6e1d5] text-[#57564f]">
+                                {day.sessionCount} sessions
+                              </span>
+                            )}
+                          </div>
                           <span
-                            className={`text-xs ${day.isActiveNow
+                            className={`text-xs tabular-nums ${day.isActiveNow
                               ? "text-[#ff7a5c] font-semibold"
                               : day.isToday
                                 ? "text-white font-medium"
@@ -6439,9 +6513,12 @@ export function EmployeePortal() {
 
                     <div className="ems-schedule-summary-box">
                       <span className="ems-summary-label">Total Hours This Week</span>
-                      <span className="ems-summary-value tabular-nums">{weekData.totalHours.toFixed(1)} hrs</span>
-                      <span className="ems-summary-sub">
-                        Standard 48.0 hrs target met ({Math.min(100, Math.round((weekData.totalHours / 48.0) * 100))}%)
+                      <span className="ems-summary-value tabular-nums">
+                        {formatExactShiftDuration(weekData.totalSecondsWorked)}
+                      </span>
+                      <span className="ems-summary-sub tabular-nums">
+                        {weekData.totalHours.toFixed(1)} / 48.0 hrs standard (
+                        {Math.min(100, Math.round((weekData.totalSecondsWorked / (48 * 3600)) * 100))}%)
                       </span>
                     </div>
 
@@ -6534,25 +6611,28 @@ export function EmployeePortal() {
                               <strong className="text-white">{rec.date}</strong>
                             </td>
                             <td className="text-xs text-[#a1a1aa]">09:00 – 18:00</td>
-                            <td className="font-mono text-white font-medium">{rec.checkIn}</td>
-                            <td className="font-mono text-white">
+                            <td className="font-mono text-white font-medium tabular-nums">
+                              <span>{rec.checkIn}</span>
+                              {rec.sessions && rec.sessions.length > 1 && (
+                                <span className="ml-1.5 text-[10px] font-sans font-semibold px-1.5 py-0.5 rounded bg-[#faf8f3] border border-[#e6e1d5] text-[#57564f]">
+                                  {rec.sessions.length}x
+                                </span>
+                              )}
+                            </td>
+                            <td className="font-mono text-white tabular-nums">
                               {rec.checkOut === "Active" ? (
                                 <span className="text-[#ff7a5c] font-semibold">Active Shift</span>
                               ) : (
                                 rec.checkOut
                               )}
                             </td>
-                            <td className="font-mono text-xs text-[#a1a1aa]">
-                              {rec.checkOut === "Active"
-                                ? "In Progress"
-                                : (() => {
-                                  const inM = parseTimeToMinutes(rec.checkIn);
-                                  const outM = parseTimeToMinutes(rec.checkOut);
-                                  const diff = Math.max(0, outM - inM);
-                                  const h = Math.floor(diff / 60);
-                                  const m = diff % 60;
-                                  return `${h}h ${String(m).padStart(2, "0")}m`;
-                                })()}
+                            <td className="font-mono text-xs text-[#a1a1aa] tabular-nums">
+                              {formatExactShiftDuration(
+                                computeAttendanceWorkedSeconds(rec, currentClock.getTime())
+                              )}
+                              {rec.checkOut === "Active" && (
+                                <span className="ml-1 text-[10px] text-[#ff7a5c]">(Live)</span>
+                              )}
                             </td>
                             <td>
                               <span className="ems-workmode-tag">{rec.workMode}</span>

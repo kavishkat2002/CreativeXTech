@@ -278,7 +278,7 @@ test("weekly schedule includes Saturday and 48.0 hrs standard with only Sunday o
   assert.match(portalSource, /Monday to Saturday/);
   assert.doesNotMatch(portalSource, /Monday to Friday/);
   assert.match(portalSource, /48\.0 hrs standard/);
-  assert.match(portalSource, /Standard 48\.0 hrs target met/);
+  assert.match(portalSource, /\/ 48\.0 hrs standard/);
   assert.match(portalSource, /return day === 0;/);
 });
 
@@ -451,4 +451,87 @@ test("employee-portal includes browser interaction tracking, idle popup modal, a
   assert.match(portalSource, /Remote Productivity Telemetry/);
   assert.match(portalSource, /WFH Focus Score/);
   assert.match(portalSource, /Zero inactivity alerts recorded today/);
+  assert.match(portalSource, /\{day\.timeWindowText\}/);
+  assert.doesNotMatch(portalSource, /if \(shiftDurationHours <= 0\) shiftDurationHours = 9\.0/);
+});
+
+test("attendance Colombo time helpers and multi-session duration calculation are accurate", async () => {
+  const {
+    formatColomboDateIso,
+    formatColomboTime,
+    parseTimeStringToSeconds,
+    computeAttendanceWorkedSeconds,
+    formatExactShiftDuration,
+  } = await vite.ssrLoadModule("/lib/employee-data.ts");
+
+  // 2026-12-11T03:30:15Z is 09:00:15 AM in Asia/Colombo (UTC+05:30)
+  const colomboMorning = new Date("2026-12-11T03:30:15.000Z");
+  assert.equal(formatColomboDateIso(colomboMorning), "2026-12-11");
+  assert.equal(formatColomboTime(colomboMorning, true), "09:00:15");
+  assert.equal(formatColomboTime(colomboMorning, false), "09:00");
+
+  // Parsing 12h and 24h strings
+  assert.equal(parseTimeStringToSeconds("08:58 AM"), 8 * 3600 + 58 * 60);
+  assert.equal(parseTimeStringToSeconds("12:00 AM"), 0);
+  assert.equal(parseTimeStringToSeconds("12:30 PM"), 12 * 3600 + 30 * 60);
+  assert.equal(parseTimeStringToSeconds("06:10 PM"), 18 * 3600 + 10 * 60);
+  assert.equal(parseTimeStringToSeconds("17:08:42"), 17 * 3600 + 8 * 60 + 42);
+  assert.equal(parseTimeStringToSeconds("Active"), null);
+
+  // Multi-session split shift: 1h morning + 30m afternoon (must NOT count the 2h gap!)
+  const splitRecord = {
+    date: "2026-12-11",
+    checkIn: "09:00:00",
+    checkOut: "12:30:00",
+    status: "present",
+    workMode: "Remote",
+    sessions: [
+      {
+        checkIn: "09:00:00",
+        checkOut: "10:00:00",
+        checkInIso: "2026-12-11T03:30:00.000Z",
+        checkOutIso: "2026-12-11T04:30:00.000Z",
+        workMode: "Remote",
+      },
+      {
+        checkIn: "12:00:00",
+        checkOut: "12:30:00",
+        checkInIso: "2026-12-11T06:30:00.000Z",
+        checkOutIso: "2026-12-11T07:00:00.000Z",
+        workMode: "Remote",
+      },
+    ],
+  };
+  assert.equal(computeAttendanceWorkedSeconds(splitRecord), 5400);
+  assert.equal(formatExactShiftDuration(5400), "1h 30m");
+
+  // Live active session ticks accurately without inflating to 9.0h
+  const liveNowMs = Date.parse("2026-12-11T04:02:15.000Z");
+  const liveShortRecord = {
+    date: "2026-12-11",
+    checkIn: "09:30:00",
+    checkOut: "Active",
+    status: "late",
+    workMode: "Remote",
+    sessions: [
+      {
+        checkIn: "09:30:00",
+        checkInIso: "2026-12-11T04:00:00.000Z",
+        workMode: "Remote",
+      },
+    ],
+  };
+  assert.equal(computeAttendanceWorkedSeconds(liveShortRecord, liveNowMs), 135);
+  assert.equal(formatExactShiftDuration(135), "2m 15s");
+
+  // Legacy short punch (2 minutes) must never inflate to 9.0h
+  const legacyShort = {
+    date: "2026-12-11",
+    checkIn: "17:08",
+    checkOut: "17:10",
+    status: "late",
+    workMode: "Remote",
+  };
+  assert.equal(computeAttendanceWorkedSeconds(legacyShort), 120);
+  assert.equal(formatExactShiftDuration(120), "2m 00s");
 });

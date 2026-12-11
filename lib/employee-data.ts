@@ -24,12 +24,24 @@ export interface SupervisorReview {
   goalsNextWeek: string;
 }
 
+export interface AttendanceSession {
+  checkIn: string;
+  checkOut?: string;
+  checkInIso: string;
+  checkOutIso?: string;
+  workMode: "Remote" | "Office (Rajagiriya)" | "Client Visit";
+}
+
 export interface AttendanceRecord {
   date: string;
   checkIn: string;
   checkOut: string;
   status: "present" | "late" | "leave" | "holiday";
   workMode: "Remote" | "Office (Rajagiriya)" | "Client Visit";
+  checkInIso?: string;
+  checkOutIso?: string;
+  sessions?: AttendanceSession[];
+  workedSeconds?: number;
 }
 
 export type ActivityPresenceStatus = "active" | "idle" | "away" | "offline";
@@ -1220,5 +1232,143 @@ export async function pushEmployeeActivityHeartbeat(
   } catch {
     return false;
   }
+}
+
+// ── Accurate Colombo (Asia/Colombo, UTC+05:30) Attendance Time & Multi-Session Helpers ──
+export function getColomboTimeParts(date = new Date()): {
+  year: string;
+  month: string;
+  day: string;
+  hours: number;
+  minutes: number;
+  seconds: number;
+} {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Colombo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value || "00";
+
+  const rawHour = parseInt(get("hour"), 10);
+  const hours = Number.isFinite(rawHour) ? rawHour % 24 : 0;
+  const minutes = parseInt(get("minute"), 10) || 0;
+  const seconds = parseInt(get("second"), 10) || 0;
+
+  return {
+    year: get("year"),
+    month: get("month"),
+    day: get("day"),
+    hours,
+    minutes,
+    seconds,
+  };
+}
+
+export function formatColomboDateIso(date = new Date()): string {
+  const p = getColomboTimeParts(date);
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+export function formatColomboTime(date = new Date(), includeSeconds = true): string {
+  const p = getColomboTimeParts(date);
+  const hh = String(p.hours).padStart(2, "0");
+  const mm = String(p.minutes).padStart(2, "0");
+  if (!includeSeconds) {
+    return `${hh}:${mm}`;
+  }
+  const ss = String(p.seconds).padStart(2, "0");
+  return `${hh}:${mm}:${ss}`;
+}
+
+export function parseTimeStringToSeconds(tStr?: string): number | null {
+  if (!tStr) return null;
+  const clean = tStr.trim();
+  if (!clean || clean.toLowerCase() === "active") return null;
+  const upper = clean.toUpperCase();
+  const isPM = upper.includes("PM");
+  const isAM = upper.includes("AM");
+  const match = clean.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (!match) return null;
+
+  let h = parseInt(match[1], 10);
+  const m = parseInt(match[2], 10);
+  const s = match[3] ? parseInt(match[3], 10) : 0;
+  if (!Number.isFinite(h) || !Number.isFinite(m) || !Number.isFinite(s)) return null;
+
+  if (isPM && h < 12) h += 12;
+  if (isAM && h === 12) h = 0;
+
+  return h * 3600 + m * 60 + s;
+}
+
+export function computeAttendanceWorkedSeconds(
+  record: AttendanceRecord | undefined,
+  nowMs = Date.now()
+): number {
+  if (!record) return 0;
+
+  if (Array.isArray(record.sessions) && record.sessions.length > 0) {
+    let total = 0;
+    for (const s of record.sessions) {
+      const startMs = Date.parse(s.checkInIso);
+      const endMs = s.checkOutIso ? Date.parse(s.checkOutIso) : nowMs;
+      if (Number.isFinite(startMs) && Number.isFinite(endMs)) {
+        total += Math.max(0, Math.floor((endMs - startMs) / 1000));
+      }
+    }
+    return total;
+  }
+
+  if (record.checkInIso) {
+    const startMs = Date.parse(record.checkInIso);
+    const endMs = record.checkOutIso ? Date.parse(record.checkOutIso) : nowMs;
+    if (Number.isFinite(startMs) && Number.isFinite(endMs)) {
+      return Math.max(0, Math.floor((endMs - startMs) / 1000));
+    }
+  }
+
+  if (typeof record.workedSeconds === "number" && record.checkOut !== "Active") {
+    return Math.max(0, Math.floor(record.workedSeconds));
+  }
+
+  const inSec = parseTimeStringToSeconds(record.checkIn);
+  if (inSec === null) return 0;
+
+  if (record.checkOut === "Active") {
+    const colomboToday = formatColomboDateIso(new Date(nowMs));
+    if (record.date !== colomboToday) return 0;
+    const parts = getColomboTimeParts(new Date(nowMs));
+    const nowSec = parts.hours * 3600 + parts.minutes * 60 + parts.seconds;
+    return Math.max(0, nowSec - inSec);
+  }
+
+  const outSec = parseTimeStringToSeconds(record.checkOut);
+  if (outSec === null) return 0;
+  return Math.max(0, outSec - inSec);
+}
+
+export function formatExactShiftDuration(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const h = Math.floor(safe / 3600);
+  const m = Math.floor((safe % 3600) / 60);
+  const s = safe % 60;
+  if (h > 0) {
+    return `${h}h ${String(m).padStart(2, "0")}m`;
+  }
+  if (m > 0) {
+    return `${m}m ${String(s).padStart(2, "0")}s`;
+  }
+  if (s > 0) {
+    return `${s}s`;
+  }
+  return "0m";
 }
 
