@@ -535,3 +535,41 @@ test("attendance Colombo time helpers and multi-session duration calculation are
   assert.equal(computeAttendanceWorkedSeconds(legacyShort), 120);
   assert.equal(formatExactShiftDuration(120), "2m 00s");
 });
+
+test("closed telemetry stays closed after checkout and portal gates tracking on Clock-IN/OUT", async () => {
+  const { computeEffectiveActivityStatus } = await vite.ssrLoadModule("/lib/employee-data.ts");
+  const portalSource = await readFile(path.join(root, "components/employee-portal.tsx"), "utf8");
+
+  // Even 5 hours after checkout/lastHeartbeatAt, closed shift must remain "closed" with 0 liveIdleSeconds
+  const hoursLaterMs = Date.parse("2026-12-11T18:30:00.000Z");
+  const closedTel = {
+    date: "2026-12-11",
+    status: "closed",
+    trackingState: "closed",
+    shiftCheckedInAt: "2026-12-11T03:30:00.000Z",
+    shiftCheckedOutAt: "2026-12-11T12:30:00.000Z",
+    syncedToSupervisorAt: "2026-12-11T12:30:00.000Z",
+    sessionStartedAt: "2026-12-11T03:30:00.000Z",
+    lastInteractionAt: "2026-12-11T12:29:50.000Z",
+    lastHeartbeatAt: "2026-12-11T12:30:00.000Z",
+    activeSecondsToday: 28800,
+    idleSecondsToday: 3200,
+    tabHiddenSecondsToday: 600,
+    interactionCountToday: 840,
+    idleAlertsCount: 1,
+    tabVisible: false,
+    workMode: "Remote",
+    recentIdleEvents: [],
+  };
+
+  const closedRes = computeEffectiveActivityStatus(closedTel, hoursLaterMs);
+  assert.equal(closedRes.status, "closed");
+  assert.equal(closedRes.liveIdleSeconds, 0);
+  assert.equal(closedRes.productivityPct, 90);
+
+  assert.match(portalSource, /isSessionEmployeeClockedIn/);
+  assert.match(portalSource, /trackingState:\s*"closed"/);
+  assert.match(portalSource, /telemetrySummary/);
+  assert.match(portalSource, /Shift Closed · Synced/);
+  assert.match(portalSource, /Awaiting Clock-IN/);
+});

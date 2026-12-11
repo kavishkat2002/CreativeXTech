@@ -42,9 +42,18 @@ export interface AttendanceRecord {
   checkOutIso?: string;
   sessions?: AttendanceSession[];
   workedSeconds?: number;
+  telemetrySummary?: {
+    activeSeconds: number;
+    idleSeconds: number;
+    tabHiddenSeconds: number;
+    interactionCount: number;
+    idleAlertsCount: number;
+    productivityPct: number;
+    syncedAt: string;
+  };
 }
 
-export type ActivityPresenceStatus = "active" | "idle" | "away" | "offline";
+export type ActivityPresenceStatus = "active" | "idle" | "away" | "closed" | "offline";
 
 export interface ActivityIdleEvent {
   id: string;
@@ -60,6 +69,10 @@ export interface ActivityIdleEvent {
 export interface EmployeeActivityTelemetry {
   date: string;
   status: ActivityPresenceStatus;
+  trackingState?: "standby" | "monitoring" | "closed";
+  shiftCheckedInAt?: string;
+  shiftCheckedOutAt?: string;
+  syncedToSupervisorAt?: string;
   sessionStartedAt: string;
   lastInteractionAt: string;
   lastHeartbeatAt: string;
@@ -1155,6 +1168,24 @@ export function computeEffectiveActivityStatus(
   const totalTracked = telemetry.activeSecondsToday + telemetry.idleSecondsToday;
   const productivityPct =
     totalTracked > 0 ? Math.round((telemetry.activeSecondsToday / totalTracked) * 100) : 100;
+
+  if (telemetry.trackingState === "closed" || telemetry.status === "closed") {
+    return {
+      status: "closed",
+      liveIdleSeconds: 0,
+      secondsSinceInteraction: 0,
+      productivityPct,
+    };
+  }
+
+  if (telemetry.trackingState === "standby") {
+    return {
+      status: "offline",
+      liveIdleSeconds: 0,
+      secondsSinceInteraction: 0,
+      productivityPct,
+    };
+  }
 
   const heartbeatMs = Date.parse(telemetry.lastHeartbeatAt || "");
   const interactionMs = Date.parse(telemetry.lastInteractionAt || "");

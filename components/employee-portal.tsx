@@ -1217,6 +1217,7 @@ export function EmployeePortal() {
   const performClockIn = (mode: "Remote" | "Office (Rajagiriya)") => {
     lastLocalActionRef.current = Date.now();
     const now = new Date();
+    const nowMs = now.getTime();
     const nowIso = now.toISOString();
     const timeStr = formatColomboTime(now, true);
     const dateStr = formatColomboDateIso(now);
@@ -1229,15 +1230,44 @@ export function EmployeePortal() {
     const punctualityStatus: AttendanceRecord["status"] = isLate ? "late" : "present";
 
     let alreadyActiveCheckIn: string | null = null;
+    let startedTelemetry: EmployeeActivityTelemetry | null = null;
+
     const updated = employees.map((emp) => {
       if (emp.id === currentViewEmp.id) {
         const existing = emp.attendance || [];
         const todayRec = existing.find((a) => a.date === dateStr);
+        if (todayRec && todayRec.checkOut === "Active") {
+          alreadyActiveCheckIn = todayRec.checkIn;
+          return emp;
+        }
+
+        const sameDayTel =
+          emp.activityTelemetry?.date === dateStr ? emp.activityTelemetry : undefined;
+        const isTabVisible =
+          typeof document !== "undefined" ? document.visibilityState !== "hidden" : true;
+        const nextTelemetry: EmployeeActivityTelemetry = {
+          date: dateStr,
+          status: isTabVisible ? "active" : "away",
+          trackingState: "monitoring",
+          shiftCheckedInAt: sameDayTel?.shiftCheckedInAt || todayRec?.checkInIso || nowIso,
+          shiftCheckedOutAt: undefined,
+          syncedToSupervisorAt: undefined,
+          sessionStartedAt: sameDayTel?.sessionStartedAt || nowIso,
+          lastInteractionAt: nowIso,
+          lastHeartbeatAt: nowIso,
+          activeSecondsToday: sameDayTel?.activeSecondsToday ?? 0,
+          idleSecondsToday: sameDayTel?.idleSecondsToday ?? 0,
+          tabHiddenSecondsToday: sameDayTel?.tabHiddenSecondsToday ?? 0,
+          interactionCountToday: (sameDayTel?.interactionCountToday ?? 0) + 1,
+          currentIdleSince: undefined,
+          idleAlertsCount: sameDayTel?.idleAlertsCount ?? 0,
+          tabVisible: isTabVisible,
+          workMode: mode,
+          recentIdleEvents: sameDayTel?.recentIdleEvents || [],
+        };
+        startedTelemetry = nextTelemetry;
+
         if (todayRec) {
-          if (todayRec.checkOut === "Active") {
-            alreadyActiveCheckIn = todayRec.checkIn;
-            return emp;
-          }
           const baseSessions: AttendanceSession[] =
             Array.isArray(todayRec.sessions) && todayRec.sessions.length > 0
               ? [...todayRec.sessions]
@@ -1262,6 +1292,7 @@ export function EmployeePortal() {
           ];
           return {
             ...emp,
+            activityTelemetry: nextTelemetry,
             attendance: existing.map((a) =>
               a.date === dateStr
                 ? {
@@ -1296,6 +1327,7 @@ export function EmployeePortal() {
         };
         return {
           ...emp,
+          activityTelemetry: nextTelemetry,
           attendance: [newRecord, ...existing],
         };
       }
@@ -1307,18 +1339,31 @@ export function EmployeePortal() {
       return;
     }
 
+    if (startedTelemetry && session?.role === "employee" && currentViewEmp.id === session.employee.id) {
+      lastInteractionMsRef.current = nowMs;
+      lastTickMsRef.current = nowMs;
+      lastHeartbeatSentMsRef.current = nowMs;
+      liveActivityRef.current = startedTelemetry;
+      setLiveActivityTelemetry(startedTelemetry);
+    }
+
     setEmployees(updated);
     saveStoredEmployees(updated, [currentViewEmp.id]);
     const supervisor = currentViewEmp.supervisorName || "Assigned Supervisor";
-    showToast(`Clock-IN (${mode}) verified at ${timeStr} Colombo time. Notification sent to ${supervisor}.`);
+    showToast(
+      `Clock-IN (${mode}) verified at ${timeStr} Colombo time. Browser activity monitoring started for ${supervisor}.`
+    );
   };
 
   // ── Remote Attendance Clock IN
   const handleRemoteClockIn = () => performClockIn("Remote");
 
-  // ── Attendance Clock OUT
+  // ── Attendance Clock OUT (Closes & Syncs WFH Telemetry to Supervisor)
   const handleRemoteClockOut = () => {
     lastLocalActionRef.current = Date.now();
+    showIdleAlertModalRef.current = false;
+    setShowIdleAlertModal(false);
+
     const now = new Date();
     const nowMs = now.getTime();
     const nowIso = now.toISOString();
@@ -1326,13 +1371,81 @@ export function EmployeePortal() {
     const dateStr = formatColomboDateIso(now);
 
     let totalWorkedSec = 0;
+    let finalProductivityPct = 100;
+    let closedTelemetryOut: EmployeeActivityTelemetry | null = null;
+
     const updated = employees.map((emp) => {
       if (emp.id === currentViewEmp.id) {
         const existing = emp.attendance || [];
-        const hasToday = existing.some((a) => a.date === dateStr);
-        if (hasToday) {
+        const todayRec = existing.find((a) => a.date === dateStr);
+        const selfLive =
+          session?.role === "employee" && emp.id === session.employee.id
+            ? liveActivityRef.current
+            : null;
+        const telBase =
+          selfLive && selfLive.date === dateStr
+            ? selfLive
+            : emp.activityTelemetry?.date === dateStr
+              ? emp.activityTelemetry
+              : null;
+
+        const closedEvents = (telBase?.recentIdleEvents || []).map((ev) =>
+          !ev.endedAt
+            ? {
+                ...ev,
+                endedAt: nowIso,
+                durationSeconds: Math.max(
+                  ev.durationSeconds,
+                  Math.floor((nowMs - Date.parse(ev.startedAt)) / 1000)
+                ),
+                reason: ev.reason || "Shift Checked Out",
+                acknowledgedByEmployee: true,
+              }
+            : ev
+        );
+
+        const activeSec = telBase?.activeSecondsToday ?? 0;
+        const idleSec = telBase?.idleSecondsToday ?? 0;
+        const totalTracked = activeSec + idleSec;
+        finalProductivityPct =
+          totalTracked > 0 ? Math.round((activeSec / totalTracked) * 100) : 100;
+
+        const closedTelemetry: EmployeeActivityTelemetry = {
+          date: dateStr,
+          status: "closed",
+          trackingState: "closed",
+          shiftCheckedInAt: telBase?.shiftCheckedInAt || todayRec?.checkInIso || nowIso,
+          shiftCheckedOutAt: nowIso,
+          syncedToSupervisorAt: nowIso,
+          sessionStartedAt: telBase?.sessionStartedAt || todayRec?.checkInIso || nowIso,
+          lastInteractionAt: telBase?.lastInteractionAt || nowIso,
+          lastHeartbeatAt: nowIso,
+          activeSecondsToday: activeSec,
+          idleSecondsToday: idleSec,
+          tabHiddenSecondsToday: telBase?.tabHiddenSecondsToday ?? 0,
+          interactionCountToday: telBase?.interactionCountToday ?? 0,
+          currentIdleSince: undefined,
+          idleAlertsCount: telBase?.idleAlertsCount ?? 0,
+          tabVisible: false,
+          workMode: todayRec?.workMode || telBase?.workMode || "Remote",
+          recentIdleEvents: closedEvents,
+        };
+        closedTelemetryOut = closedTelemetry;
+
+        const telemetrySummary = {
+          activeSeconds: closedTelemetry.activeSecondsToday,
+          idleSeconds: closedTelemetry.idleSecondsToday,
+          tabHiddenSeconds: closedTelemetry.tabHiddenSecondsToday,
+          interactionCount: closedTelemetry.interactionCountToday,
+          idleAlertsCount: closedTelemetry.idleAlertsCount,
+          productivityPct: finalProductivityPct,
+          syncedAt: nowIso,
+        };
+
+        if (todayRec) {
           return {
             ...emp,
+            activityTelemetry: closedTelemetry,
             attendance: existing.map((a) => {
               if (a.date !== dateStr) return a;
               const nextSessions: AttendanceSession[] | undefined =
@@ -1359,6 +1472,7 @@ export function EmployeePortal() {
                 checkOutIso: nowIso,
                 workMode: a.workMode || "Remote",
                 sessions: nextSessions,
+                telemetrySummary,
               };
               totalWorkedSec = computeAttendanceWorkedSeconds(closedRecord, nowMs);
               return {
@@ -1368,6 +1482,7 @@ export function EmployeePortal() {
             }),
           };
         }
+
         const newRecord: AttendanceRecord = {
           date: dateStr,
           checkIn: timeStr,
@@ -1386,20 +1501,30 @@ export function EmployeePortal() {
             },
           ],
           workedSeconds: 0,
+          telemetrySummary,
         };
         return {
           ...emp,
+          activityTelemetry: closedTelemetry,
           attendance: [newRecord, ...existing],
         };
       }
       return emp;
     });
 
+    if (closedTelemetryOut) {
+      if (session?.role === "employee" && currentViewEmp.id === session.employee.id) {
+        liveActivityRef.current = closedTelemetryOut;
+        setLiveActivityTelemetry(closedTelemetryOut);
+      }
+      void pushEmployeeActivityHeartbeat(currentViewEmp.id, closedTelemetryOut);
+    }
+
     setEmployees(updated);
     saveStoredEmployees(updated, [currentViewEmp.id]);
     const supervisor = currentViewEmp.supervisorName || "Assigned Supervisor";
     showToast(
-      `Clock-OUT logged at ${timeStr} (Total today: ${formatExactShiftDuration(totalWorkedSec)}). Summary sent to ${supervisor}.`
+      `Clock-OUT logged at ${timeStr} (Total today: ${formatExactShiftDuration(totalWorkedSec)} · WFH Focus: ${finalProductivityPct}%). Telemetry closed & synced to ${supervisor}.`
     );
   };
 
@@ -1507,7 +1632,7 @@ export function EmployeePortal() {
                 .replace(/^Kavishka\s*(T\.|Thilakarathna)?$/gi, "")
                 .trim();
 
-            const todayKey = formatLocalDate(new Date());
+            const todayKey = formatColomboDateIso(new Date());
             const preservedTelemetry =
               sessionRef.current?.role === "employee" &&
               e.id === sessionRef.current.employee.id &&
@@ -1766,7 +1891,11 @@ export function EmployeePortal() {
   };
 
   const handleLogout = () => {
-    if (session?.role === "employee" && liveActivityRef.current) {
+    if (
+      session?.role === "employee" &&
+      liveActivityRef.current &&
+      liveActivityRef.current.trackingState !== "closed"
+    ) {
       void pushEmployeeActivityHeartbeat(session.employee.id, {
         ...liveActivityRef.current,
         status: "offline",
@@ -2307,21 +2436,53 @@ export function EmployeePortal() {
     showToast("Active WFH session resumed. Assigned supervisor status updated.");
   };
 
-  // ── Employee Browser Interaction & WFH Activity Telemetry Engine
+  // ── Logged-in Employee Active Shift Check-In State (Gates WFH Telemetry)
+  const selfSessionEmployee = useMemo(
+    () => (session ? employees.find((e) => e.id === session.employee.id) : undefined),
+    [employees, session]
+  );
+  const selfTodayColomboDate = formatColomboDateIso(currentClock);
+  const selfTodayAttendance = selfSessionEmployee?.attendance?.find(
+    (a) => a.date === selfTodayColomboDate
+  );
+  const isSessionEmployeeClockedIn = Boolean(
+    session?.role === "employee" &&
+      selfTodayAttendance &&
+      (selfTodayAttendance.checkOut === "Active" ||
+        !selfTodayAttendance.checkOut ||
+        selfTodayAttendance.checkOut === "")
+  );
+
+  // ── Employee Browser Interaction & WFH Activity Telemetry Engine (Strict Clock-IN -> Clock-OUT)
   useEffect(() => {
     if (!mounted || !session || session.role !== "employee") {
       return;
     }
 
     const empId = session.employee.id;
+    const todayKey = formatColomboDateIso(new Date());
+
+    if (!isSessionEmployeeClockedIn) {
+      showIdleAlertModalRef.current = false;
+      setShowIdleAlertModal(false);
+      const storedSelfTel =
+        selfSessionEmployee?.activityTelemetry?.date === todayKey
+          ? selfSessionEmployee.activityTelemetry
+          : liveActivityRef.current?.date === todayKey
+            ? liveActivityRef.current
+            : null;
+      liveActivityRef.current = storedSelfTel;
+      setLiveActivityTelemetry(storedSelfTel);
+      return;
+    }
+
     const nowMsInit = Date.now();
     const nowIsoInit = new Date(nowMsInit).toISOString();
-    const todayKey = formatLocalDate(new Date(nowMsInit));
 
     const storedEmp = getStoredEmployees().find((e) => e.id === empId);
     const todayAtt = storedEmp?.attendance?.find((a) => a.date === todayKey);
     const activeWorkMode = todayAtt?.workMode || "Remote";
-    const prevTel = storedEmp?.activityTelemetry;
+    const prevTel = storedEmp?.activityTelemetry || liveActivityRef.current;
     const sameDay = prevTel && prevTel.date === todayKey;
 
     const initialTelemetry: EmployeeActivityTelemetry = {
@@ -2330,6 +2491,11 @@ export function EmployeePortal() {
         typeof document !== "undefined" && document.visibilityState === "hidden"
           ? "away"
           : "active",
+      trackingState: "monitoring",
+      shiftCheckedInAt:
+        (sameDay ? prevTel.shiftCheckedInAt : undefined) || todayAtt?.checkInIso || nowIsoInit,
+      shiftCheckedOutAt: undefined,
+      syncedToSupervisorAt: undefined,
       sessionStartedAt: sameDay ? prevTel.sessionStartedAt : nowIsoInit,
       lastInteractionAt: nowIsoInit,
       lastHeartbeatAt: nowIsoInit,
@@ -2376,11 +2542,12 @@ export function EmployeePortal() {
       lastInteractionMsRef.current = nowMs;
 
       const cur = liveActivityRef.current;
-      if (!cur) return;
+      if (!cur || cur.trackingState === "closed") return;
       const wasAway = cur.status === "away";
       const nowIso = new Date(nowMs).toISOString();
       const next: EmployeeActivityTelemetry = {
         ...cur,
+        trackingState: "monitoring",
         status: "active",
         tabVisible: true,
         lastInteractionAt: nowIso,
@@ -2392,7 +2559,7 @@ export function EmployeePortal() {
 
     const handleVisibilityOrFocus = () => {
       const cur = liveActivityRef.current;
-      if (!cur) return;
+      if (!cur || cur.trackingState === "closed") return;
       const isVisible =
         typeof document !== "undefined" ? document.visibilityState !== "hidden" : true;
       const nowMs = Date.now();
@@ -2402,6 +2569,7 @@ export function EmployeePortal() {
         syncStateAndMaybePush(
           {
             ...cur,
+            trackingState: "monitoring",
             status: "away",
             tabVisible: false,
             lastHeartbeatAt: nowIso,
@@ -2413,6 +2581,7 @@ export function EmployeePortal() {
         syncStateAndMaybePush(
           {
             ...cur,
+            trackingState: "monitoring",
             status: "active",
             tabVisible: true,
             lastInteractionAt: nowIso,
@@ -2421,24 +2590,25 @@ export function EmployeePortal() {
           true
         );
       } else if (cur.tabVisible !== isVisible) {
-        syncStateAndMaybePush({ ...cur, tabVisible: isVisible }, false);
+        syncStateAndMaybePush({ ...cur, trackingState: "monitoring", tabVisible: isVisible }, false);
       }
     };
 
     const tickInterval = setInterval(() => {
       const cur = liveActivityRef.current;
-      if (!cur) return;
+      if (!cur || cur.trackingState === "closed") return;
       const nowMs = Date.now();
       const nowIso = new Date(nowMs).toISOString();
       const deltaSec = Math.min(3600, Math.max(1, Math.round((nowMs - lastTickMsRef.current) / 1000)));
       lastTickMsRef.current = nowMs;
 
-      const todayNow = formatLocalDate(new Date(nowMs));
+      const todayNow = formatColomboDateIso(new Date(nowMs));
       const base: EmployeeActivityTelemetry =
         cur.date !== todayNow
           ? {
               ...cur,
               date: todayNow,
+              trackingState: "monitoring",
               sessionStartedAt: nowIso,
               activeSecondsToday: 0,
               idleSecondsToday: 0,
@@ -2448,7 +2618,7 @@ export function EmployeePortal() {
               currentIdleSince: undefined,
               recentIdleEvents: [],
             }
-          : cur;
+          : { ...cur, trackingState: "monitoring" };
 
       const isTabVisible =
         typeof document !== "undefined" ? document.visibilityState !== "hidden" : true;
@@ -2489,6 +2659,7 @@ export function EmployeePortal() {
 
         const next: EmployeeActivityTelemetry = {
           ...base,
+          trackingState: "monitoring",
           status: "idle",
           tabVisible: isTabVisible,
           lastHeartbeatAt: nowIso,
@@ -2521,6 +2692,7 @@ export function EmployeePortal() {
         syncStateAndMaybePush(
           {
             ...base,
+            trackingState: "monitoring",
             status: "away",
             tabVisible: false,
             lastHeartbeatAt: nowIso,
@@ -2533,6 +2705,7 @@ export function EmployeePortal() {
         syncStateAndMaybePush(
           {
             ...base,
+            trackingState: "monitoring",
             status: "active",
             tabVisible: true,
             lastHeartbeatAt: nowIso,
@@ -2546,9 +2719,10 @@ export function EmployeePortal() {
 
     const handlePageHide = () => {
       const cur = liveActivityRef.current;
-      if (cur) {
+      if (cur && cur.trackingState !== "closed") {
         void pushEmployeeActivityHeartbeat(empId, {
           ...cur,
+          trackingState: "monitoring",
           status: "offline",
           tabVisible: false,
           lastHeartbeatAt: new Date().toISOString(),
@@ -2583,7 +2757,7 @@ export function EmployeePortal() {
       window.removeEventListener("blur", handleVisibilityOrFocus);
       window.removeEventListener("pagehide", handlePageHide);
     };
-  }, [mounted, session?.employee.id, session?.role]);
+  }, [mounted, session?.employee.id, session?.role, isSessionEmployeeClockedIn]);
 
   // ── Supervised Employees & Real-Time Supervisor Inactivity Alerts
   const supervisedEmployees = useMemo(() => {
@@ -3524,44 +3698,74 @@ export function EmployeePortal() {
                   </div>
 
                   <div className="ems-clock24-right">
-                    {session?.role === "employee" && liveActivityTelemetry && (() => {
-                      const effSelf = computeEffectiveActivityStatus(
-                        liveActivityTelemetry,
-                        currentClock.getTime()
-                      );
-                      const statusPillClass =
-                        effSelf.status === "active"
-                          ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
-                          : effSelf.status === "idle"
-                            ? "bg-red-500/10 text-red-700 border-red-500/30"
-                            : "bg-amber-500/10 text-amber-700 border-amber-500/30";
-                      return (
-                        <div className="flex items-center gap-2 mr-1">
-                          <span
-                            className={`text-[11px] font-semibold px-2.5 py-1 rounded-md border flex items-center gap-1.5 tabular-nums ${statusPillClass}`}
-                            title="Live WFH Browser Interaction & Activity Tracker"
-                          >
-                            <Activity size={12} />
-                            <span>
-                              {effSelf.status === "active"
-                                ? `Active · ${formatDurationCompact(liveActivityTelemetry.activeSecondsToday)}`
-                                : effSelf.status === "idle"
-                                  ? `Idle · ${formatDurationCompact(effSelf.liveIdleSeconds)}`
-                                  : `Away · ${formatDurationCompact(liveActivityTelemetry.activeSecondsToday)}`}
-                            </span>
-                          </span>
-                          {notifPermission === "default" && (
-                            <button
-                              type="button"
-                              onClick={handleRequestDesktopNotifications}
-                              className="text-[11px] font-medium px-2 py-1 rounded-md bg-white border border-[#e6e1d5] text-[#57564f] hover:text-[#17181a] flex items-center gap-1"
-                              title="Enable browser desktop popup alerts for inactivity notifications"
+                    {session?.role === "employee" && (() => {
+                      const effSelf = liveActivityTelemetry
+                        ? computeEffectiveActivityStatus(
+                            liveActivityTelemetry,
+                            currentClock.getTime()
+                          )
+                        : null;
+                      const isClosedSelf =
+                        liveActivityTelemetry?.trackingState === "closed" ||
+                        effSelf?.status === "closed";
+
+                      if (isSessionEmployeeClockedIn && liveActivityTelemetry && effSelf) {
+                        const statusPillClass =
+                          effSelf.status === "active"
+                            ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
+                            : effSelf.status === "idle"
+                              ? "bg-red-500/10 text-red-700 border-red-500/30"
+                              : "bg-amber-500/10 text-amber-700 border-amber-500/30";
+                        return (
+                          <div className="flex items-center gap-2 mr-1">
+                            <span
+                              className={`text-[11px] font-semibold px-2.5 py-1 rounded-md border flex items-center gap-1.5 tabular-nums ${statusPillClass}`}
+                              title="Live WFH Browser Interaction & Activity Tracker"
                             >
-                              <Bell size={11} />
-                              <span>Enable Alerts</span>
-                            </button>
-                          )}
-                        </div>
+                              <Activity size={12} />
+                              <span>
+                                {effSelf.status === "active"
+                                  ? `Active · ${formatDurationCompact(liveActivityTelemetry.activeSecondsToday)}`
+                                  : effSelf.status === "idle"
+                                    ? `Idle · ${formatDurationCompact(effSelf.liveIdleSeconds)}`
+                                    : `Away · ${formatDurationCompact(liveActivityTelemetry.activeSecondsToday)}`}
+                              </span>
+                            </span>
+                            {notifPermission === "default" && (
+                              <button
+                                type="button"
+                                onClick={handleRequestDesktopNotifications}
+                                className="text-[11px] font-medium px-2 py-1 rounded-md bg-white border border-[#e6e1d5] text-[#57564f] hover:text-[#17181a] flex items-center gap-1"
+                                title="Enable browser desktop popup alerts for inactivity notifications"
+                              >
+                                <Bell size={11} />
+                                <span>Enable Alerts</span>
+                              </button>
+                            )}
+                          </div>
+                        );
+                      }
+
+                      if (isClosedSelf && effSelf) {
+                        return (
+                          <span
+                            className="text-[11px] font-semibold px-2.5 py-1 rounded-md border bg-emerald-500/10 text-emerald-700 border-emerald-500/30 flex items-center gap-1.5 mr-1 tabular-nums"
+                            title="Shift closed & final WFH telemetry synced to supervisor"
+                          >
+                            <CheckCircle2 size={12} />
+                            <span>Shift Closed · Synced ({effSelf.productivityPct}%)</span>
+                          </span>
+                        );
+                      }
+
+                      return (
+                        <span
+                          className="text-[11px] font-medium px-2.5 py-1 rounded-md border bg-white border-[#e6e1d5] text-[#57564f] flex items-center gap-1.5 mr-1"
+                          title="Activity monitoring begins automatically when you Clock IN"
+                        >
+                          <Clock size={12} />
+                          <span>Telemetry Standby · Clock IN to Track</span>
+                        </span>
                       );
                     })()}
                     {!isCurrentlyClockedIn ? (
@@ -3678,7 +3882,7 @@ export function EmployeePortal() {
                     {/* 1b. Supervisor WFH Browser Activity & Inactivity Monitor */}
                     {supervisedEmployees.length > 0 && (() => {
                       const nowMs = currentClock.getTime();
-                      const todayKey = formatLocalDate(currentClock);
+                      const todayKey = formatColomboDateIso(currentClock);
                       const supervisedTelemetry = supervisedEmployees.map((emp) => {
                         const tel = emp.activityTelemetry?.date === todayKey ? emp.activityTelemetry : undefined;
                         const eff = computeEffectiveActivityStatus(tel, nowMs);
@@ -3773,7 +3977,7 @@ export function EmployeePortal() {
                                 );
 
                                 const badgeStyle =
-                                  eff.status === "active"
+                                  eff.status === "active" || eff.status === "closed"
                                     ? "bg-emerald-500/15 text-emerald-700 border-emerald-500/30"
                                     : eff.status === "idle"
                                       ? "bg-red-500/15 text-red-700 border-red-500/30"
@@ -3784,20 +3988,26 @@ export function EmployeePortal() {
                                 const dotStyle =
                                   eff.status === "active"
                                     ? "bg-emerald-600 animate-pulse"
-                                    : eff.status === "idle"
-                                      ? "bg-red-600 animate-pulse"
-                                      : eff.status === "away"
-                                        ? "bg-amber-600"
-                                        : "bg-[#71717a]";
+                                    : eff.status === "closed"
+                                      ? "bg-emerald-600"
+                                      : eff.status === "idle"
+                                        ? "bg-red-600 animate-pulse"
+                                        : eff.status === "away"
+                                          ? "bg-amber-600"
+                                          : "bg-[#71717a]";
 
                                 const badgeLabel =
                                   eff.status === "active"
                                     ? "Active Now"
-                                    : eff.status === "idle"
-                                      ? `Idle · ${formatDurationCompact(eff.liveIdleSeconds)}`
-                                      : eff.status === "away"
-                                        ? "Away (Tab Hidden)"
-                                        : "Offline";
+                                    : eff.status === "closed"
+                                      ? `Shift Closed · Synced${tel?.shiftCheckedOutAt ? ` · Out ${formatActivityTime(tel.shiftCheckedOutAt)}` : ""}`
+                                      : eff.status === "idle"
+                                        ? `Idle · ${formatDurationCompact(eff.liveIdleSeconds)}`
+                                        : eff.status === "away"
+                                          ? "Away (Tab Hidden)"
+                                          : !tel
+                                            ? "Awaiting Clock-IN"
+                                            : "Offline";
 
                                 const focusTierLabel = !tel
                                   ? "Standby"
@@ -6100,16 +6310,18 @@ export function EmployeePortal() {
                 {/* 1b. Live Browser Activity & WFH Productivity Panel */}
                 {(() => {
                   const nowMs = currentClock.getTime();
-                  const todayKey = formatLocalDate(currentClock);
+                  const todayKey = formatColomboDateIso(currentClock);
                   const activeTel =
                     session?.role === "employee" &&
                     currentViewEmp.id === session.employee.id &&
-                    liveActivityTelemetry
+                    liveActivityTelemetry?.date === todayKey
                       ? liveActivityTelemetry
                       : currentViewEmp.activityTelemetry?.date === todayKey
                         ? currentViewEmp.activityTelemetry
                         : undefined;
                   const effView = computeEffectiveActivityStatus(activeTel, nowMs);
+                  const isClosedView =
+                    activeTel?.trackingState === "closed" || effView.status === "closed";
                   const todayEvents = (activeTel?.recentIdleEvents || []).filter(
                     (ev) => ev.date === todayKey
                   );
@@ -6132,7 +6344,7 @@ export function EmployeePortal() {
                     session?.role === "employee" && currentViewEmp.id === session.employee.id;
 
                   const presenceBadgeStyle =
-                    effView.status === "active"
+                    effView.status === "active" || isClosedView
                       ? "bg-emerald-500/15 text-emerald-700 border-emerald-500/30"
                       : effView.status === "idle"
                         ? "bg-red-500/15 text-red-700 border-red-500/30"
@@ -6143,14 +6355,16 @@ export function EmployeePortal() {
                   const presenceDotStyle =
                     effView.status === "active"
                       ? "bg-emerald-600 animate-pulse"
-                      : effView.status === "idle"
-                        ? "bg-red-600 animate-pulse"
-                        : effView.status === "away"
-                          ? "bg-amber-600"
-                          : "bg-[#71717a]";
+                      : isClosedView
+                        ? "bg-emerald-600"
+                        : effView.status === "idle"
+                          ? "bg-red-600 animate-pulse"
+                          : effView.status === "away"
+                            ? "bg-amber-600"
+                            : "bg-[#71717a]";
 
                   const focusTierLabel = !activeTel
-                    ? "Standby"
+                    ? "Awaiting Clock-IN"
                     : effView.productivityPct >= 85
                       ? "Optimal Focus"
                       : effView.productivityPct >= 65
@@ -6164,6 +6378,9 @@ export function EmployeePortal() {
                       : effView.productivityPct >= 65
                         ? "bg-amber-500/10 text-amber-800 border-amber-500/30"
                         : "bg-red-500/10 text-red-700 border-red-500/30";
+
+                  const supervisorDisplay =
+                    currentViewEmp.supervisorName || "Assigned Supervisor";
 
                   return (
                     <div className="ems-schedule-card-panel mb-5">
@@ -6180,26 +6397,44 @@ export function EmployeePortal() {
                             >
                               <span className={`w-1.5 h-1.5 rounded-full ${presenceDotStyle}`} />
                               <span>
-                                {effView.status === "active"
-                                  ? "Active Now"
-                                  : effView.status === "idle"
-                                    ? `Idle · ${formatDurationCompact(effView.liveIdleSeconds)}`
-                                    : effView.status === "away"
-                                      ? "Away (Tab Hidden)"
-                                      : "Offline"}
+                                {isClosedView
+                                  ? "Shift Closed · Synced"
+                                  : effView.status === "active"
+                                    ? "Active Now"
+                                    : effView.status === "idle"
+                                      ? `Idle · ${formatDurationCompact(effView.liveIdleSeconds)}`
+                                      : effView.status === "away"
+                                        ? "Away (Tab Hidden)"
+                                        : !activeTel
+                                          ? "Awaiting Clock-IN"
+                                          : "Offline"}
                               </span>
                             </span>
                           </div>
                           <p className="text-xs text-[#57564f] m-0">
-                            Live browser session telemetry synced with{" "}
-                            {currentViewEmp.supervisorName || "Assigned Supervisor"} · Automatic check-in after 5 min of inactivity.
+                            {isClosedView
+                              ? `Monitoring closed at checkout · Final WFH report synced to ${supervisorDisplay}.`
+                              : !activeTel
+                                ? "Monitoring starts automatically on Clock-IN and closes & syncs your final WFH productivity report to your supervisor at Clock-OUT."
+                                : `Live browser session telemetry synced with ${supervisorDisplay} · Automatic check-in after 5 min of inactivity.`}
                           </p>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-white border border-[#e6e1d5] text-[#57564f] tabular-nums">
-                            Session Start: <strong className="text-[#17181a]">{formatActivityTime(activeTel?.sessionStartedAt)}</strong>
+                            Checked In:{" "}
+                            <strong className="text-[#17181a]">
+                              {formatActivityTime(activeTel?.shiftCheckedInAt || activeTel?.sessionStartedAt)}
+                            </strong>
                           </span>
+                          {activeTel?.shiftCheckedOutAt && (
+                            <span className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-white border border-[#e6e1d5] text-[#57564f] tabular-nums">
+                              Checked Out:{" "}
+                              <strong className="text-[#17181a]">
+                                {formatActivityTime(activeTel.shiftCheckedOutAt)}
+                              </strong>
+                            </span>
+                          )}
                           <span className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-white border border-[#e6e1d5] text-[#57564f]">
                             Mode: <strong className="text-[#17181a]">{activeTel?.workMode || "Remote"}</strong>
                           </span>
@@ -6221,6 +6456,15 @@ export function EmployeePortal() {
                         </div>
                       </div>
 
+                      {!activeTel && (
+                        <div className="p-3.5 rounded-xl bg-white border border-[#e6e1d5] flex items-center gap-2.5 text-xs text-[#57564f]">
+                          <Clock size={15} className="text-[#ff5a36] shrink-0" />
+                          <span>
+                            Monitoring starts automatically on Clock-IN and closes &amp; syncs your final WFH productivity report to your supervisor at Clock-OUT.
+                          </span>
+                        </div>
+                      )}
+
                       {/* Focus & Engagement Bar Strip */}
                       <div className="p-4 rounded-xl bg-white border border-[rgba(23,24,26,0.10)] space-y-3">
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -6241,15 +6485,19 @@ export function EmployeePortal() {
                             <span>
                               Tracked Session: <strong className="text-[#17181a]">{formatDurationCompact(totalTrackedSec)}</strong>
                             </span>
-                            {isOwnLiveSession && activeTel && (
+                            {activeTel && (
                               <>
                                 <span className="text-[#d4d4d8]">·</span>
                                 <span>
-                                  {effView.status === "active"
-                                    ? "Active monitoring · Idle check-in after 5m inactivity"
-                                    : effView.status === "idle"
-                                      ? `Idle check-in triggered (${formatDurationCompact(effView.liveIdleSeconds)} elapsed)`
-                                      : "Tab away · Return to resume active tracking"}
+                                  {isClosedView
+                                    ? "Shift closed & synced to supervisor"
+                                    : isOwnLiveSession
+                                      ? effView.status === "active"
+                                        ? "Active monitoring · Idle check-in after 5m inactivity"
+                                        : effView.status === "idle"
+                                          ? `Idle check-in triggered (${formatDurationCompact(effView.liveIdleSeconds)} elapsed)`
+                                          : "Tab away · Return to resume active tracking"
+                                      : "Live shift monitoring active"}
                                 </span>
                               </>
                             )}
@@ -6627,11 +6875,19 @@ export function EmployeePortal() {
                               )}
                             </td>
                             <td className="font-mono text-xs text-[#a1a1aa] tabular-nums">
-                              {formatExactShiftDuration(
-                                computeAttendanceWorkedSeconds(rec, currentClock.getTime())
-                              )}
-                              {rec.checkOut === "Active" && (
-                                <span className="ml-1 text-[10px] text-[#ff7a5c]">(Live)</span>
+                              <div>
+                                {formatExactShiftDuration(
+                                  computeAttendanceWorkedSeconds(rec, currentClock.getTime())
+                                )}
+                                {rec.checkOut === "Active" && (
+                                  <span className="ml-1 text-[10px] text-[#ff7a5c]">(Live)</span>
+                                )}
+                              </div>
+                              {rec.telemetrySummary && (
+                                <div className="text-[10.5px] text-emerald-700 font-sans mt-0.5">
+                                  {rec.telemetrySummary.productivityPct}% Focus ·{" "}
+                                  {formatDurationCompact(rec.telemetrySummary.activeSeconds)} active
+                                </div>
                               )}
                             </td>
                             <td>
