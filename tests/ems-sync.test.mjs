@@ -448,4 +448,7 @@ test("employee-portal includes browser interaction tracking, idle popup modal, a
   assert.match(portalSource, /Resume Active Session/);
   assert.match(portalSource, /Remote \/ WFH Browser Activity &amp; Productivity Monitor/);
   assert.match(portalSource, /WFH Inactivity Notice — Immediate Supervisor Visibility/);
+  assert.match(portalSource, /Remote Productivity Telemetry/);
+  assert.match(portalSource, /WFH Focus Score/);
+  assert.match(portalSource, /Zero inactivity alerts recorded today/);
 });
