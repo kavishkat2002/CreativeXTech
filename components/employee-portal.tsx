@@ -3817,8 +3817,8 @@ export function EmployeePortal() {
                                     <DollarSign size={18} />
                                   </div>
                                   <div className="ems-comp-body">
-                                    <span>Monthly Base Stipend:</span>
-                                    <strong className="text-white">LKR 20,000 / Month</strong>
+                                    <span>Performance Bonus:</span>
+                                    <strong className="text-white">LKR 10,000+</strong>
                                   </div>
                                 </div>
                                 <div className="ems-comp-row">
