@@ -39,7 +39,14 @@ export interface LeadPipelineItem {
   channel: "WhatsApp" | "Email" | "LinkedIn" | "Phone" | "Referral";
   corridor: "Sri Lanka SME" | "Australia" | "United Kingdom" | "Global";
   dealValue: string;
-  stage: "New Lead" | "Contacted" | "Demo Booked" | "Proposal Sent" | "Closed Won";
+  stage:
+    | "New Lead"
+    | "Contacted"
+    | "Follow-up Needed"
+    | "Demo Booked"
+    | "Proposal Sent"
+    | "Closed Won"
+    | "Not Interested";
   nextFollowUp: string;
   notes: string;
   assignedBy?: string;

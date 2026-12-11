@@ -250,3 +250,20 @@ test("client sync serializes pushes, keeps pending flag on 502, and discards sta
     globalThis.CustomEvent = originalCustomEvent;
   }
 });
+
+test("pipeline includes Follow-up Needed and Not Interested stages in types, dropdowns, badges, and activeLeads", async () => {
+  const dataSource = await readFile(path.join(root, "lib/employee-data.ts"), "utf8");
+  const portalSource = await readFile(path.join(root, "components/employee-portal.tsx"), "utf8");
+
+  assert.match(dataSource, /\|\s*"Follow-up Needed"/);
+  assert.match(dataSource, /\|\s*"Not Interested"/);
+
+  const followUpOptions = portalSource.match(/<option value="Follow-up Needed">Follow-up Needed<\/option>/g) || [];
+  const notInterestedOptions = portalSource.match(/<option value="Not Interested">Not Interested<\/option>/g) || [];
+  assert.equal(followUpOptions.length, 2, "Expected Follow-up Needed option in both card dropdown and edit modal");
+  assert.equal(notInterestedOptions.length, 2, "Expected Not Interested option in both card dropdown and edit modal");
+
+  assert.match(portalSource, /"Follow-up Needed":\s*"stage-amber"/);
+  assert.match(portalSource, /"Not Interested":\s*"stage-danger"/);
+  assert.match(portalSource, /l\.stage !== "Closed Won" && l\.stage !== "Not Interested"/);
+});

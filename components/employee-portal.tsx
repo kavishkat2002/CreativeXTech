@@ -381,6 +381,7 @@ export function EmployeePortal() {
     const stageFlow: Array<LeadPipelineItem["stage"]> = [
       "New Lead",
       "Contacted",
+      "Follow-up Needed",
       "Demo Booked",
       "Proposal Sent",
       "Closed Won",
@@ -400,7 +401,7 @@ export function EmployeePortal() {
           if (lead.id === leadId) {
             advancedLeadName = lead.clientName;
             const currentIdx = stageFlow.indexOf(lead.stage);
-            const nextIdx = Math.min(stageFlow.length - 1, currentIdx + 1);
+            const nextIdx = currentIdx === -1 ? 0 : Math.min(stageFlow.length - 1, currentIdx + 1);
             nextStageName = stageFlow[nextIdx];
             const dealVal = parseDealValueToLKR(lead.dealValue);
             commissionLKR = Math.round(dealVal * 0.10);
@@ -2033,7 +2034,9 @@ export function EmployeePortal() {
   const pendingDeleteLeads = empLeads.filter(
     (l) => l.approvalStatus === "pending" && l.pendingRequestType === "delete"
   );
-  const activeLeads = empLeads.filter((l) => l.stage !== "Closed Won");
+  const activeLeads = empLeads.filter(
+    (l) => l.stage !== "Closed Won" && l.stage !== "Not Interested"
+  );
 
   const activePipelineValue = activeLeads.reduce(
     (sum, lead) => sum + parseDealValueToLKR(lead.dealValue),
@@ -4001,9 +4004,11 @@ export function EmployeePortal() {
                             const stageColors: Record<string, string> = {
                               "New Lead": "stage-blue",
                               "Contacted": "stage-purple",
+                              "Follow-up Needed": "stage-amber",
                               "Demo Booked": "stage-orange",
                               "Proposal Sent": "stage-amber",
                               "Closed Won": "stage-emerald",
+                              "Not Interested": "stage-danger",
                             };
                             const isPending = lead.approvalStatus === "pending";
                             const isPendingDelete = isPending && lead.pendingRequestType === "delete";
@@ -4180,6 +4185,7 @@ export function EmployeePortal() {
                                       >
                                         <option value="New Lead">New Lead</option>
                                         <option value="Contacted">Contacted</option>
+                                        <option value="Follow-up Needed">Follow-up Needed</option>
                                         <option value="Demo Booked">Demo Booked</option>
                                         <option value="Proposal Sent">Proposal Sent</option>
                                         <option value="Closed Won">
@@ -4189,6 +4195,7 @@ export function EmployeePortal() {
                                               ? "Awaiting Supervisor Approval ⏳"
                                               : "Closed Won (Requires Approval)"}
                                         </option>
+                                        <option value="Not Interested">Not Interested</option>
                                       </select>
                                       <ChevronDown size={13} className="ems-dropdown-arrow" />
                                     </div>
@@ -6064,11 +6071,13 @@ export function EmployeePortal() {
                   >
                     <option value="New Lead">New Lead</option>
                     <option value="Contacted">Contacted</option>
+                    <option value="Follow-up Needed">Follow-up Needed</option>
                     <option value="Demo Booked">Demo Booked</option>
                     <option value="Proposal Sent">Proposal Sent</option>
                     <option value="Closed Won">
                       {isSupervisor ? "Closed Won (Approved 10% Incentive)" : "Closed Won (Requests Supervisor Sign-Off)"}
                     </option>
+                    <option value="Not Interested">Not Interested</option>
                   </select>
                 </div>
               </div>
