@@ -573,3 +573,22 @@ test("closed telemetry stays closed after checkout and portal gates tracking on 
   assert.match(portalSource, /Shift Closed · Synced/);
   assert.match(portalSource, /Awaiting Clock-IN/);
 });
+
+test("Remote Clock IN window is enabled only during 09:00–09:15 AM Colombo time and disabled otherwise", async () => {
+  const { isWithinClockInWindow } = await vite.ssrLoadModule("/lib/employee-data.ts");
+  const portalSource = await readFile(path.join(root, "components/employee-portal.tsx"), "utf8");
+
+  // Colombo is UTC+05:30 -> 09:00:00 Colombo == 03:30:00Z, 09:15:59 Colombo == 03:45:59Z
+  assert.equal(isWithinClockInWindow(new Date("2026-12-11T03:29:59.000Z")), false); // 08:59:59 Colombo
+  assert.equal(isWithinClockInWindow(new Date("2026-12-11T03:30:00.000Z")), true);  // 09:00:00 Colombo
+  assert.equal(isWithinClockInWindow(new Date("2026-12-11T03:37:30.000Z")), true);  // 09:07:30 Colombo
+  assert.equal(isWithinClockInWindow(new Date("2026-12-11T03:45:00.000Z")), true);  // 09:15:00 Colombo
+  assert.equal(isWithinClockInWindow(new Date("2026-12-11T03:45:59.000Z")), true);  // 09:15:59 Colombo
+  assert.equal(isWithinClockInWindow(new Date("2026-12-11T03:46:00.000Z")), false); // 09:16:00 Colombo
+  assert.equal(isWithinClockInWindow(new Date("2026-12-11T15:56:40.000Z")), false); // 21:26:40 Colombo
+
+  assert.match(portalSource, /isWithinClockInWindow/);
+  assert.match(portalSource, /disabled=\{!isClockInWindowOpen\}/);
+  assert.match(portalSource, /Remote Clock IN \(09:00–09:15 AM\)/);
+  assert.match(portalSource, /if \(!isWithinClockInWindow\(now\)\)/);
+});

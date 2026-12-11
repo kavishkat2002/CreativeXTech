@@ -1303,6 +1303,19 @@ export function getColomboTimeParts(date = new Date()): {
   };
 }
 
+export const CLOCK_IN_WINDOW_START_MINUTES = 9 * 60; // 09:00 AM Colombo
+export const CLOCK_IN_WINDOW_END_MINUTES = 9 * 60 + 15; // 09:15 AM Colombo (inclusive through 09:15:59)
+export const CLOCK_IN_WINDOW_LABEL = "09:00 AM – 09:15 AM";
+
+export function isWithinClockInWindow(date = new Date()): boolean {
+  const p = getColomboTimeParts(date);
+  const totalMinutes = p.hours * 60 + p.minutes;
+  return (
+    totalMinutes >= CLOCK_IN_WINDOW_START_MINUTES &&
+    totalMinutes <= CLOCK_IN_WINDOW_END_MINUTES
+  );
+}
+
 export function formatColomboDateIso(date = new Date()): string {
   const p = getColomboTimeParts(date);
   return `${p.year}-${p.month}-${p.day}`;

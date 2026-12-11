@@ -70,6 +70,8 @@ import {
   computeEffectiveActivityStatus,
   pushEmployeeActivityHeartbeat,
   getColomboTimeParts,
+  CLOCK_IN_WINDOW_LABEL,
+  isWithinClockInWindow,
   formatColomboDateIso,
   formatColomboTime,
   computeAttendanceWorkedSeconds,
@@ -1217,6 +1219,12 @@ export function EmployeePortal() {
   const performClockIn = (mode: "Remote" | "Office (Rajagiriya)") => {
     lastLocalActionRef.current = Date.now();
     const now = new Date();
+    if (!isWithinClockInWindow(now)) {
+      showToast(
+        `Clock-IN is only enabled between ${CLOCK_IN_WINDOW_LABEL} (Colombo time).`
+      );
+      return;
+    }
     const nowMs = now.getTime();
     const nowIso = now.toISOString();
     const timeStr = formatColomboTime(now, true);
@@ -1225,8 +1233,7 @@ export function EmployeePortal() {
 
     const isLate =
       colomboParts.hours > 9 ||
-      (colomboParts.hours === 9 && colomboParts.minutes > 15) ||
-      (colomboParts.hours === 9 && colomboParts.minutes === 15 && colomboParts.seconds > 0);
+      (colomboParts.hours === 9 && colomboParts.minutes > 15);
     const punctualityStatus: AttendanceRecord["status"] = isLate ? "late" : "present";
 
     let alreadyActiveCheckIn: string | null = null;
@@ -2813,6 +2820,7 @@ export function EmployeePortal() {
   });
 
   const todayIsoDate = formatLocalDate(currentClock);
+  const isClockInWindowOpen = isWithinClockInWindow(currentClock);
 
   // ── Day-by-Day Task Workflow State & Helpers
   const activeTaskDate = selectedTaskDate === "all" ? "all" : (selectedTaskDate || todayIsoDate);
@@ -3772,11 +3780,25 @@ export function EmployeePortal() {
                       <button
                         type="button"
                         onClick={handleRemoteClockIn}
-                        className="ems-remote-punch-btn clock-in"
-                        title="Mark remote attendance: Clock IN"
+                        disabled={!isClockInWindowOpen}
+                        aria-disabled={!isClockInWindowOpen}
+                        className={`ems-remote-punch-btn clock-in ${
+                          !isClockInWindowOpen
+                            ? "!bg-[#d4d4d8] !border-[#d4d4d8] !text-[#71717a] !cursor-not-allowed !shadow-none"
+                            : ""
+                        }`}
+                        title={
+                          isClockInWindowOpen
+                            ? `Mark remote attendance: Clock IN (${CLOCK_IN_WINDOW_LABEL} Colombo time)`
+                            : `Clock-IN is disabled outside ${CLOCK_IN_WINDOW_LABEL} (Colombo time)`
+                        }
                       >
-                        <LogIn size={13} />
-                        <span>Remote Clock IN</span>
+                        {isClockInWindowOpen ? <LogIn size={13} /> : <Lock size={13} />}
+                        <span suppressHydrationWarning>
+                          {isClockInWindowOpen
+                            ? "Remote Clock IN"
+                            : "Remote Clock IN (09:00–09:15 AM)"}
+                        </span>
                       </button>
                     ) : (
                       <div className="flex items-center gap-2">
@@ -6278,7 +6300,15 @@ export function EmployeePortal() {
                       <select
                         value={clockInModeSelection}
                         onChange={(e) => setClockInModeSelection(e.target.value as any)}
-                        className="bg-white text-xs font-semibold text-[#17181a] border border-[#d9d3c4] rounded-lg px-3 py-2 shadow-2xs focus:outline-none"
+                        disabled={!isClockInWindowOpen}
+                        className={`bg-white text-xs font-semibold text-[#17181a] border border-[#d9d3c4] rounded-lg px-3 py-2 shadow-2xs focus:outline-none ${
+                          !isClockInWindowOpen ? "opacity-50 cursor-not-allowed" : ""
+                        }`}
+                        title={
+                          isClockInWindowOpen
+                            ? "Select work mode before Clock IN"
+                            : `Clock-IN is disabled outside ${CLOCK_IN_WINDOW_LABEL} (Colombo time)`
+                        }
                       >
                         <option value="Remote">Remote</option>
                         <option value="Office (Rajagiriya)">Rajagiriya HQ</option>
@@ -6289,10 +6319,25 @@ export function EmployeePortal() {
                       <button
                         type="button"
                         onClick={() => handleQuickAttendanceCheckIn(clockInModeSelection)}
-                        className="ems-btn-primary py-2 px-4 text-xs font-semibold"
+                        disabled={!isClockInWindowOpen}
+                        aria-disabled={!isClockInWindowOpen}
+                        className={`ems-btn-primary py-2 px-4 text-xs font-semibold ${
+                          !isClockInWindowOpen
+                            ? "!bg-[#d4d4d8] !border-[#d4d4d8] !text-[#71717a] !cursor-not-allowed !shadow-none"
+                            : ""
+                        }`}
+                        title={
+                          isClockInWindowOpen
+                            ? `Clock IN (${CLOCK_IN_WINDOW_LABEL} Colombo time)`
+                            : `Clock-IN is disabled outside ${CLOCK_IN_WINDOW_LABEL} (Colombo time)`
+                        }
                       >
-                        <LogIn size={14} />
-                        <span>Clock IN</span>
+                        {isClockInWindowOpen ? <LogIn size={14} /> : <Lock size={14} />}
+                        <span suppressHydrationWarning>
+                          {isClockInWindowOpen
+                            ? "Clock IN"
+                            : "Clock IN (09:00–09:15 AM)"}
+                        </span>
                       </button>
                     ) : (
                       <button
