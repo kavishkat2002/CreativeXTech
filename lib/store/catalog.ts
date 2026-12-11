@@ -72,7 +72,7 @@ export const STORE_CATEGORIES: StoreCategory[] = [
     shortName: "NFC Cards",
     description:
       "Smart NFC & QR metal, custom PVC, bamboo cards, tap-to-review stands, and team dashboards.",
-    image: "/store/xcard-metal.png",
+    image: "/store/cat-nfc.svg",
     featuredGroup: "nfc",
   },
   {
