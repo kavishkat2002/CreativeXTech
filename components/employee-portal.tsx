@@ -61,6 +61,7 @@ import {
   EmployeeKPI,
   SupervisorReview,
   AttendanceRecord,
+  AttendanceSession,
   ActivityPresenceStatus,
   ActivityIdleEvent,
   EmployeeActivityTelemetry,
@@ -68,6 +69,13 @@ import {
   formatDurationCompact,
   computeEffectiveActivityStatus,
   pushEmployeeActivityHeartbeat,
+  getColomboTimeParts,
+  CLOCK_IN_WINDOW_LABEL,
+  isWithinClockInWindow,
+  formatColomboDateIso,
+  formatColomboTime,
+  computeAttendanceWorkedSeconds,
+  formatExactShiftDuration,
   EMSUserSession,
   LeadPipelineItem,
   DailyChecklistItem,
@@ -1207,140 +1215,328 @@ export function EmployeePortal() {
     return fallbackDate;
   };
 
-  // ── Remote Attendance Clock IN
-  const handleRemoteClockIn = () => {
+  // ── Unified Accurate Colombo Attendance Clock IN / Clock OUT (Multi-Session)
+  const performClockIn = (mode: "Remote" | "Office (Rajagiriya)") => {
     lastLocalActionRef.current = Date.now();
     const now = new Date();
-    const hours24 = String(now.getHours()).padStart(2, "0");
-    const mins = String(now.getMinutes()).padStart(2, "0");
-    const timeStr = `${hours24}:${mins}`;
-    const dateStr = formatLocalDate(now);
+    if (!isWithinClockInWindow(now)) {
+      showToast(
+        `Clock-IN is only enabled between ${CLOCK_IN_WINDOW_LABEL} (Colombo time).`
+      );
+      return;
+    }
+    const nowMs = now.getTime();
+    const nowIso = now.toISOString();
+    const timeStr = formatColomboTime(now, true);
+    const dateStr = formatColomboDateIso(now);
+    const colomboParts = getColomboTimeParts(now);
 
-    const isLate = now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 15);
+    const isLate =
+      colomboParts.hours > 9 ||
+      (colomboParts.hours === 9 && colomboParts.minutes > 15);
     const punctualityStatus: AttendanceRecord["status"] = isLate ? "late" : "present";
+
+    let alreadyActiveCheckIn: string | null = null;
+    let startedTelemetry: EmployeeActivityTelemetry | null = null;
 
     const updated = employees.map((emp) => {
       if (emp.id === currentViewEmp.id) {
         const existing = emp.attendance || [];
-        const hasToday = existing.some((a) => a.date === dateStr);
-        if (hasToday) {
+        const todayRec = existing.find((a) => a.date === dateStr);
+        if (todayRec && todayRec.checkOut === "Active") {
+          alreadyActiveCheckIn = todayRec.checkIn;
+          return emp;
+        }
+
+        const sameDayTel =
+          emp.activityTelemetry?.date === dateStr ? emp.activityTelemetry : undefined;
+        const isTabVisible =
+          typeof document !== "undefined" ? document.visibilityState !== "hidden" : true;
+        const nextTelemetry: EmployeeActivityTelemetry = {
+          date: dateStr,
+          status: isTabVisible ? "active" : "away",
+          trackingState: "monitoring",
+          shiftCheckedInAt: sameDayTel?.shiftCheckedInAt || todayRec?.checkInIso || nowIso,
+          shiftCheckedOutAt: undefined,
+          syncedToSupervisorAt: undefined,
+          sessionStartedAt: sameDayTel?.sessionStartedAt || nowIso,
+          lastInteractionAt: nowIso,
+          lastHeartbeatAt: nowIso,
+          activeSecondsToday: sameDayTel?.activeSecondsToday ?? 0,
+          idleSecondsToday: sameDayTel?.idleSecondsToday ?? 0,
+          tabHiddenSecondsToday: sameDayTel?.tabHiddenSecondsToday ?? 0,
+          interactionCountToday: (sameDayTel?.interactionCountToday ?? 0) + 1,
+          currentIdleSince: undefined,
+          idleAlertsCount: sameDayTel?.idleAlertsCount ?? 0,
+          tabVisible: isTabVisible,
+          workMode: mode,
+          recentIdleEvents: sameDayTel?.recentIdleEvents || [],
+        };
+        startedTelemetry = nextTelemetry;
+
+        if (todayRec) {
+          const baseSessions: AttendanceSession[] =
+            Array.isArray(todayRec.sessions) && todayRec.sessions.length > 0
+              ? [...todayRec.sessions]
+              : todayRec.checkIn && todayRec.checkOut && todayRec.checkOut !== "Active"
+                ? [
+                    {
+                      checkIn: todayRec.checkIn,
+                      checkOut: todayRec.checkOut,
+                      checkInIso: todayRec.checkInIso || nowIso,
+                      checkOutIso: todayRec.checkOutIso || nowIso,
+                      workMode: todayRec.workMode || mode,
+                    },
+                  ]
+                : [];
+          const nextSessions: AttendanceSession[] = [
+            ...baseSessions,
+            {
+              checkIn: timeStr,
+              checkInIso: nowIso,
+              workMode: mode,
+            },
+          ];
           return {
             ...emp,
+            activityTelemetry: nextTelemetry,
             attendance: existing.map((a) =>
               a.date === dateStr
                 ? {
-                  ...a,
-                  checkIn: a.checkIn || timeStr,
-                  checkOut: "Active",
-                  workMode: "Remote" as const,
-                  status: punctualityStatus,
-                }
+                    ...a,
+                    checkIn: a.checkIn || timeStr,
+                    checkInIso: a.checkInIso || nowIso,
+                    checkOut: "Active",
+                    checkOutIso: undefined,
+                    workMode: mode,
+                    sessions: nextSessions,
+                  }
                 : a
             ),
           };
         }
+
         const newRecord: AttendanceRecord = {
           date: dateStr,
           checkIn: timeStr,
+          checkInIso: nowIso,
           checkOut: "Active",
           status: punctualityStatus,
-          workMode: "Remote",
+          workMode: mode,
+          sessions: [
+            {
+              checkIn: timeStr,
+              checkInIso: nowIso,
+              workMode: mode,
+            },
+          ],
+          workedSeconds: 0,
         };
         return {
           ...emp,
+          activityTelemetry: nextTelemetry,
           attendance: [newRecord, ...existing],
         };
       }
       return emp;
     });
 
+    if (alreadyActiveCheckIn) {
+      showToast(`Already clocked in since ${alreadyActiveCheckIn}.`);
+      return;
+    }
+
+    if (startedTelemetry && session?.role === "employee" && currentViewEmp.id === session.employee.id) {
+      lastInteractionMsRef.current = nowMs;
+      lastTickMsRef.current = nowMs;
+      lastHeartbeatSentMsRef.current = nowMs;
+      liveActivityRef.current = startedTelemetry;
+      setLiveActivityTelemetry(startedTelemetry);
+    }
+
     setEmployees(updated);
     saveStoredEmployees(updated, [currentViewEmp.id]);
     const supervisor = currentViewEmp.supervisorName || "Assigned Supervisor";
-    showToast(`Remote Clock-IN verified at ${timeStr}. Real-time notification dispatched to supervisor ${supervisor}.`);
+    showToast(
+      `Clock-IN (${mode}) verified at ${timeStr} Colombo time. Browser activity monitoring started for ${supervisor}.`
+    );
   };
 
-  // ── Remote Attendance Clock OUT
+  // ── Remote Attendance Clock IN
+  const handleRemoteClockIn = () => performClockIn("Remote");
+
+  // ── Attendance Clock OUT (Closes & Syncs WFH Telemetry to Supervisor)
   const handleRemoteClockOut = () => {
     lastLocalActionRef.current = Date.now();
+    showIdleAlertModalRef.current = false;
+    setShowIdleAlertModal(false);
+
     const now = new Date();
-    const hours24 = String(now.getHours()).padStart(2, "0");
-    const mins = String(now.getMinutes()).padStart(2, "0");
-    const timeStr = `${hours24}:${mins}`;
-    const dateStr = formatLocalDate(now);
+    const nowMs = now.getTime();
+    const nowIso = now.toISOString();
+    const timeStr = formatColomboTime(now, true);
+    const dateStr = formatColomboDateIso(now);
+
+    let totalWorkedSec = 0;
+    let finalProductivityPct = 100;
+    let closedTelemetryOut: EmployeeActivityTelemetry | null = null;
 
     const updated = employees.map((emp) => {
       if (emp.id === currentViewEmp.id) {
         const existing = emp.attendance || [];
-        const hasToday = existing.some((a) => a.date === dateStr);
-        if (hasToday) {
+        const todayRec = existing.find((a) => a.date === dateStr);
+        const selfLive =
+          session?.role === "employee" && emp.id === session.employee.id
+            ? liveActivityRef.current
+            : null;
+        const telBase =
+          selfLive && selfLive.date === dateStr
+            ? selfLive
+            : emp.activityTelemetry?.date === dateStr
+              ? emp.activityTelemetry
+              : null;
+
+        const closedEvents = (telBase?.recentIdleEvents || []).map((ev) =>
+          !ev.endedAt
+            ? {
+                ...ev,
+                endedAt: nowIso,
+                durationSeconds: Math.max(
+                  ev.durationSeconds,
+                  Math.floor((nowMs - Date.parse(ev.startedAt)) / 1000)
+                ),
+                reason: ev.reason || "Shift Checked Out",
+                acknowledgedByEmployee: true,
+              }
+            : ev
+        );
+
+        const activeSec = telBase?.activeSecondsToday ?? 0;
+        const idleSec = telBase?.idleSecondsToday ?? 0;
+        const totalTracked = activeSec + idleSec;
+        finalProductivityPct =
+          totalTracked > 0 ? Math.round((activeSec / totalTracked) * 100) : 100;
+
+        const closedTelemetry: EmployeeActivityTelemetry = {
+          date: dateStr,
+          status: "closed",
+          trackingState: "closed",
+          shiftCheckedInAt: telBase?.shiftCheckedInAt || todayRec?.checkInIso || nowIso,
+          shiftCheckedOutAt: nowIso,
+          syncedToSupervisorAt: nowIso,
+          sessionStartedAt: telBase?.sessionStartedAt || todayRec?.checkInIso || nowIso,
+          lastInteractionAt: telBase?.lastInteractionAt || nowIso,
+          lastHeartbeatAt: nowIso,
+          activeSecondsToday: activeSec,
+          idleSecondsToday: idleSec,
+          tabHiddenSecondsToday: telBase?.tabHiddenSecondsToday ?? 0,
+          interactionCountToday: telBase?.interactionCountToday ?? 0,
+          currentIdleSince: undefined,
+          idleAlertsCount: telBase?.idleAlertsCount ?? 0,
+          tabVisible: false,
+          workMode: todayRec?.workMode || telBase?.workMode || "Remote",
+          recentIdleEvents: closedEvents,
+        };
+        closedTelemetryOut = closedTelemetry;
+
+        const telemetrySummary = {
+          activeSeconds: closedTelemetry.activeSecondsToday,
+          idleSeconds: closedTelemetry.idleSecondsToday,
+          tabHiddenSeconds: closedTelemetry.tabHiddenSecondsToday,
+          interactionCount: closedTelemetry.interactionCountToday,
+          idleAlertsCount: closedTelemetry.idleAlertsCount,
+          productivityPct: finalProductivityPct,
+          syncedAt: nowIso,
+        };
+
+        if (todayRec) {
           return {
             ...emp,
-            attendance: existing.map((a) =>
-              a.date === dateStr
-                ? { ...a, checkOut: timeStr, workMode: "Remote" as const }
-                : a
-            ),
+            activityTelemetry: closedTelemetry,
+            attendance: existing.map((a) => {
+              if (a.date !== dateStr) return a;
+              const nextSessions: AttendanceSession[] | undefined =
+                Array.isArray(a.sessions) && a.sessions.length > 0
+                  ? a.sessions.map((s, idx) =>
+                      idx === a.sessions!.length - 1 && !s.checkOutIso
+                        ? { ...s, checkOut: timeStr, checkOutIso: nowIso }
+                        : s
+                    )
+                  : a.checkIn
+                    ? [
+                        {
+                          checkIn: a.checkIn,
+                          checkOut: timeStr,
+                          checkInIso: a.checkInIso || nowIso,
+                          checkOutIso: nowIso,
+                          workMode: a.workMode || "Remote",
+                        },
+                      ]
+                    : undefined;
+              const closedRecord: AttendanceRecord = {
+                ...a,
+                checkOut: timeStr,
+                checkOutIso: nowIso,
+                workMode: a.workMode || "Remote",
+                sessions: nextSessions,
+                telemetrySummary,
+              };
+              totalWorkedSec = computeAttendanceWorkedSeconds(closedRecord, nowMs);
+              return {
+                ...closedRecord,
+                workedSeconds: totalWorkedSec,
+              };
+            }),
           };
         }
+
         const newRecord: AttendanceRecord = {
           date: dateStr,
-          checkIn: "09:00",
+          checkIn: timeStr,
+          checkInIso: nowIso,
           checkOut: timeStr,
+          checkOutIso: nowIso,
           status: "present",
           workMode: "Remote",
+          sessions: [
+            {
+              checkIn: timeStr,
+              checkOut: timeStr,
+              checkInIso: nowIso,
+              checkOutIso: nowIso,
+              workMode: "Remote",
+            },
+          ],
+          workedSeconds: 0,
+          telemetrySummary,
         };
         return {
           ...emp,
+          activityTelemetry: closedTelemetry,
           attendance: [newRecord, ...existing],
         };
       }
       return emp;
     });
 
+    if (closedTelemetryOut) {
+      if (session?.role === "employee" && currentViewEmp.id === session.employee.id) {
+        liveActivityRef.current = closedTelemetryOut;
+        setLiveActivityTelemetry(closedTelemetryOut);
+      }
+      void pushEmployeeActivityHeartbeat(currentViewEmp.id, closedTelemetryOut);
+    }
+
     setEmployees(updated);
     saveStoredEmployees(updated, [currentViewEmp.id]);
     const supervisor = currentViewEmp.supervisorName || "Assigned Supervisor";
-    showToast(`Remote Clock-OUT logged at ${timeStr}. Shift summary dispatched to supervisor ${supervisor}.`);
+    showToast(
+      `Clock-OUT logged at ${timeStr} (Total today: ${formatExactShiftDuration(totalWorkedSec)} · WFH Focus: ${finalProductivityPct}%). Telemetry closed & synced to ${supervisor}.`
+    );
   };
 
   const handleQuickAttendanceCheckIn = (mode: "Remote" | "Office (Rajagiriya)") => {
-    if (mode === "Remote") {
-      handleRemoteClockIn();
-    } else {
-      lastLocalActionRef.current = Date.now();
-      const now = new Date();
-      const hours24 = String(now.getHours()).padStart(2, "0");
-      const mins = String(now.getMinutes()).padStart(2, "0");
-      const timeStr = `${hours24}:${mins}`;
-      const dateStr = formatLocalDate(now);
-      const updated = employees.map((emp) => {
-        if (emp.id === currentViewEmp.id) {
-          const existing = emp.attendance || [];
-          const hasToday = existing.some((a) => a.date === dateStr);
-          if (hasToday) {
-            return {
-              ...emp,
-              attendance: existing.map((a) =>
-                a.date === dateStr ? { ...a, checkOut: timeStr, workMode: mode } : a
-              ),
-            };
-          }
-          return {
-            ...emp,
-            attendance: [
-              { date: dateStr, checkIn: timeStr, checkOut: "Active", status: "present" as const, workMode: mode },
-              ...existing,
-            ],
-          };
-        }
-        return emp;
-      });
-      setEmployees(updated);
-      saveStoredEmployees(updated, [currentViewEmp.id]);
-      const supervisor = currentViewEmp.supervisorName || "Assigned Supervisor";
-      showToast(`Clock-IN (${mode}) verified at ${timeStr}. Dispatched to supervisor ${supervisor}.`);
-    }
+    performClockIn(mode);
   };
 
   useEffect(() => {
@@ -1443,7 +1639,7 @@ export function EmployeePortal() {
                 .replace(/^Kavishka\s*(T\.|Thilakarathna)?$/gi, "")
                 .trim();
 
-            const todayKey = formatLocalDate(new Date());
+            const todayKey = formatColomboDateIso(new Date());
             const preservedTelemetry =
               sessionRef.current?.role === "employee" &&
               e.id === sessionRef.current.employee.id &&
@@ -1702,7 +1898,11 @@ export function EmployeePortal() {
   };
 
   const handleLogout = () => {
-    if (session?.role === "employee" && liveActivityRef.current) {
+    if (
+      session?.role === "employee" &&
+      liveActivityRef.current &&
+      liveActivityRef.current.trackingState !== "closed"
+    ) {
       void pushEmployeeActivityHeartbeat(session.employee.id, {
         ...liveActivityRef.current,
         status: "offline",
@@ -2243,21 +2443,53 @@ export function EmployeePortal() {
     showToast("Active WFH session resumed. Assigned supervisor status updated.");
   };
 
-  // ── Employee Browser Interaction & WFH Activity Telemetry Engine
+  // ── Logged-in Employee Active Shift Check-In State (Gates WFH Telemetry)
+  const selfSessionEmployee = useMemo(
+    () => (session ? employees.find((e) => e.id === session.employee.id) : undefined),
+    [employees, session]
+  );
+  const selfTodayColomboDate = formatColomboDateIso(currentClock);
+  const selfTodayAttendance = selfSessionEmployee?.attendance?.find(
+    (a) => a.date === selfTodayColomboDate
+  );
+  const isSessionEmployeeClockedIn = Boolean(
+    session?.role === "employee" &&
+      selfTodayAttendance &&
+      (selfTodayAttendance.checkOut === "Active" ||
+        !selfTodayAttendance.checkOut ||
+        selfTodayAttendance.checkOut === "")
+  );
+
+  // ── Employee Browser Interaction & WFH Activity Telemetry Engine (Strict Clock-IN -> Clock-OUT)
   useEffect(() => {
     if (!mounted || !session || session.role !== "employee") {
       return;
     }
 
     const empId = session.employee.id;
+    const todayKey = formatColomboDateIso(new Date());
+
+    if (!isSessionEmployeeClockedIn) {
+      showIdleAlertModalRef.current = false;
+      setShowIdleAlertModal(false);
+      const storedSelfTel =
+        selfSessionEmployee?.activityTelemetry?.date === todayKey
+          ? selfSessionEmployee.activityTelemetry
+          : liveActivityRef.current?.date === todayKey
+            ? liveActivityRef.current
+            : null;
+      liveActivityRef.current = storedSelfTel;
+      setLiveActivityTelemetry(storedSelfTel);
+      return;
+    }
+
     const nowMsInit = Date.now();
     const nowIsoInit = new Date(nowMsInit).toISOString();
-    const todayKey = formatLocalDate(new Date(nowMsInit));
 
     const storedEmp = getStoredEmployees().find((e) => e.id === empId);
     const todayAtt = storedEmp?.attendance?.find((a) => a.date === todayKey);
     const activeWorkMode = todayAtt?.workMode || "Remote";
-    const prevTel = storedEmp?.activityTelemetry;
+    const prevTel = storedEmp?.activityTelemetry || liveActivityRef.current;
     const sameDay = prevTel && prevTel.date === todayKey;
 
     const initialTelemetry: EmployeeActivityTelemetry = {
@@ -2266,6 +2498,11 @@ export function EmployeePortal() {
         typeof document !== "undefined" && document.visibilityState === "hidden"
           ? "away"
           : "active",
+      trackingState: "monitoring",
+      shiftCheckedInAt:
+        (sameDay ? prevTel.shiftCheckedInAt : undefined) || todayAtt?.checkInIso || nowIsoInit,
+      shiftCheckedOutAt: undefined,
+      syncedToSupervisorAt: undefined,
       sessionStartedAt: sameDay ? prevTel.sessionStartedAt : nowIsoInit,
       lastInteractionAt: nowIsoInit,
       lastHeartbeatAt: nowIsoInit,
@@ -2312,11 +2549,12 @@ export function EmployeePortal() {
       lastInteractionMsRef.current = nowMs;
 
       const cur = liveActivityRef.current;
-      if (!cur) return;
+      if (!cur || cur.trackingState === "closed") return;
       const wasAway = cur.status === "away";
       const nowIso = new Date(nowMs).toISOString();
       const next: EmployeeActivityTelemetry = {
         ...cur,
+        trackingState: "monitoring",
         status: "active",
         tabVisible: true,
         lastInteractionAt: nowIso,
@@ -2328,7 +2566,7 @@ export function EmployeePortal() {
 
     const handleVisibilityOrFocus = () => {
       const cur = liveActivityRef.current;
-      if (!cur) return;
+      if (!cur || cur.trackingState === "closed") return;
       const isVisible =
         typeof document !== "undefined" ? document.visibilityState !== "hidden" : true;
       const nowMs = Date.now();
@@ -2338,6 +2576,7 @@ export function EmployeePortal() {
         syncStateAndMaybePush(
           {
             ...cur,
+            trackingState: "monitoring",
             status: "away",
             tabVisible: false,
             lastHeartbeatAt: nowIso,
@@ -2349,6 +2588,7 @@ export function EmployeePortal() {
         syncStateAndMaybePush(
           {
             ...cur,
+            trackingState: "monitoring",
             status: "active",
             tabVisible: true,
             lastInteractionAt: nowIso,
@@ -2357,24 +2597,25 @@ export function EmployeePortal() {
           true
         );
       } else if (cur.tabVisible !== isVisible) {
-        syncStateAndMaybePush({ ...cur, tabVisible: isVisible }, false);
+        syncStateAndMaybePush({ ...cur, trackingState: "monitoring", tabVisible: isVisible }, false);
       }
     };
 
     const tickInterval = setInterval(() => {
       const cur = liveActivityRef.current;
-      if (!cur) return;
+      if (!cur || cur.trackingState === "closed") return;
       const nowMs = Date.now();
       const nowIso = new Date(nowMs).toISOString();
       const deltaSec = Math.min(3600, Math.max(1, Math.round((nowMs - lastTickMsRef.current) / 1000)));
       lastTickMsRef.current = nowMs;
 
-      const todayNow = formatLocalDate(new Date(nowMs));
+      const todayNow = formatColomboDateIso(new Date(nowMs));
       const base: EmployeeActivityTelemetry =
         cur.date !== todayNow
           ? {
               ...cur,
               date: todayNow,
+              trackingState: "monitoring",
               sessionStartedAt: nowIso,
               activeSecondsToday: 0,
               idleSecondsToday: 0,
@@ -2384,7 +2625,7 @@ export function EmployeePortal() {
               currentIdleSince: undefined,
               recentIdleEvents: [],
             }
-          : cur;
+          : { ...cur, trackingState: "monitoring" };
 
       const isTabVisible =
         typeof document !== "undefined" ? document.visibilityState !== "hidden" : true;
@@ -2425,6 +2666,7 @@ export function EmployeePortal() {
 
         const next: EmployeeActivityTelemetry = {
           ...base,
+          trackingState: "monitoring",
           status: "idle",
           tabVisible: isTabVisible,
           lastHeartbeatAt: nowIso,
@@ -2457,6 +2699,7 @@ export function EmployeePortal() {
         syncStateAndMaybePush(
           {
             ...base,
+            trackingState: "monitoring",
             status: "away",
             tabVisible: false,
             lastHeartbeatAt: nowIso,
@@ -2469,6 +2712,7 @@ export function EmployeePortal() {
         syncStateAndMaybePush(
           {
             ...base,
+            trackingState: "monitoring",
             status: "active",
             tabVisible: true,
             lastHeartbeatAt: nowIso,
@@ -2482,9 +2726,10 @@ export function EmployeePortal() {
 
     const handlePageHide = () => {
       const cur = liveActivityRef.current;
-      if (cur) {
+      if (cur && cur.trackingState !== "closed") {
         void pushEmployeeActivityHeartbeat(empId, {
           ...cur,
+          trackingState: "monitoring",
           status: "offline",
           tabVisible: false,
           lastHeartbeatAt: new Date().toISOString(),
@@ -2519,7 +2764,7 @@ export function EmployeePortal() {
       window.removeEventListener("blur", handleVisibilityOrFocus);
       window.removeEventListener("pagehide", handlePageHide);
     };
-  }, [mounted, session?.employee.id, session?.role]);
+  }, [mounted, session?.employee.id, session?.role, isSessionEmployeeClockedIn]);
 
   // ── Supervised Employees & Real-Time Supervisor Inactivity Alerts
   const supervisedEmployees = useMemo(() => {
@@ -2575,6 +2820,7 @@ export function EmployeePortal() {
   });
 
   const todayIsoDate = formatLocalDate(currentClock);
+  const isClockInWindowOpen = isWithinClockInWindow(currentClock);
 
   // ── Day-by-Day Task Workflow State & Helpers
   const activeTaskDate = selectedTaskDate === "all" ? "all" : (selectedTaskDate || todayIsoDate);
@@ -2717,25 +2963,11 @@ export function EmployeePortal() {
     return list;
   }, [currentViewEmp?.attendance, attendanceFilter]);
 
-  // Helper to parse time string ("08:58 AM", "09:00", "06:02 PM", "18:00") into minutes of day
-  const parseTimeToMinutes = (tStr?: string): number => {
-    if (!tStr) return 0;
-    const clean = tStr.trim();
-    const isPM = clean.toUpperCase().includes("PM");
-    const isAM = clean.toUpperCase().includes("AM");
-    const match = clean.match(/(\d+):(\d+)/);
-    if (!match) return 540;
-    let h = parseInt(match[1], 10);
-    const m = parseInt(match[2], 10);
-    if (isPM && h < 12) h += 12;
-    if (isAM && h === 12) h = 0;
-    return h * 60 + m;
-  };
-
   // Real-time synchronization of weekly schedule, hours, and attendance
   const weekData = useMemo(() => {
     const dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
     const now = currentClock;
+    const nowMs = now.getTime();
     const currentDayOfWeek = now.getDay(); // 0: Sun, 1: Mon, ... 4: Thu, 5: Fri, 6: Sat
     const diffToMon = (currentDayOfWeek === 0 ? -6 : 1) - currentDayOfWeek;
     const mondayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
@@ -2744,7 +2976,7 @@ export function EmployeePortal() {
     const empAttendance = currentViewEmp?.attendance || [];
     const todayIso = formatLocalDate(now);
 
-    let totalMinutesWorked = 0;
+    let totalSecondsWorked = 0;
     let completedShiftsCount = 0;
     let onTimeCount = 0;
     let tardiesCount = 0;
@@ -2761,6 +2993,8 @@ export function EmployeePortal() {
 
       let mode: "Remote" | "Rajagiriya HQ" = index === 2 ? "Rajagiriya HQ" : "Remote";
       let statusText = "Scheduled (09:00 – 18:00)";
+      let timeWindowText = "09:00 – 18:00";
+      let workedSeconds = 0;
       let shiftDurationHours = 0;
       let isActiveNow = false;
       let isCompleted = false;
@@ -2769,24 +3003,20 @@ export function EmployeePortal() {
         if (todayAttendance) {
           record = todayAttendance;
           mode = (todayAttendance.workMode && todayAttendance.workMode.includes("Office")) ? "Rajagiriya HQ" : "Remote";
+          workedSeconds = computeAttendanceWorkedSeconds(todayAttendance, nowMs);
+          shiftDurationHours = Math.round((workedSeconds / 3600) * 100) / 100;
+          totalSecondsWorked += workedSeconds;
+
           if (isCurrentlyClockedIn) {
             isActiveNow = true;
-            const checkInMin = parseTimeToMinutes(todayAttendance.checkIn || "09:00");
-            const curMin = now.getHours() * 60 + now.getMinutes();
-            const elapsed = Math.max(0, curMin - checkInMin);
-            shiftDurationHours = Math.round((elapsed / 60) * 10) / 10;
-            statusText = `Shift Active (${shiftDurationHours.toFixed(1)}h)`;
-            totalMinutesWorked += elapsed;
+            timeWindowText = `${todayAttendance.checkIn} – Active`;
+            statusText = `Shift Active · ${formatExactShiftDuration(workedSeconds)}`;
             if (todayAttendance.status === "late") tardiesCount += 1;
             else onTimeCount += 1;
           } else if (todayAttendance.checkOut && todayAttendance.checkOut !== "Active") {
             isCompleted = true;
-            const checkInMin = parseTimeToMinutes(todayAttendance.checkIn);
-            const checkOutMin = parseTimeToMinutes(todayAttendance.checkOut);
-            const duration = Math.max(0, checkOutMin - checkInMin);
-            shiftDurationHours = Math.round((duration / 60) * 10) / 10;
-            statusText = `Completed (${shiftDurationHours.toFixed(1)}h)`;
-            totalMinutesWorked += shiftDurationHours * 60;
+            timeWindowText = `${todayAttendance.checkIn} – ${todayAttendance.checkOut}`;
+            statusText = `Completed · ${formatExactShiftDuration(workedSeconds)}`;
             completedShiftsCount += 1;
             if (todayAttendance.status === "late") tardiesCount += 1;
             else onTimeCount += 1;
@@ -2796,19 +3026,19 @@ export function EmployeePortal() {
         }
       } else if (record) {
         mode = (record.workMode && record.workMode.includes("Office")) ? "Rajagiriya HQ" : "Remote";
+        workedSeconds = computeAttendanceWorkedSeconds(record, nowMs);
+        shiftDurationHours = Math.round((workedSeconds / 3600) * 100) / 100;
+
         if (record.checkOut && record.checkOut !== "Active") {
           isCompleted = true;
-          const checkInMin = parseTimeToMinutes(record.checkIn);
-          const checkOutMin = parseTimeToMinutes(record.checkOut);
-          const duration = Math.max(0, checkOutMin - checkInMin);
-          shiftDurationHours = Math.round((duration / 60) * 10) / 10;
-          if (shiftDurationHours <= 0) shiftDurationHours = 9.0;
-          statusText = `Completed (${shiftDurationHours.toFixed(1)}h)`;
-          totalMinutesWorked += shiftDurationHours * 60;
+          timeWindowText = `${record.checkIn} – ${record.checkOut}`;
+          statusText = `Completed · ${formatExactShiftDuration(workedSeconds)}`;
+          totalSecondsWorked += workedSeconds;
           completedShiftsCount += 1;
           if (record.status === "late") tardiesCount += 1;
           else onTimeCount += 1;
         } else {
+          timeWindowText = `In: ${record.checkIn || "09:00"}`;
           statusText = `Logged (${record.checkIn || "09:00"})`;
         }
       } else if (isPast) {
@@ -2825,6 +3055,9 @@ export function EmployeePortal() {
         isFuture,
         mode,
         statusText,
+        timeWindowText,
+        workedSeconds,
+        sessionCount: record?.sessions?.length || (record ? 1 : 0),
         hours: shiftDurationHours,
         isActiveNow,
         isCompleted,
@@ -2832,7 +3065,7 @@ export function EmployeePortal() {
       };
     });
 
-    const totalHours = Math.round((totalMinutesWorked / 60) * 10) / 10;
+    const totalHours = Math.round((totalSecondsWorked / 3600) * 100) / 100;
     const totalActiveDays = completedShiftsCount + (isCurrentlyClockedIn ? 1 : 0);
     const punctualityRate = totalActiveDays > 0
       ? Math.round((onTimeCount / totalActiveDays) * 100)
@@ -2841,6 +3074,7 @@ export function EmployeePortal() {
     return {
       days,
       totalHours,
+      totalSecondsWorked,
       punctualityRate,
       tardiesCount,
     };
@@ -3472,60 +3706,109 @@ export function EmployeePortal() {
                   </div>
 
                   <div className="ems-clock24-right">
-                    {session?.role === "employee" && liveActivityTelemetry && (() => {
-                      const effSelf = computeEffectiveActivityStatus(
-                        liveActivityTelemetry,
-                        currentClock.getTime()
-                      );
-                      const statusPillClass =
-                        effSelf.status === "active"
-                          ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
-                          : effSelf.status === "idle"
-                            ? "bg-red-500/10 text-red-700 border-red-500/30"
-                            : "bg-amber-500/10 text-amber-700 border-amber-500/30";
-                      return (
-                        <div className="flex items-center gap-2 mr-1">
-                          <span
-                            className={`text-[11px] font-semibold px-2.5 py-1 rounded-md border flex items-center gap-1.5 tabular-nums ${statusPillClass}`}
-                            title="Live WFH Browser Interaction & Activity Tracker"
-                          >
-                            <Activity size={12} />
-                            <span>
-                              {effSelf.status === "active"
-                                ? `Active · ${formatDurationCompact(liveActivityTelemetry.activeSecondsToday)}`
-                                : effSelf.status === "idle"
-                                  ? `Idle · ${formatDurationCompact(effSelf.liveIdleSeconds)}`
-                                  : `Away · ${formatDurationCompact(liveActivityTelemetry.activeSecondsToday)}`}
-                            </span>
-                          </span>
-                          {notifPermission === "default" && (
-                            <button
-                              type="button"
-                              onClick={handleRequestDesktopNotifications}
-                              className="text-[11px] font-medium px-2 py-1 rounded-md bg-white border border-[#e6e1d5] text-[#57564f] hover:text-[#17181a] flex items-center gap-1"
-                              title="Enable browser desktop popup alerts for inactivity notifications"
+                    {session?.role === "employee" && (() => {
+                      const effSelf = liveActivityTelemetry
+                        ? computeEffectiveActivityStatus(
+                            liveActivityTelemetry,
+                            currentClock.getTime()
+                          )
+                        : null;
+                      const isClosedSelf =
+                        liveActivityTelemetry?.trackingState === "closed" ||
+                        effSelf?.status === "closed";
+
+                      if (isSessionEmployeeClockedIn && liveActivityTelemetry && effSelf) {
+                        const statusPillClass =
+                          effSelf.status === "active"
+                            ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
+                            : effSelf.status === "idle"
+                              ? "bg-red-500/10 text-red-700 border-red-500/30"
+                              : "bg-amber-500/10 text-amber-700 border-amber-500/30";
+                        return (
+                          <div className="flex items-center gap-2 mr-1">
+                            <span
+                              className={`text-[11px] font-semibold px-2.5 py-1 rounded-md border flex items-center gap-1.5 tabular-nums ${statusPillClass}`}
+                              title="Live WFH Browser Interaction & Activity Tracker"
                             >
-                              <Bell size={11} />
-                              <span>Enable Alerts</span>
-                            </button>
-                          )}
-                        </div>
+                              <Activity size={12} />
+                              <span>
+                                {effSelf.status === "active"
+                                  ? `Active · ${formatDurationCompact(liveActivityTelemetry.activeSecondsToday)}`
+                                  : effSelf.status === "idle"
+                                    ? `Idle · ${formatDurationCompact(effSelf.liveIdleSeconds)}`
+                                    : `Away · ${formatDurationCompact(liveActivityTelemetry.activeSecondsToday)}`}
+                              </span>
+                            </span>
+                            {notifPermission === "default" && (
+                              <button
+                                type="button"
+                                onClick={handleRequestDesktopNotifications}
+                                className="text-[11px] font-medium px-2 py-1 rounded-md bg-white border border-[#e6e1d5] text-[#57564f] hover:text-[#17181a] flex items-center gap-1"
+                                title="Enable browser desktop popup alerts for inactivity notifications"
+                              >
+                                <Bell size={11} />
+                                <span>Enable Alerts</span>
+                              </button>
+                            )}
+                          </div>
+                        );
+                      }
+
+                      if (isClosedSelf && effSelf) {
+                        return (
+                          <span
+                            className="text-[11px] font-semibold px-2.5 py-1 rounded-md border bg-emerald-500/10 text-emerald-700 border-emerald-500/30 flex items-center gap-1.5 mr-1 tabular-nums"
+                            title="Shift closed & final WFH telemetry synced to supervisor"
+                          >
+                            <CheckCircle2 size={12} />
+                            <span>Shift Closed · Synced ({effSelf.productivityPct}%)</span>
+                          </span>
+                        );
+                      }
+
+                      return (
+                        <span
+                          className="text-[11px] font-medium px-2.5 py-1 rounded-md border bg-white border-[#e6e1d5] text-[#57564f] flex items-center gap-1.5 mr-1"
+                          title="Activity monitoring begins automatically when you Clock IN"
+                        >
+                          <Clock size={12} />
+                          <span>Telemetry Standby · Clock IN to Track</span>
+                        </span>
                       );
                     })()}
                     {!isCurrentlyClockedIn ? (
                       <button
                         type="button"
                         onClick={handleRemoteClockIn}
-                        className="ems-remote-punch-btn clock-in"
-                        title="Mark remote attendance: Clock IN"
+                        disabled={!isClockInWindowOpen}
+                        aria-disabled={!isClockInWindowOpen}
+                        className={`ems-remote-punch-btn clock-in ${
+                          !isClockInWindowOpen
+                            ? "!bg-[#d4d4d8] !border-[#d4d4d8] !text-[#71717a] !cursor-not-allowed !shadow-none"
+                            : ""
+                        }`}
+                        title={
+                          isClockInWindowOpen
+                            ? `Mark remote attendance: Clock IN (${CLOCK_IN_WINDOW_LABEL} Colombo time)`
+                            : `Clock-IN is disabled outside ${CLOCK_IN_WINDOW_LABEL} (Colombo time)`
+                        }
                       >
-                        <LogIn size={13} />
-                        <span>Remote Clock IN</span>
+                        {isClockInWindowOpen ? <LogIn size={13} /> : <Lock size={13} />}
+                        <span suppressHydrationWarning>
+                          {isClockInWindowOpen
+                            ? "Remote Clock IN"
+                            : "Remote Clock IN (09:00–09:15 AM)"}
+                        </span>
                       </button>
                     ) : (
                       <div className="flex items-center gap-2">
-                        <span className="ems-shift-badge-active">
-                          <span>Remote Active ({todayAttendance?.checkIn})</span>
+                        <span className="ems-shift-badge-active tabular-nums">
+                          <span>
+                            Remote Active · In: {todayAttendance?.checkIn} ·{" "}
+                            {formatExactShiftDuration(
+                              computeAttendanceWorkedSeconds(todayAttendance, currentClock.getTime())
+                            )}
+                          </span>
                         </span>
                         <button
                           type="button"
@@ -3621,7 +3904,7 @@ export function EmployeePortal() {
                     {/* 1b. Supervisor WFH Browser Activity & Inactivity Monitor */}
                     {supervisedEmployees.length > 0 && (() => {
                       const nowMs = currentClock.getTime();
-                      const todayKey = formatLocalDate(currentClock);
+                      const todayKey = formatColomboDateIso(currentClock);
                       const supervisedTelemetry = supervisedEmployees.map((emp) => {
                         const tel = emp.activityTelemetry?.date === todayKey ? emp.activityTelemetry : undefined;
                         const eff = computeEffectiveActivityStatus(tel, nowMs);
@@ -3668,7 +3951,8 @@ export function EmployeePortal() {
                           <div className="ems-card">
                             <div className="ems-pipeline-header">
                               <div className="ems-pipeline-header-info">
-                                <div className="flex items-center gap-2 flex-wrap">
+                                <span className="ems-section-kicker">Supervisor Presence Telemetry</span>
+                                <div className="flex items-center gap-2 flex-wrap mt-0.5">
                                   <Monitor size={16} className="text-[#ff5a36]" />
                                   <h3 className="ems-subview-title">
                                     Remote / WFH Browser Activity &amp; Productivity Monitor
@@ -3679,7 +3963,7 @@ export function EmployeePortal() {
                                   Tracks logged-in browser interaction, active browsing time, idle alerts (5m+ threshold), and WFH focus ratio for assigned staff.
                                 </p>
                               </div>
-                              {notifPermission === "default" && (
+                              {notifPermission === "default" ? (
                                 <button
                                   type="button"
                                   onClick={handleRequestDesktopNotifications}
@@ -3688,22 +3972,34 @@ export function EmployeePortal() {
                                   <Bell size={13} />
                                   <span>Enable Desktop Alerts</span>
                                 </button>
-                              )}
+                              ) : notifPermission === "granted" ? (
+                                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full border bg-emerald-500/10 text-emerald-700 border-emerald-500/30 flex items-center gap-1.5">
+                                  <Bell size={12} />
+                                  <span>Desktop Alerts Active</span>
+                                </span>
+                              ) : null}
                             </div>
 
                             <div className="space-y-3 mt-3">
                               {supervisedTelemetry.map(({ emp, tel, eff }) => {
                                 const activeSec = tel?.activeSecondsToday ?? 0;
                                 const idleSec = tel?.idleSecondsToday ?? 0;
-                                const totalSec = activeSec + idleSec;
-                                const activeBarPct =
-                                  totalSec > 0 ? Math.round((activeSec / totalSec) * 100) : 100;
+                                const tabHiddenSec = tel?.tabHiddenSecondsToday ?? 0;
+                                const awayBarSec = Math.min(idleSec, tabHiddenSec);
+                                const pureIdleBarSec = Math.max(0, idleSec - awayBarSec);
+                                const totalBarSec = activeSec + awayBarSec + pureIdleBarSec;
+                                const activePct =
+                                  totalBarSec > 0 ? Math.round((activeSec / totalBarSec) * 100) : 0;
+                                const awayPct =
+                                  totalBarSec > 0 ? Math.round((awayBarSec / totalBarSec) * 100) : 0;
+                                const pureIdlePct =
+                                  totalBarSec > 0 ? Math.max(0, 100 - activePct - awayPct) : 0;
                                 const todayIncidents = (tel?.recentIdleEvents || []).filter(
                                   (ev) => ev.date === todayKey
                                 );
 
                                 const badgeStyle =
-                                  eff.status === "active"
+                                  eff.status === "active" || eff.status === "closed"
                                     ? "bg-emerald-500/15 text-emerald-700 border-emerald-500/30"
                                     : eff.status === "idle"
                                       ? "bg-red-500/15 text-red-700 border-red-500/30"
@@ -3711,14 +4007,44 @@ export function EmployeePortal() {
                                         ? "bg-amber-500/15 text-amber-800 border-amber-500/30"
                                         : "bg-[#f4f4f5] text-[#57564f] border-[#d4d4d8]";
 
+                                const dotStyle =
+                                  eff.status === "active"
+                                    ? "bg-emerald-600 animate-pulse"
+                                    : eff.status === "closed"
+                                      ? "bg-emerald-600"
+                                      : eff.status === "idle"
+                                        ? "bg-red-600 animate-pulse"
+                                        : eff.status === "away"
+                                          ? "bg-amber-600"
+                                          : "bg-[#71717a]";
+
                                 const badgeLabel =
                                   eff.status === "active"
                                     ? "Active Now"
-                                    : eff.status === "idle"
-                                      ? `Idle · ${formatDurationCompact(eff.liveIdleSeconds)}`
-                                      : eff.status === "away"
-                                        ? "Away (Tab Hidden)"
-                                        : "Offline";
+                                    : eff.status === "closed"
+                                      ? `Shift Closed · Synced${tel?.shiftCheckedOutAt ? ` · Out ${formatActivityTime(tel.shiftCheckedOutAt)}` : ""}`
+                                      : eff.status === "idle"
+                                        ? `Idle · ${formatDurationCompact(eff.liveIdleSeconds)}`
+                                        : eff.status === "away"
+                                          ? "Away (Tab Hidden)"
+                                          : !tel
+                                            ? "Awaiting Clock-IN"
+                                            : "Offline";
+
+                                const focusTierLabel = !tel
+                                  ? "Standby"
+                                  : eff.productivityPct >= 85
+                                    ? "Optimal"
+                                    : eff.productivityPct >= 65
+                                      ? "Moderate"
+                                      : "Needs Attention";
+                                const focusTierClass = !tel
+                                  ? "bg-[#f4f4f5] text-[#57564f] border-[#d4d4d8]"
+                                  : eff.productivityPct >= 85
+                                    ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
+                                    : eff.productivityPct >= 65
+                                      ? "bg-amber-500/10 text-amber-800 border-amber-500/30"
+                                      : "bg-red-500/10 text-red-700 border-red-500/30";
 
                                 return (
                                   <div
@@ -3736,12 +4062,18 @@ export function EmployeePortal() {
                                         <span className="text-[11px] px-2 py-0.5 rounded bg-white border border-[#e6e1d5] text-[#57564f]">
                                           {tel?.workMode || "Remote"}
                                         </span>
+                                        <span
+                                          className={`text-[10.5px] font-semibold px-2 py-0.5 rounded-full border ${focusTierClass}`}
+                                        >
+                                          {focusTierLabel}
+                                        </span>
                                       </div>
                                       <div className="flex items-center gap-2">
                                         <span
-                                          className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border tabular-nums ${badgeStyle}`}
+                                          className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border tabular-nums inline-flex items-center gap-1.5 ${badgeStyle}`}
                                         >
-                                          {badgeLabel}
+                                          <span className={`w-1.5 h-1.5 rounded-full ${dotStyle}`} />
+                                          <span>{badgeLabel}</span>
                                         </span>
                                         <button
                                           type="button"
@@ -3797,23 +4129,49 @@ export function EmployeePortal() {
                                     </div>
 
                                     {tel && (
-                                      <div className="space-y-1">
-                                        <div className="flex items-center justify-between text-[11px] text-[#57564f]">
-                                          <span>Active vs. Idle Ratio Today</span>
+                                      <div className="space-y-1.5">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57564f]">
+                                          <span className="font-medium">Active / Away / Idle Breakdown</span>
                                           <span className="tabular-nums">
                                             {tel.interactionCountToday.toLocaleString()} interactions · Session start {formatActivityTime(tel.sessionStartedAt)}
                                           </span>
                                         </div>
-                                        <div className="h-2 w-full rounded-full bg-[#e6e1d5] overflow-hidden">
-                                          <div
-                                            className="h-full bg-emerald-600 transition-all"
-                                            style={{ width: `${activeBarPct}%` }}
-                                          />
+                                        <div className="h-2 w-full rounded-full bg-[#e6e1d5] overflow-hidden flex">
+                                          {totalBarSec > 0 && (
+                                            <>
+                                              <div
+                                                className="h-full bg-[#15803d] transition-all"
+                                                style={{ width: `${activePct}%` }}
+                                              />
+                                              <div
+                                                className="h-full bg-[#d97706] transition-all"
+                                                style={{ width: `${awayPct}%` }}
+                                              />
+                                              <div
+                                                className="h-full bg-[#dc2626] transition-all"
+                                                style={{ width: `${pureIdlePct}%` }}
+                                              />
+                                            </>
+                                          )}
+                                        </div>
+                                        <div className="flex flex-wrap items-center gap-4 text-[10.5px] text-[#57564f] tabular-nums">
+                                          <span className="inline-flex items-center gap-1.5">
+                                            <span className="w-2 h-2 rounded-full bg-[#15803d]" />
+                                            Active: <strong className="text-[#17181a]">{formatDurationCompact(activeSec)}</strong>
+                                          </span>
+                                          <span className="inline-flex items-center gap-1.5">
+                                            <span className="w-2 h-2 rounded-full bg-[#d97706]" />
+                                            Tab Away: <strong className="text-[#17181a]">{formatDurationCompact(awayBarSec)}</strong>
+                                          </span>
+                                          <span className="inline-flex items-center gap-1.5">
+                                            <span className="w-2 h-2 rounded-full bg-[#dc2626]" />
+                                            Pure Idle: <strong className="text-[#17181a]">{formatDurationCompact(pureIdleBarSec)}</strong>
+                                          </span>
                                         </div>
                                       </div>
                                     )}
 
-                                    {todayIncidents.length > 0 && (
+                                    {todayIncidents.length > 0 ? (
                                       <div className="pt-2 border-t border-[#e6e1d5] space-y-1.5">
                                         <div className="text-[11px] font-semibold uppercase tracking-wider text-[#57564f]">
                                           Today&apos;s Inactivity Incident Log ({todayIncidents.length})
@@ -3824,13 +4182,24 @@ export function EmployeePortal() {
                                               key={ev.id}
                                               className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] bg-white px-2.5 py-1.5 rounded border border-[#e6e1d5]"
                                             >
-                                              <span className="font-mono text-[#17181a]">
-                                                {formatActivityTime(ev.startedAt)} &rarr;{" "}
-                                                {ev.endedAt ? formatActivityTime(ev.endedAt) : "Ongoing"}
-                                              </span>
+                                              <div className="flex items-center gap-2">
+                                                <span
+                                                  className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
+                                                    ev.endedAt
+                                                      ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
+                                                      : "bg-red-500/10 text-red-700 border-red-500/30"
+                                                  }`}
+                                                >
+                                                  {ev.endedAt ? "Resumed" : "Ongoing"}
+                                                </span>
+                                                <span className="font-mono text-[#17181a]">
+                                                  {formatActivityTime(ev.startedAt)} &rarr;{" "}
+                                                  {ev.endedAt ? formatActivityTime(ev.endedAt) : "Ongoing"}
+                                                </span>
+                                              </div>
                                               <span className="text-[#57564f]">
                                                 {ev.trigger === "tab_hidden" ? "Tab Away / Hidden" : "No Interaction (5m+)"} ·{" "}
-                                                <strong>{formatDurationCompact(ev.durationSeconds)}</strong>
+                                                <strong className="text-[#17181a]">{formatDurationCompact(ev.durationSeconds)}</strong>
                                               </span>
                                               <span className="text-[#57564f]">
                                                 {ev.reason
@@ -3842,6 +4211,11 @@ export function EmployeePortal() {
                                             </div>
                                           ))}
                                         </div>
+                                      </div>
+                                    ) : (
+                                      <div className="pt-2 border-t border-[#e6e1d5] flex items-center gap-2 text-[11.5px] text-emerald-800">
+                                        <CheckCircle2 size={13} className="text-emerald-700 shrink-0" />
+                                        <span>No inactivity alerts logged today</span>
                                       </div>
                                     )}
                                   </div>
@@ -5901,12 +6275,16 @@ export function EmployeePortal() {
                     <div className="flex items-center gap-2 mt-2">
                       <span className="text-xs px-2.5 py-1 rounded-md bg-white border border-[#e6e1d5] text-[#17181a] shadow-2xs font-medium flex items-center gap-1.5">
                         <Clock size={12} className="text-[#a1a1aa]" />
-                        <span>
+                        <span className="tabular-nums">
                           {!todayAttendance
                             ? "Standby · Not Clocked In Today"
                             : isCurrentlyClockedIn
-                              ? `Shift Active (${todayAttendance.workMode}) · In at ${todayAttendance.checkIn}`
-                              : `Shift Completed · In: ${todayAttendance.checkIn} — Out: ${todayAttendance.checkOut}`}
+                              ? `Shift Active (${todayAttendance.workMode}) · In: ${todayAttendance.checkIn} · ${formatExactShiftDuration(
+                                  computeAttendanceWorkedSeconds(todayAttendance, currentClock.getTime())
+                                )}`
+                              : `Shift Completed · In: ${todayAttendance.checkIn} — Out: ${todayAttendance.checkOut} · ${formatExactShiftDuration(
+                                  computeAttendanceWorkedSeconds(todayAttendance, currentClock.getTime())
+                                )}`}
                         </span>
                       </span>
                     </div>
@@ -5922,7 +6300,15 @@ export function EmployeePortal() {
                       <select
                         value={clockInModeSelection}
                         onChange={(e) => setClockInModeSelection(e.target.value as any)}
-                        className="bg-white text-xs font-semibold text-[#17181a] border border-[#d9d3c4] rounded-lg px-3 py-2 shadow-2xs focus:outline-none"
+                        disabled={!isClockInWindowOpen}
+                        className={`bg-white text-xs font-semibold text-[#17181a] border border-[#d9d3c4] rounded-lg px-3 py-2 shadow-2xs focus:outline-none ${
+                          !isClockInWindowOpen ? "opacity-50 cursor-not-allowed" : ""
+                        }`}
+                        title={
+                          isClockInWindowOpen
+                            ? "Select work mode before Clock IN"
+                            : `Clock-IN is disabled outside ${CLOCK_IN_WINDOW_LABEL} (Colombo time)`
+                        }
                       >
                         <option value="Remote">Remote</option>
                         <option value="Office (Rajagiriya)">Rajagiriya HQ</option>
@@ -5933,10 +6319,25 @@ export function EmployeePortal() {
                       <button
                         type="button"
                         onClick={() => handleQuickAttendanceCheckIn(clockInModeSelection)}
-                        className="ems-btn-primary py-2 px-4 text-xs font-semibold"
+                        disabled={!isClockInWindowOpen}
+                        aria-disabled={!isClockInWindowOpen}
+                        className={`ems-btn-primary py-2 px-4 text-xs font-semibold ${
+                          !isClockInWindowOpen
+                            ? "!bg-[#d4d4d8] !border-[#d4d4d8] !text-[#71717a] !cursor-not-allowed !shadow-none"
+                            : ""
+                        }`}
+                        title={
+                          isClockInWindowOpen
+                            ? `Clock IN (${CLOCK_IN_WINDOW_LABEL} Colombo time)`
+                            : `Clock-IN is disabled outside ${CLOCK_IN_WINDOW_LABEL} (Colombo time)`
+                        }
                       >
-                        <LogIn size={14} />
-                        <span>Clock IN</span>
+                        {isClockInWindowOpen ? <LogIn size={14} /> : <Lock size={14} />}
+                        <span suppressHydrationWarning>
+                          {isClockInWindowOpen
+                            ? "Clock IN"
+                            : "Clock IN (09:00–09:15 AM)"}
+                        </span>
                       </button>
                     ) : (
                       <button
@@ -5954,136 +6355,388 @@ export function EmployeePortal() {
                 {/* 1b. Live Browser Activity & WFH Productivity Panel */}
                 {(() => {
                   const nowMs = currentClock.getTime();
-                  const todayKey = formatLocalDate(currentClock);
+                  const todayKey = formatColomboDateIso(currentClock);
                   const activeTel =
                     session?.role === "employee" &&
                     currentViewEmp.id === session.employee.id &&
-                    liveActivityTelemetry
+                    liveActivityTelemetry?.date === todayKey
                       ? liveActivityTelemetry
                       : currentViewEmp.activityTelemetry?.date === todayKey
                         ? currentViewEmp.activityTelemetry
                         : undefined;
                   const effView = computeEffectiveActivityStatus(activeTel, nowMs);
+                  const isClosedView =
+                    activeTel?.trackingState === "closed" || effView.status === "closed";
                   const todayEvents = (activeTel?.recentIdleEvents || []).filter(
                     (ev) => ev.date === todayKey
                   );
 
+                  const activeSec = activeTel?.activeSecondsToday ?? 0;
+                  const idleSec = activeTel?.idleSecondsToday ?? 0;
+                  const tabHiddenSec = activeTel?.tabHiddenSecondsToday ?? 0;
+                  const awayBarSec = Math.min(idleSec, tabHiddenSec);
+                  const pureIdleBarSec = Math.max(0, idleSec - awayBarSec);
+                  const totalTrackedSec = activeSec + awayBarSec + pureIdleBarSec;
+                  const activePct =
+                    totalTrackedSec > 0 ? Math.round((activeSec / totalTrackedSec) * 100) : 0;
+                  const awayPct =
+                    totalTrackedSec > 0 ? Math.round((awayBarSec / totalTrackedSec) * 100) : 0;
+                  const pureIdlePct =
+                    totalTrackedSec > 0 ? Math.max(0, 100 - activePct - awayPct) : 0;
+                  const interactionCount = activeTel?.interactionCountToday ?? 0;
+                  const idleAlertsCount = activeTel?.idleAlertsCount ?? 0;
+                  const isOwnLiveSession =
+                    session?.role === "employee" && currentViewEmp.id === session.employee.id;
+
+                  const presenceBadgeStyle =
+                    effView.status === "active" || isClosedView
+                      ? "bg-emerald-500/15 text-emerald-700 border-emerald-500/30"
+                      : effView.status === "idle"
+                        ? "bg-red-500/15 text-red-700 border-red-500/30"
+                        : effView.status === "away"
+                          ? "bg-amber-500/15 text-amber-800 border-amber-500/30"
+                          : "bg-[#f4f4f5] text-[#57564f] border-[#d4d4d8]";
+
+                  const presenceDotStyle =
+                    effView.status === "active"
+                      ? "bg-emerald-600 animate-pulse"
+                      : isClosedView
+                        ? "bg-emerald-600"
+                        : effView.status === "idle"
+                          ? "bg-red-600 animate-pulse"
+                          : effView.status === "away"
+                            ? "bg-amber-600"
+                            : "bg-[#71717a]";
+
+                  const focusTierLabel = !activeTel
+                    ? "Awaiting Clock-IN"
+                    : effView.productivityPct >= 85
+                      ? "Optimal Focus"
+                      : effView.productivityPct >= 65
+                        ? "Moderate Focus"
+                        : "Needs Attention";
+
+                  const focusTierClass = !activeTel
+                    ? "bg-[#f4f4f5] text-[#57564f] border-[#d4d4d8]"
+                    : effView.productivityPct >= 85
+                      ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
+                      : effView.productivityPct >= 65
+                        ? "bg-amber-500/10 text-amber-800 border-amber-500/30"
+                        : "bg-red-500/10 text-red-700 border-red-500/30";
+
+                  const supervisorDisplay =
+                    currentViewEmp.supervisorName || "Assigned Supervisor";
+
                   return (
-                    <div className="ems-card">
-                      <div className="ems-pipeline-header">
-                        <div className="ems-pipeline-header-info">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <Activity size={16} className="text-[#ff5a36]" />
-                            <h3 className="ems-subview-title">
+                    <div className="ems-schedule-card-panel mb-5">
+                      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
+                        <div className="space-y-1">
+                          <span className="ems-section-kicker">Remote Productivity Telemetry</span>
+                          <div className="flex items-center gap-2.5 flex-wrap">
+                            <Activity size={16} className="text-[#ff5a36] shrink-0" />
+                            <h3 className="text-[#17181a] text-sm font-bold m-0">
                               Browser Activity &amp; WFH Productivity Telemetry
                             </h3>
                             <span
-                              className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
-                                effView.status === "active"
-                                  ? "bg-emerald-500/15 text-emerald-700 border-emerald-500/30"
-                                  : effView.status === "idle"
-                                    ? "bg-red-500/15 text-red-700 border-red-500/30"
-                                    : effView.status === "away"
-                                      ? "bg-amber-500/15 text-amber-800 border-amber-500/30"
-                                      : "bg-[#f4f4f5] text-[#57564f] border-[#d4d4d8]"
-                              }`}
+                              className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border tabular-nums inline-flex items-center gap-1.5 ${presenceBadgeStyle}`}
                             >
-                              {effView.status === "active"
-                                ? "Active Now"
-                                : effView.status === "idle"
-                                  ? `Idle · ${formatDurationCompact(effView.liveIdleSeconds)}`
-                                  : effView.status === "away"
-                                    ? "Away (Tab Hidden)"
-                                    : "Offline"}
+                              <span className={`w-1.5 h-1.5 rounded-full ${presenceDotStyle}`} />
+                              <span>
+                                {isClosedView
+                                  ? "Shift Closed · Synced"
+                                  : effView.status === "active"
+                                    ? "Active Now"
+                                    : effView.status === "idle"
+                                      ? `Idle · ${formatDurationCompact(effView.liveIdleSeconds)}`
+                                      : effView.status === "away"
+                                        ? "Away (Tab Hidden)"
+                                        : !activeTel
+                                          ? "Awaiting Clock-IN"
+                                          : "Offline"}
+                              </span>
                             </span>
                           </div>
-                          <p className="ems-subview-desc">
-                            Real-time system interaction tracking shared with{" "}
-                            {currentViewEmp.supervisorName || "Assigned Supervisor"}. Alerts trigger after 5 minutes of inactivity.
+                          <p className="text-xs text-[#57564f] m-0">
+                            {isClosedView
+                              ? `Monitoring closed at checkout · Final WFH report synced to ${supervisorDisplay}.`
+                              : !activeTel
+                                ? "Monitoring starts automatically on Clock-IN and closes & syncs your final WFH productivity report to your supervisor at Clock-OUT."
+                                : `Live browser session telemetry synced with ${supervisorDisplay} · Automatic check-in after 5 min of inactivity.`}
                           </p>
                         </div>
-                        {notifPermission === "default" && (
-                          <button
-                            type="button"
-                            onClick={handleRequestDesktopNotifications}
-                            className="ems-btn-secondary py-1.5 px-3 text-xs"
-                          >
-                            <Bell size={13} />
-                            <span>Enable Desktop Alerts</span>
-                          </button>
-                        )}
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-white border border-[#e6e1d5] text-[#57564f] tabular-nums">
+                            Checked In:{" "}
+                            <strong className="text-[#17181a]">
+                              {formatActivityTime(activeTel?.shiftCheckedInAt || activeTel?.sessionStartedAt)}
+                            </strong>
+                          </span>
+                          {activeTel?.shiftCheckedOutAt && (
+                            <span className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-white border border-[#e6e1d5] text-[#57564f] tabular-nums">
+                              Checked Out:{" "}
+                              <strong className="text-[#17181a]">
+                                {formatActivityTime(activeTel.shiftCheckedOutAt)}
+                              </strong>
+                            </span>
+                          )}
+                          <span className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-white border border-[#e6e1d5] text-[#57564f]">
+                            Mode: <strong className="text-[#17181a]">{activeTel?.workMode || "Remote"}</strong>
+                          </span>
+                          {notifPermission === "default" ? (
+                            <button
+                              type="button"
+                              onClick={handleRequestDesktopNotifications}
+                              className="ems-btn-secondary py-1.5 px-3 text-xs"
+                            >
+                              <Bell size={13} />
+                              <span>Enable Desktop Alerts</span>
+                            </button>
+                          ) : notifPermission === "granted" ? (
+                            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 inline-flex items-center gap-1.5">
+                              <Bell size={12} />
+                              <span>Desktop Alerts Active</span>
+                            </span>
+                          ) : null}
+                        </div>
                       </div>
 
-                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-3">
-                        <div className="p-3 rounded-lg bg-[#faf8f3] border border-[#e6e1d5]">
-                          <div className="text-[11px] text-[#71717a] uppercase font-semibold">
-                            Active Time Today
+                      {!activeTel && (
+                        <div className="p-3.5 rounded-xl bg-white border border-[#e6e1d5] flex items-center gap-2.5 text-xs text-[#57564f]">
+                          <Clock size={15} className="text-[#ff5a36] shrink-0" />
+                          <span>
+                            Monitoring starts automatically on Clock-IN and closes &amp; syncs your final WFH productivity report to your supervisor at Clock-OUT.
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Focus & Engagement Bar Strip */}
+                      <div className="p-4 rounded-xl bg-white border border-[rgba(23,24,26,0.10)] space-y-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                          <div className="flex items-center gap-2.5 flex-wrap">
+                            <span className="text-[11px] uppercase tracking-wider font-semibold text-[#71717a]">
+                              WFH Focus Score
+                            </span>
+                            <span className="text-lg font-bold text-[#17181a] tabular-nums">
+                              {activeTel ? `${effView.productivityPct}%` : "Standby"}
+                            </span>
+                            <span
+                              className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${focusTierClass}`}
+                            >
+                              {focusTierLabel}
+                            </span>
                           </div>
-                          <div className="text-base font-bold text-[#17181a] tabular-nums mt-0.5">
-                            {formatDurationCompact(activeTel?.activeSecondsToday ?? 0)}
+                          <div className="text-[11.5px] text-[#57564f] tabular-nums flex flex-wrap items-center gap-2">
+                            <span>
+                              Tracked Session: <strong className="text-[#17181a]">{formatDurationCompact(totalTrackedSec)}</strong>
+                            </span>
+                            {activeTel && (
+                              <>
+                                <span className="text-[#d4d4d8]">·</span>
+                                <span>
+                                  {isClosedView
+                                    ? "Shift closed & synced to supervisor"
+                                    : isOwnLiveSession
+                                      ? effView.status === "active"
+                                        ? "Active monitoring · Idle check-in after 5m inactivity"
+                                        : effView.status === "idle"
+                                          ? `Idle check-in triggered (${formatDurationCompact(effView.liveIdleSeconds)} elapsed)`
+                                          : "Tab away · Return to resume active tracking"
+                                      : "Live shift monitoring active"}
+                                </span>
+                              </>
+                            )}
                           </div>
                         </div>
-                        <div className="p-3 rounded-lg bg-[#faf8f3] border border-[#e6e1d5]">
-                          <div className="text-[11px] text-[#71717a] uppercase font-semibold">
-                            Idle / Away Time
+
+                        <div className="h-2.5 w-full rounded-full bg-[#e6e1d5] overflow-hidden flex">
+                          {totalTrackedSec > 0 && (
+                            <>
+                              <div
+                                className="h-full bg-[#15803d] transition-all"
+                                style={{ width: `${activePct}%` }}
+                              />
+                              <div
+                                className="h-full bg-[#d97706] transition-all"
+                                style={{ width: `${awayPct}%` }}
+                              />
+                              <div
+                                className="h-full bg-[#dc2626] transition-all"
+                                style={{ width: `${pureIdlePct}%` }}
+                              />
+                            </>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57564f] tabular-nums">
+                          <div className="flex flex-wrap items-center gap-4">
+                            <span className="inline-flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-[#15803d]" />
+                              Active Browsing: <strong className="text-[#17181a]">{formatDurationCompact(activeSec)}</strong>
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-[#d97706]" />
+                              Away / Tab Hidden: <strong className="text-[#17181a]">{formatDurationCompact(awayBarSec)}</strong>
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-[#dc2626]" />
+                              Pure Idle: <strong className="text-[#17181a]">{formatDurationCompact(pureIdleBarSec)}</strong>
+                            </span>
                           </div>
-                          <div className="text-base font-bold text-[#17181a] tabular-nums mt-0.5">
-                            {formatDurationCompact(activeTel?.idleSecondsToday ?? 0)}
+                          <span>5 min inactivity threshold</span>
+                        </div>
+                      </div>
+
+                      {/* 5 Elevated Metric Cards */}
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                        <div className="p-3.5 rounded-xl bg-white border border-[rgba(23,24,26,0.10)] space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10.5px] text-[#71717a] uppercase tracking-wider font-semibold">
+                              Active Browsing
+                            </span>
+                            <span className="w-6 h-6 rounded-md bg-emerald-500/10 text-emerald-700 inline-flex items-center justify-center">
+                              <Activity size={13} />
+                            </span>
+                          </div>
+                          <div className="text-lg font-bold text-[#17181a] tabular-nums">
+                            {formatDurationCompact(activeSec)}
+                          </div>
+                          <div className="text-[11px] text-[#57564f]">Verified interactive time</div>
+                        </div>
+
+                        <div className="p-3.5 rounded-xl bg-white border border-[rgba(23,24,26,0.10)] space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10.5px] text-[#71717a] uppercase tracking-wider font-semibold">
+                              Idle / Inactive
+                            </span>
+                            <span className="w-6 h-6 rounded-md bg-red-500/10 text-red-700 inline-flex items-center justify-center">
+                              <Clock size={13} />
+                            </span>
+                          </div>
+                          <div className="text-lg font-bold text-[#17181a] tabular-nums">
+                            {formatDurationCompact(idleSec)}
+                          </div>
+                          <div className="text-[11px] text-[#57564f]">
+                            {idleAlertsCount} check-in alert{idleAlertsCount === 1 ? "" : "s"} today
                           </div>
                         </div>
-                        <div className="p-3 rounded-lg bg-[#faf8f3] border border-[#e6e1d5]">
-                          <div className="text-[11px] text-[#71717a] uppercase font-semibold">
-                            Productivity Focus
+
+                        <div className="p-3.5 rounded-xl bg-white border border-[rgba(23,24,26,0.10)] space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10.5px] text-[#71717a] uppercase tracking-wider font-semibold">
+                              Tab Away / Hidden
+                            </span>
+                            <span className="w-6 h-6 rounded-md bg-amber-500/10 text-amber-700 inline-flex items-center justify-center">
+                              <EyeOff size={13} />
+                            </span>
                           </div>
-                          <div className="text-base font-bold text-[#17181a] tabular-nums mt-0.5">
-                            {activeTel ? `${effView.productivityPct}%` : "—"}
+                          <div className="text-lg font-bold text-[#17181a] tabular-nums">
+                            {formatDurationCompact(tabHiddenSec)}
+                          </div>
+                          <div className="text-[11px] text-[#57564f]">Unfocused or minimized tab</div>
+                        </div>
+
+                        <div className="p-3.5 rounded-xl bg-white border border-[rgba(23,24,26,0.10)] space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10.5px] text-[#71717a] uppercase tracking-wider font-semibold">
+                              System Interactions
+                            </span>
+                            <span className="w-6 h-6 rounded-md bg-[#ff5a36]/10 text-[#ff5a36] inline-flex items-center justify-center">
+                              <Zap size={13} />
+                            </span>
+                          </div>
+                          <div className="text-lg font-bold text-[#17181a] tabular-nums">
+                            {interactionCount.toLocaleString()}
+                          </div>
+                          <div className="text-[11px] text-[#57564f] tabular-nums">
+                            {activeSec >= 60
+                              ? `${Math.round(interactionCount / (activeSec / 60))}/min avg`
+                              : "Live tracking"}
                           </div>
                         </div>
-                        <div className="p-3 rounded-lg bg-[#faf8f3] border border-[#e6e1d5]">
-                          <div className="text-[11px] text-[#71717a] uppercase font-semibold">
-                            Interactions
+
+                        <div className="p-3.5 rounded-xl bg-white border border-[rgba(23,24,26,0.10)] space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10.5px] text-[#71717a] uppercase tracking-wider font-semibold">
+                              Last Interaction
+                            </span>
+                            <span className="w-6 h-6 rounded-md bg-[#f4f4f5] text-[#17181a] inline-flex items-center justify-center">
+                              <UserCheck size={13} />
+                            </span>
                           </div>
-                          <div className="text-base font-bold text-[#17181a] tabular-nums mt-0.5">
-                            {(activeTel?.interactionCountToday ?? 0).toLocaleString()}
-                          </div>
-                        </div>
-                        <div className="p-3 rounded-lg bg-[#faf8f3] border border-[#e6e1d5]">
-                          <div className="text-[11px] text-[#71717a] uppercase font-semibold">
-                            Last Active
-                          </div>
-                          <div className="text-base font-bold text-[#17181a] tabular-nums mt-0.5">
+                          <div className="text-lg font-bold text-[#17181a] tabular-nums">
                             {formatActivityTime(activeTel?.lastInteractionAt)}
                           </div>
+                          <div className="text-[11px] text-[#57564f] tabular-nums">
+                            {activeTel
+                              ? effView.secondsSinceInteraction < 60
+                                ? "Just now"
+                                : `${formatDurationCompact(effView.secondsSinceInteraction)} ago`
+                              : "No session today"}
+                          </div>
                         </div>
                       </div>
 
-                      {todayEvents.length > 0 && (
-                        <div className="mt-4 pt-3 border-t border-[#e6e1d5] space-y-1.5">
-                          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#57564f]">
-                            Today&apos;s Inactivity &amp; Check-In Log ({todayEvents.length})
+                      {/* Today's Inactivity & Check-In Audit Log */}
+                      <div className="pt-3 border-t border-[rgba(23,24,26,0.10)] space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#57564f]">
+                              Today&apos;s Inactivity &amp; Check-In Audit Log
+                            </span>
+                            <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-white border border-[#e6e1d5] text-[#17181a] tabular-nums">
+                              {todayEvents.length}
+                            </span>
                           </div>
+                          <span className="text-[11px] font-medium text-emerald-700 inline-flex items-center gap-1">
+                            <CheckCircle2 size={12} />
+                            <span>Supervisor Synced</span>
+                          </span>
+                        </div>
+
+                        {todayEvents.length === 0 ? (
+                          <div className="p-3 rounded-lg bg-white border border-[#e6e1d5] flex items-center gap-2 text-xs text-emerald-800">
+                            <CheckCircle2 size={15} className="text-emerald-700 shrink-0" />
+                            <span>
+                              Zero inactivity alerts recorded today — consistent WFH portal engagement maintained.
+                            </span>
+                          </div>
+                        ) : (
                           <div className="space-y-1.5">
                             {todayEvents.map((ev) => (
                               <div
                                 key={ev.id}
-                                className="flex flex-wrap items-center justify-between gap-2 text-xs bg-[#faf8f3] px-3 py-2 rounded-lg border border-[#e6e1d5]"
+                                className="flex flex-wrap items-center justify-between gap-2 text-xs bg-white px-3 py-2 rounded-lg border border-[#e6e1d5]"
                               >
-                                <span className="font-mono text-[#17181a]">
-                                  {formatActivityTime(ev.startedAt)} &rarr;{" "}
-                                  {ev.endedAt ? formatActivityTime(ev.endedAt) : "Ongoing"}
-                                </span>
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    className={`text-[10.5px] font-semibold px-2 py-0.5 rounded border ${
+                                      ev.endedAt
+                                        ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/30"
+                                        : "bg-red-500/10 text-red-700 border-red-500/30"
+                                    }`}
+                                  >
+                                    {ev.endedAt ? "Resumed" : "Ongoing"}
+                                  </span>
+                                  <span className="font-mono text-[#17181a]">
+                                    {formatActivityTime(ev.startedAt)} &rarr;{" "}
+                                    {ev.endedAt ? formatActivityTime(ev.endedAt) : "Ongoing"}
+                                  </span>
+                                </div>
                                 <span className="text-[#57564f]">
-                                  {ev.trigger === "tab_hidden" ? "Tab Away / Hidden" : "Inactivity (5m+)"} ·{" "}
-                                  <strong>{formatDurationCompact(ev.durationSeconds)}</strong>
+                                  <span className="px-2 py-0.5 rounded bg-[#faf8f3] border border-[#e6e1d5] text-[11px] mr-1.5">
+                                    {ev.trigger === "tab_hidden" ? "Tab Hidden" : "Inactivity 5m+"}
+                                  </span>
+                                  <strong className="text-[#17181a]">{formatDurationCompact(ev.durationSeconds)}</strong>
                                 </span>
-                                <span className="text-[#57564f]">
+                                <span className="text-[11px] px-2 py-0.5 rounded bg-[#faf8f3] border border-[#e6e1d5] text-[#57564f]">
                                   {ev.reason ? `Reason: ${ev.reason}` : "Awaiting Check-In"}
                                 </span>
                               </div>
                             ))}
                           </div>
-                        </div>
-                      )}
+                        )}
+                      </div>
                     </div>
                   );
                 })()}
@@ -6112,9 +6765,22 @@ export function EmployeePortal() {
                             </span>
                             <span className="ems-mode-pill-neutral">{day.mode}</span>
                           </div>
-                          <span className="text-xs text-[#a1a1aa] font-mono">09:00 – 18:00</span>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span
+                              className={`text-xs font-mono tabular-nums ${
+                                day.record ? "text-[#17181a] font-semibold" : "text-[#a1a1aa]"
+                              }`}
+                            >
+                              {day.timeWindowText}
+                            </span>
+                            {day.sessionCount > 1 && (
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#faf8f3] border border-[#e6e1d5] text-[#57564f]">
+                                {day.sessionCount} sessions
+                              </span>
+                            )}
+                          </div>
                           <span
-                            className={`text-xs ${day.isActiveNow
+                            className={`text-xs tabular-nums ${day.isActiveNow
                               ? "text-[#ff7a5c] font-semibold"
                               : day.isToday
                                 ? "text-white font-medium"
@@ -6140,9 +6806,12 @@ export function EmployeePortal() {
 
                     <div className="ems-schedule-summary-box">
                       <span className="ems-summary-label">Total Hours This Week</span>
-                      <span className="ems-summary-value tabular-nums">{weekData.totalHours.toFixed(1)} hrs</span>
-                      <span className="ems-summary-sub">
-                        Standard 48.0 hrs target met ({Math.min(100, Math.round((weekData.totalHours / 48.0) * 100))}%)
+                      <span className="ems-summary-value tabular-nums">
+                        {formatExactShiftDuration(weekData.totalSecondsWorked)}
+                      </span>
+                      <span className="ems-summary-sub tabular-nums">
+                        {weekData.totalHours.toFixed(1)} / 48.0 hrs standard (
+                        {Math.min(100, Math.round((weekData.totalSecondsWorked / (48 * 3600)) * 100))}%)
                       </span>
                     </div>
 
@@ -6235,25 +6904,36 @@ export function EmployeePortal() {
                               <strong className="text-white">{rec.date}</strong>
                             </td>
                             <td className="text-xs text-[#a1a1aa]">09:00 – 18:00</td>
-                            <td className="font-mono text-white font-medium">{rec.checkIn}</td>
-                            <td className="font-mono text-white">
+                            <td className="font-mono text-white font-medium tabular-nums">
+                              <span>{rec.checkIn}</span>
+                              {rec.sessions && rec.sessions.length > 1 && (
+                                <span className="ml-1.5 text-[10px] font-sans font-semibold px-1.5 py-0.5 rounded bg-[#faf8f3] border border-[#e6e1d5] text-[#57564f]">
+                                  {rec.sessions.length}x
+                                </span>
+                              )}
+                            </td>
+                            <td className="font-mono text-white tabular-nums">
                               {rec.checkOut === "Active" ? (
                                 <span className="text-[#ff7a5c] font-semibold">Active Shift</span>
                               ) : (
                                 rec.checkOut
                               )}
                             </td>
-                            <td className="font-mono text-xs text-[#a1a1aa]">
-                              {rec.checkOut === "Active"
-                                ? "In Progress"
-                                : (() => {
-                                  const inM = parseTimeToMinutes(rec.checkIn);
-                                  const outM = parseTimeToMinutes(rec.checkOut);
-                                  const diff = Math.max(0, outM - inM);
-                                  const h = Math.floor(diff / 60);
-                                  const m = diff % 60;
-                                  return `${h}h ${String(m).padStart(2, "0")}m`;
-                                })()}
+                            <td className="font-mono text-xs text-[#a1a1aa] tabular-nums">
+                              <div>
+                                {formatExactShiftDuration(
+                                  computeAttendanceWorkedSeconds(rec, currentClock.getTime())
+                                )}
+                                {rec.checkOut === "Active" && (
+                                  <span className="ml-1 text-[10px] text-[#ff7a5c]">(Live)</span>
+                                )}
+                              </div>
+                              {rec.telemetrySummary && (
+                                <div className="text-[10.5px] text-emerald-700 font-sans mt-0.5">
+                                  {rec.telemetrySummary.productivityPct}% Focus ·{" "}
+                                  {formatDurationCompact(rec.telemetrySummary.activeSeconds)} active
+                                </div>
+                              )}
                             </td>
                             <td>
                               <span className="ems-workmode-tag">{rec.workMode}</span>

@@ -278,7 +278,7 @@ test("weekly schedule includes Saturday and 48.0 hrs standard with only Sunday o
   assert.match(portalSource, /Monday to Saturday/);
   assert.doesNotMatch(portalSource, /Monday to Friday/);
   assert.match(portalSource, /48\.0 hrs standard/);
-  assert.match(portalSource, /Standard 48\.0 hrs target met/);
+  assert.match(portalSource, /\/ 48\.0 hrs standard/);
   assert.match(portalSource, /return day === 0;/);
 });
 
@@ -448,4 +448,147 @@ test("employee-portal includes browser interaction tracking, idle popup modal, a
   assert.match(portalSource, /Resume Active Session/);
   assert.match(portalSource, /Remote \/ WFH Browser Activity &amp; Productivity Monitor/);
   assert.match(portalSource, /WFH Inactivity Notice — Immediate Supervisor Visibility/);
+  assert.match(portalSource, /Remote Productivity Telemetry/);
+  assert.match(portalSource, /WFH Focus Score/);
+  assert.match(portalSource, /Zero inactivity alerts recorded today/);
+  assert.match(portalSource, /\{day\.timeWindowText\}/);
+  assert.doesNotMatch(portalSource, /if \(shiftDurationHours <= 0\) shiftDurationHours = 9\.0/);
+});
+
+test("attendance Colombo time helpers and multi-session duration calculation are accurate", async () => {
+  const {
+    formatColomboDateIso,
+    formatColomboTime,
+    parseTimeStringToSeconds,
+    computeAttendanceWorkedSeconds,
+    formatExactShiftDuration,
+  } = await vite.ssrLoadModule("/lib/employee-data.ts");
+
+  // 2026-12-11T03:30:15Z is 09:00:15 AM in Asia/Colombo (UTC+05:30)
+  const colomboMorning = new Date("2026-12-11T03:30:15.000Z");
+  assert.equal(formatColomboDateIso(colomboMorning), "2026-12-11");
+  assert.equal(formatColomboTime(colomboMorning, true), "09:00:15");
+  assert.equal(formatColomboTime(colomboMorning, false), "09:00");
+
+  // Parsing 12h and 24h strings
+  assert.equal(parseTimeStringToSeconds("08:58 AM"), 8 * 3600 + 58 * 60);
+  assert.equal(parseTimeStringToSeconds("12:00 AM"), 0);
+  assert.equal(parseTimeStringToSeconds("12:30 PM"), 12 * 3600 + 30 * 60);
+  assert.equal(parseTimeStringToSeconds("06:10 PM"), 18 * 3600 + 10 * 60);
+  assert.equal(parseTimeStringToSeconds("17:08:42"), 17 * 3600 + 8 * 60 + 42);
+  assert.equal(parseTimeStringToSeconds("Active"), null);
+
+  // Multi-session split shift: 1h morning + 30m afternoon (must NOT count the 2h gap!)
+  const splitRecord = {
+    date: "2026-12-11",
+    checkIn: "09:00:00",
+    checkOut: "12:30:00",
+    status: "present",
+    workMode: "Remote",
+    sessions: [
+      {
+        checkIn: "09:00:00",
+        checkOut: "10:00:00",
+        checkInIso: "2026-12-11T03:30:00.000Z",
+        checkOutIso: "2026-12-11T04:30:00.000Z",
+        workMode: "Remote",
+      },
+      {
+        checkIn: "12:00:00",
+        checkOut: "12:30:00",
+        checkInIso: "2026-12-11T06:30:00.000Z",
+        checkOutIso: "2026-12-11T07:00:00.000Z",
+        workMode: "Remote",
+      },
+    ],
+  };
+  assert.equal(computeAttendanceWorkedSeconds(splitRecord), 5400);
+  assert.equal(formatExactShiftDuration(5400), "1h 30m");
+
+  // Live active session ticks accurately without inflating to 9.0h
+  const liveNowMs = Date.parse("2026-12-11T04:02:15.000Z");
+  const liveShortRecord = {
+    date: "2026-12-11",
+    checkIn: "09:30:00",
+    checkOut: "Active",
+    status: "late",
+    workMode: "Remote",
+    sessions: [
+      {
+        checkIn: "09:30:00",
+        checkInIso: "2026-12-11T04:00:00.000Z",
+        workMode: "Remote",
+      },
+    ],
+  };
+  assert.equal(computeAttendanceWorkedSeconds(liveShortRecord, liveNowMs), 135);
+  assert.equal(formatExactShiftDuration(135), "2m 15s");
+
+  // Legacy short punch (2 minutes) must never inflate to 9.0h
+  const legacyShort = {
+    date: "2026-12-11",
+    checkIn: "17:08",
+    checkOut: "17:10",
+    status: "late",
+    workMode: "Remote",
+  };
+  assert.equal(computeAttendanceWorkedSeconds(legacyShort), 120);
+  assert.equal(formatExactShiftDuration(120), "2m 00s");
+});
+
+test("closed telemetry stays closed after checkout and portal gates tracking on Clock-IN/OUT", async () => {
+  const { computeEffectiveActivityStatus } = await vite.ssrLoadModule("/lib/employee-data.ts");
+  const portalSource = await readFile(path.join(root, "components/employee-portal.tsx"), "utf8");
+
+  // Even 5 hours after checkout/lastHeartbeatAt, closed shift must remain "closed" with 0 liveIdleSeconds
+  const hoursLaterMs = Date.parse("2026-12-11T18:30:00.000Z");
+  const closedTel = {
+    date: "2026-12-11",
+    status: "closed",
+    trackingState: "closed",
+    shiftCheckedInAt: "2026-12-11T03:30:00.000Z",
+    shiftCheckedOutAt: "2026-12-11T12:30:00.000Z",
+    syncedToSupervisorAt: "2026-12-11T12:30:00.000Z",
+    sessionStartedAt: "2026-12-11T03:30:00.000Z",
+    lastInteractionAt: "2026-12-11T12:29:50.000Z",
+    lastHeartbeatAt: "2026-12-11T12:30:00.000Z",
+    activeSecondsToday: 28800,
+    idleSecondsToday: 3200,
+    tabHiddenSecondsToday: 600,
+    interactionCountToday: 840,
+    idleAlertsCount: 1,
+    tabVisible: false,
+    workMode: "Remote",
+    recentIdleEvents: [],
+  };
+
+  const closedRes = computeEffectiveActivityStatus(closedTel, hoursLaterMs);
+  assert.equal(closedRes.status, "closed");
+  assert.equal(closedRes.liveIdleSeconds, 0);
+  assert.equal(closedRes.productivityPct, 90);
+
+  assert.match(portalSource, /isSessionEmployeeClockedIn/);
+  assert.match(portalSource, /trackingState:\s*"closed"/);
+  assert.match(portalSource, /telemetrySummary/);
+  assert.match(portalSource, /Shift Closed · Synced/);
+  assert.match(portalSource, /Awaiting Clock-IN/);
+});
+
+test("Remote Clock IN window is enabled only during 09:00–09:15 AM Colombo time and disabled otherwise", async () => {
+  const { isWithinClockInWindow } = await vite.ssrLoadModule("/lib/employee-data.ts");
+  const portalSource = await readFile(path.join(root, "components/employee-portal.tsx"), "utf8");
+
+  // Colombo is UTC+05:30 -> 09:00:00 Colombo == 03:30:00Z, 09:15:59 Colombo == 03:45:59Z
+  assert.equal(isWithinClockInWindow(new Date("2026-12-11T03:29:59.000Z")), false); // 08:59:59 Colombo
+  assert.equal(isWithinClockInWindow(new Date("2026-12-11T03:30:00.000Z")), true);  // 09:00:00 Colombo
+  assert.equal(isWithinClockInWindow(new Date("2026-12-11T03:37:30.000Z")), true);  // 09:07:30 Colombo
+  assert.equal(isWithinClockInWindow(new Date("2026-12-11T03:45:00.000Z")), true);  // 09:15:00 Colombo
+  assert.equal(isWithinClockInWindow(new Date("2026-12-11T03:45:59.000Z")), true);  // 09:15:59 Colombo
+  assert.equal(isWithinClockInWindow(new Date("2026-12-11T03:46:00.000Z")), false); // 09:16:00 Colombo
+  assert.equal(isWithinClockInWindow(new Date("2026-12-11T15:56:40.000Z")), false); // 21:26:40 Colombo
+
+  assert.match(portalSource, /isWithinClockInWindow/);
+  assert.match(portalSource, /disabled=\{!isClockInWindowOpen\}/);
+  assert.match(portalSource, /Remote Clock IN \(09:00–09:15 AM\)/);
+  assert.match(portalSource, /if \(!isWithinClockInWindow\(now\)\)/);
 });
