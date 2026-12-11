@@ -621,6 +621,14 @@ export function getStoredEmployees(): Employee[] {
 
 const STORAGE_KEY_PENDING_SYNC = "creativex_ems_pending_sync_ts";
 
+let localMutationSeq = 0;
+let activePushPromise: Promise<boolean> | null = null;
+let queuedPush: { employees: Employee[]; changedEmployeeIds?: string[]; syncToken: string } | null = null;
+
+export function getLocalMutationSeq(): number {
+  return localMutationSeq;
+}
+
 export function hasPendingEmployeeSync(): boolean {
   if (typeof window === "undefined") return false;
   try {
@@ -630,23 +638,34 @@ export function hasPendingEmployeeSync(): boolean {
   }
 }
 
-async function pushEmployeesToSupabase(employees: Employee[], syncToken?: string): Promise<boolean> {
+export function isEmployeeSyncInFlight(): boolean {
+  return Boolean(activePushPromise) || hasPendingEmployeeSync();
+}
+
+async function pushEmployeesToSupabase(
+  employees: Employee[],
+  syncToken?: string,
+  changedEmployeeIds?: string[]
+): Promise<boolean> {
   if (typeof window === "undefined" || typeof fetch !== "function") return false;
   try {
     const res = await fetch("/api/employee/sync", {
       method: "POST",
       keepalive: true,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ employees }),
+      body: JSON.stringify({ employees, changedEmployeeIds }),
     });
-    if (!res.ok) return false;
-    await res.json().catch(() => null);
+    const data = await res.json().catch(() => null);
+    if (!res.ok || data?.success !== true || data?.persistedToSupabase !== true) {
+      console.error("[ems] Supabase persistence failed:", data?.errors || data?.error || res.status);
+      return false;
+    }
     try {
       const currentToken = localStorage.getItem(STORAGE_KEY_PENDING_SYNC);
       if (!syncToken || currentToken === syncToken) {
         localStorage.removeItem(STORAGE_KEY_PENDING_SYNC);
       }
-    } catch { }
+    } catch {}
     return true;
   } catch (err) {
     console.warn("[ems] Supabase background sync notice:", err);
@@ -654,9 +673,52 @@ async function pushEmployeesToSupabase(employees: Employee[], syncToken?: string
   }
 }
 
-export function saveStoredEmployees(employees: Employee[]): void {
+function enqueuePushToSupabase(
+  employees: Employee[],
+  syncToken: string,
+  changedEmployeeIds?: string[]
+): Promise<boolean> {
+  if (activePushPromise) {
+    if (!queuedPush) {
+      queuedPush = { employees, changedEmployeeIds, syncToken };
+    } else {
+      const mergedIds =
+        !queuedPush.changedEmployeeIds || !changedEmployeeIds
+          ? undefined
+          : Array.from(new Set([...queuedPush.changedEmployeeIds, ...changedEmployeeIds]));
+      queuedPush = { employees, changedEmployeeIds: mergedIds, syncToken };
+    }
+    return activePushPromise;
+  }
+
+  const run = async (): Promise<boolean> => {
+    let current: { employees: Employee[]; changedEmployeeIds?: string[]; syncToken: string } | null = {
+      employees,
+      changedEmployeeIds,
+      syncToken,
+    };
+    let lastResult = true;
+    try {
+      while (current) {
+        const batch = current;
+        queuedPush = null;
+        lastResult = await pushEmployeesToSupabase(batch.employees, batch.syncToken, batch.changedEmployeeIds);
+        current = queuedPush;
+      }
+      return lastResult;
+    } finally {
+      activePushPromise = null;
+    }
+  };
+
+  activePushPromise = run();
+  return activePushPromise;
+}
+
+export function saveStoredEmployees(employees: Employee[], changedEmployeeIds?: string[]): void {
   if (typeof window === "undefined") return;
-  const syncToken = String(Date.now());
+  localMutationSeq += 1;
+  const syncToken = `${Date.now()}-${localMutationSeq}`;
   try {
     localStorage.setItem(STORAGE_KEY_EMPLOYEES, JSON.stringify(employees));
     localStorage.setItem(STORAGE_KEY_PENDING_SYNC, syncToken);
@@ -665,28 +727,40 @@ export function saveStoredEmployees(employees: Employee[]): void {
     console.error("Failed to persist employees to storage", err);
   }
 
-  // Asynchronously sync with Supabase database (with keepalive so immediate refreshes don't abort)
-  void pushEmployeesToSupabase(employees, syncToken);
+  // Serialize and asynchronously sync with Supabase database (with keepalive so immediate refreshes don't abort)
+  void enqueuePushToSupabase(employees, syncToken, changedEmployeeIds);
 }
 
 export async function fetchEmployeesFromSupabase(): Promise<Employee[] | null> {
   if (typeof window === "undefined") return null;
 
+  if (activePushPromise) {
+    const activeOk = await activePushPromise;
+    if (!activeOk) {
+      return null;
+    }
+  }
+
   // If a local mutation (e.g. newly added lead) has not been confirmed persisted to Supabase,
   // flush local state first so a fast page refresh never overwrites new leads with stale remote data.
   if (hasPendingEmployeeSync()) {
     const localEmployees = getStoredEmployees();
-    const token = localStorage.getItem(STORAGE_KEY_PENDING_SYNC) || undefined;
-    const flushed = await pushEmployeesToSupabase(localEmployees, token);
+    const token = localStorage.getItem(STORAGE_KEY_PENDING_SYNC) || String(Date.now());
+    const flushed = await enqueuePushToSupabase(localEmployees, token);
     if (!flushed) {
       return null;
     }
   }
 
+  const seqBeforeFetch = localMutationSeq;
+
   try {
     const res = await fetch("/api/employee/sync", { cache: "no-store" });
     if (!res.ok) return null;
     const data = await res.json();
+    if (localMutationSeq !== seqBeforeFetch || activePushPromise || hasPendingEmployeeSync()) {
+      return null;
+    }
     if (data.success && Array.isArray(data.employees) && data.employees.length > 0) {
       // Do not overwrite user-added KPIs or leads with uninitialized fallback seed
       if (data.source === "fallback") {

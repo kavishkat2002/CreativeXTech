@@ -1,0 +1,252 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import test, { after } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const vite = await createServer({
+  appType: "custom",
+  configFile: false,
+  root,
+  resolve: { alias: { "@": root } },
+  server: { middlewareMode: true },
+});
+
+after(async () => {
+  await vite.close();
+});
+
+test("sync API route excludes eod_reports, removes isolate cache, and enforces no-store + 502 on failure", async () => {
+  const syncRouteSource = await readFile(path.join(root, "app/api/employee/sync/route.ts"), "utf8");
+
+  assert.match(syncRouteSource, /export const dynamic = "force-dynamic";/);
+  assert.match(syncRouteSource, /"Cache-Control":\s*"no-store/);
+  assert.doesNotMatch(syncRouteSource, /inMemoryEmployeeCache/);
+  assert.doesNotMatch(syncRouteSource, /\beod_reports:\s*emp\.eodReports/);
+  assert.match(syncRouteSource, /changedEmployeeIds/);
+  assert.match(syncRouteSource, /status:\s*502/);
+  assert.match(syncRouteSource, /persistedToSupabase:\s*false/);
+});
+
+test("eod API route enforces dynamic no-store responses and avoids merging stale cache over Supabase", async () => {
+  const eodRouteSource = await readFile(path.join(root, "app/api/employee/eod/route.ts"), "utf8");
+
+  assert.match(eodRouteSource, /export const dynamic = "force-dynamic";/);
+  assert.match(eodRouteSource, /"Cache-Control":\s*"no-store/);
+  assert.doesNotMatch(eodRouteSource, /cachedEodReports\.forEach/);
+});
+
+test("employee-data client sync checks persistedToSupabase, serializes pushes, and guards stale GETs", async () => {
+  const dataSource = await readFile(path.join(root, "lib/employee-data.ts"), "utf8");
+
+  assert.match(dataSource, /data\?\.persistedToSupabase !== true/);
+  assert.match(dataSource, /enqueuePushToSupabase/);
+  assert.match(dataSource, /localMutationSeq !== seqBeforeFetch/);
+  assert.match(dataSource, /export function getLocalMutationSeq/);
+  assert.match(dataSource, /export function isEmployeeSyncInFlight/);
+});
+
+test("employee-portal debounces realtime syncs, guards single-flight GETs, and tracks local mutations", async () => {
+  const portalSource = await readFile(path.join(root, "components/employee-portal.tsx"), "utf8");
+
+  assert.match(portalSource, /let isSyncingRemote = false;/);
+  assert.match(portalSource, /const scheduleRealtimeSync = \(\) =>/);
+  assert.match(portalSource, /getLocalMutationSeq\(\) !== seqBefore/);
+  assert.match(portalSource, /hasPendingEmployeeSync\(\)/);
+
+  // Every saveStoredEmployees call should pass a target scope (or affectedEmpIds)
+  const saveCalls = portalSource.match(/saveStoredEmployees\([^)]*\)/g) || [];
+  assert.ok(saveCalls.length >= 25, `Expected >=25 saveStoredEmployees calls, found ${saveCalls.length}`);
+  for (const call of saveCalls) {
+    assert.match(call, /,/, `Expected changedEmployeeIds argument in ${call}`);
+  }
+});
+
+test("sync POST handler omits eod_reports, filters changedEmployeeIds, and returns 502 on Supabase failure", async () => {
+  const originalFetch = globalThis.fetch;
+  const routeMod = await vite.ssrLoadModule("/app/api/employee/sync/route.ts");
+  const { INITIAL_EMPLOYEES } = await vite.ssrLoadModule("/lib/employee-data.ts");
+
+  try {
+    // 1. Verify failure status propagation (502 instead of false 200)
+    globalThis.fetch = async (url, init) => {
+      const urlStr = String(url);
+      if (urlStr.includes("/rest/v1/ems_employees")) {
+        const body = JSON.parse(String(init?.body || "{}"));
+        assert.equal("eod_reports" in body, false, "Upsert payload must not include non-existent eod_reports column");
+        return new Response(JSON.stringify({ message: "db error" }), { status: 400 });
+      }
+      return new Response("[]", { status: 200 });
+    };
+
+    const failReq = new Request("http://localhost/api/employee/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        employees: INITIAL_EMPLOYEES,
+        changedEmployeeIds: ["emp-bdi-001"],
+      }),
+    });
+    const failRes = await routeMod.POST(failReq);
+    assert.equal(failRes.status, 502);
+    const failJson = await failRes.json();
+    assert.equal(failJson.success, false);
+    assert.equal(failJson.persistedToSupabase, false);
+    assert.match(failRes.headers.get("cache-control") || "", /no-store/);
+
+    // 2. Verify changedEmployeeIds scoping and 200 persistedToSupabase: true on success
+    const upsertedEmployeeIds = [];
+    globalThis.fetch = async (url, init) => {
+      const urlStr = String(url);
+      if (urlStr.includes("/rest/v1/ems_employees") && init?.method === "POST") {
+        const body = JSON.parse(String(init.body));
+        upsertedEmployeeIds.push(body.id);
+        assert.equal("eod_reports" in body, false);
+        return new Response(null, { status: 204 });
+      }
+      if (urlStr.includes("/rest/v1/ems_leads") && init?.method === "GET") {
+        return new Response("[]", { status: 200 });
+      }
+      if (urlStr.includes("/rest/v1/ems_workflow_tasks") && init?.method === "GET") {
+        return new Response("[]", { status: 200 });
+      }
+      return new Response(null, { status: 204 });
+    };
+
+    const okReq = new Request("http://localhost/api/employee/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        employees: INITIAL_EMPLOYEES,
+        changedEmployeeIds: ["emp-bdi-001"],
+      }),
+    });
+    const okRes = await routeMod.POST(okReq);
+    assert.equal(okRes.status, 200);
+    const okJson = await okRes.json();
+    assert.equal(okJson.success, true);
+    assert.equal(okJson.persistedToSupabase, true);
+    assert.deepEqual(upsertedEmployeeIds, ["emp-bdi-001"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("client sync serializes pushes, keeps pending flag on 502, and discards stale GETs", async () => {
+  const originalWindow = globalThis.window;
+  const originalLocalStorage = globalThis.localStorage;
+  const originalFetch = globalThis.fetch;
+  const originalCustomEvent = globalThis.CustomEvent;
+
+  const storageMap = new Map();
+  const mockLocalStorage = {
+    getItem: (k) => (storageMap.has(k) ? storageMap.get(k) : null),
+    setItem: (k, v) => storageMap.set(k, String(v)),
+    removeItem: (k) => storageMap.delete(k),
+  };
+
+  globalThis.localStorage = mockLocalStorage;
+  globalThis.CustomEvent = class MockCustomEvent {
+    constructor(type, init) {
+      this.type = type;
+      this.detail = init?.detail;
+    }
+  };
+  globalThis.window = {
+    dispatchEvent: () => true,
+  };
+
+  try {
+    const mod = await vite.ssrLoadModule("/lib/employee-data.ts");
+    const sample = structuredClone(mod.INITIAL_EMPLOYEES);
+
+    // 1. Failed POST (502 / persistedToSupabase: false) must preserve pending sync marker
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ success: false, persistedToSupabase: false }), {
+        status: 502,
+        headers: { "Content-Type": "application/json" },
+      });
+
+    mod.saveStoredEmployees(sample, ["emp-bdi-001"]);
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(mod.hasPendingEmployeeSync(), true);
+
+    // 2. Concurrent POST serialization & stale GET rejection
+    let releaseFirstPost;
+    const firstPostGate = new Promise((resolve) => {
+      releaseFirstPost = resolve;
+    });
+    let postCount = 0;
+    const postPayloads = [];
+
+    globalThis.fetch = async (url, init) => {
+      if (init?.method === "POST") {
+        postCount += 1;
+        const parsed = JSON.parse(String(init.body));
+        postPayloads.push(parsed.employees.find((e) => e.id === "emp-bdi-001")?.leads?.length ?? 0);
+        if (postCount === 1) {
+          await firstPostGate;
+        }
+        return new Response(JSON.stringify({ success: true, persistedToSupabase: true }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      // GET interrupted by a new local mutation mid-flight
+      mod.saveStoredEmployees(sample, ["emp-bdi-001"]);
+      return new Response(JSON.stringify({ success: true, source: "supabase", employees: sample }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    };
+
+    const withOneLead = structuredClone(sample);
+    withOneLead.find((e) => e.id === "emp-bdi-001").leads = [
+      {
+        id: "lead-1",
+        clientName: "Lead One",
+        contactPerson: "A",
+        channel: "WhatsApp",
+        corridor: "Sri Lanka SME",
+        dealValue: "LKR 100,000",
+        stage: "New Lead",
+        nextFollowUp: "Today",
+        notes: "n",
+      },
+    ];
+    const withTwoLeads = structuredClone(withOneLead);
+    withTwoLeads.find((e) => e.id === "emp-bdi-001").leads.push({
+      id: "lead-2",
+      clientName: "Lead Two",
+      contactPerson: "B",
+      channel: "WhatsApp",
+      corridor: "Sri Lanka SME",
+      dealValue: "LKR 200,000",
+      stage: "New Lead",
+      nextFollowUp: "Today",
+      notes: "n",
+    });
+
+    mod.saveStoredEmployees(withOneLead, ["emp-bdi-001"]);
+    mod.saveStoredEmployees(withTwoLeads, ["emp-bdi-001"]);
+    assert.equal(postCount, 1, "Second push must wait until first push completes");
+    releaseFirstPost();
+    await new Promise((r) => setTimeout(r, 30));
+
+    assert.equal(postCount, 2, "Queued push should drain sequentially after first completes");
+    assert.deepEqual(postPayloads, [1, 2]);
+    assert.equal(mod.hasPendingEmployeeSync(), false);
+
+    // Now test that a GET overtaken by a local mutation mid-flight returns null
+    const staleResult = await mod.fetchEmployeesFromSupabase();
+    assert.equal(staleResult, null, "Stale GET overtaken by a local mutation must be discarded");
+    await new Promise((r) => setTimeout(r, 20));
+  } finally {
+    globalThis.window = originalWindow;
+    globalThis.localStorage = originalLocalStorage;
+    globalThis.fetch = originalFetch;
+    globalThis.CustomEvent = originalCustomEvent;
+  }
+});
