@@ -39,7 +39,14 @@ export interface LeadPipelineItem {
   channel: "WhatsApp" | "Email" | "LinkedIn" | "Phone" | "Referral";
   corridor: "Sri Lanka SME" | "Australia" | "United Kingdom" | "Global";
   dealValue: string;
-  stage: "New Lead" | "Contacted" | "Demo Booked" | "Proposal Sent" | "Closed Won";
+  stage:
+  | "New Lead"
+  | "Contacted"
+  | "Follow-up Needed"
+  | "Demo Booked"
+  | "Proposal Sent"
+  | "Closed Won"
+  | "Not Interested";
   nextFollowUp: string;
   notes: string;
   assignedBy?: string;
@@ -260,7 +267,7 @@ export const INITIAL_EMPLOYEES: Employee[] = [
     email: "ikram@creativex.online",
     password: "CreativexIkram041",
     role: "employee",
-    designation: "Business Development Intern (Probation) in 20 Days",
+    designation: "Business Development Intern (Probation) in 30 Days",
     department: "Business Development & Sales",
     supervisorId: "emp-sup-001",
     supervisorName: "Thimathi Dissanayaka (Head Of Engineering and Business Development)",
@@ -665,7 +672,7 @@ async function pushEmployeesToSupabase(
       if (!syncToken || currentToken === syncToken) {
         localStorage.removeItem(STORAGE_KEY_PENDING_SYNC);
       }
-    } catch {}
+    } catch { }
     return true;
   } catch (err) {
     console.warn("[ems] Supabase background sync notice:", err);

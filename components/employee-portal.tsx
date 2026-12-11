@@ -381,6 +381,7 @@ export function EmployeePortal() {
     const stageFlow: Array<LeadPipelineItem["stage"]> = [
       "New Lead",
       "Contacted",
+      "Follow-up Needed",
       "Demo Booked",
       "Proposal Sent",
       "Closed Won",
@@ -400,7 +401,7 @@ export function EmployeePortal() {
           if (lead.id === leadId) {
             advancedLeadName = lead.clientName;
             const currentIdx = stageFlow.indexOf(lead.stage);
-            const nextIdx = Math.min(stageFlow.length - 1, currentIdx + 1);
+            const nextIdx = currentIdx === -1 ? 0 : Math.min(stageFlow.length - 1, currentIdx + 1);
             nextStageName = stageFlow[nextIdx];
             const dealVal = parseDealValueToLKR(lead.dealValue);
             commissionLKR = Math.round(dealVal * 0.10);
@@ -1151,7 +1152,7 @@ export function EmployeePortal() {
     const [y, m, d] = iso.split("-").map(Number);
     if (!y || !m || !d) return false;
     const day = new Date(y, m - 1, d).getDay();
-    return day === 0 || day === 6;
+    return day === 0;
   };
 
   const getNextWorkingDayIso = (iso: string): string => {
@@ -1159,7 +1160,7 @@ export function EmployeePortal() {
     const next = new Date(y, m - 1, d);
     do {
       next.setDate(next.getDate() + 1);
-    } while (next.getDay() === 0 || next.getDay() === 6);
+    } while (next.getDay() === 0);
     return formatLocalDate(next);
   };
 
@@ -2033,7 +2034,9 @@ export function EmployeePortal() {
   const pendingDeleteLeads = empLeads.filter(
     (l) => l.approvalStatus === "pending" && l.pendingRequestType === "delete"
   );
-  const activeLeads = empLeads.filter((l) => l.stage !== "Closed Won");
+  const activeLeads = empLeads.filter(
+    (l) => l.stage !== "Closed Won" && l.stage !== "Not Interested"
+  );
 
   const activePipelineValue = activeLeads.reduce(
     (sum, lead) => sum + parseDealValueToLKR(lead.dealValue),
@@ -2284,7 +2287,7 @@ export function EmployeePortal() {
 
   // Real-time synchronization of weekly schedule, hours, and attendance
   const weekData = useMemo(() => {
-    const dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] as const;
+    const dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
     const now = currentClock;
     const currentDayOfWeek = now.getDay(); // 0: Sun, 1: Mon, ... 4: Thu, 5: Fri, 6: Sat
     const diffToMon = (currentDayOfWeek === 0 ? -6 : 1) - currentDayOfWeek;
@@ -3477,7 +3480,7 @@ export function EmployeePortal() {
                             <div>
                               <h4 className="text-white text-sm font-semibold m-0">Ikram Lantra</h4>
                               <p className="text-xs text-[#a1a1aa] m-0">
-                                CX-EMP-041 · Business Development Intern (Probation) in 20 Days
+                                CX-EMP-041 · Business Development Intern (Probation) in 30 Days
                               </p>
                             </div>
                           </div>
@@ -3769,12 +3772,12 @@ export function EmployeePortal() {
                     ───────────────────────────────────────────────────────────── */}
                     {bdiSubTab === "overview" && (
                       <div className="space-y-4">
-                        {/* 1. Probation Card (20 Days Track) */}
+                        {/* 1. Probation Card (30 Days Track) */}
                         <div className="ems-role-spotlight-card">
                           <div className="ems-spotlight-head">
                             <div className="ems-spotlight-title">
                               <Award size={18} className="text-[#ff5a36]" />
-                              <h3>Role Charter: Business Development Intern (Probation) in 20 Days</h3>
+                              <h3>Role Charter: Business Development Intern (Probation) in 30 Days</h3>
                             </div>
                             <span className="ems-spotlight-badge">Tier 01</span>
                           </div>
@@ -3814,8 +3817,8 @@ export function EmployeePortal() {
                                     <DollarSign size={18} />
                                   </div>
                                   <div className="ems-comp-body">
-                                    <span>Monthly Base Stipend:</span>
-                                    <strong className="text-white">LKR 20,000 / Month</strong>
+                                    <span>Performance Bonus:</span>
+                                    <strong className="text-white">LKR 10,000+</strong>
                                   </div>
                                 </div>
                                 <div className="ems-comp-row">
@@ -3833,7 +3836,7 @@ export function EmployeePortal() {
                                   </div>
                                   <div className="ems-comp-body">
                                     <span>Probation Benchmark:</span>
-                                    <strong className="text-white">20-Day Probation Assessment (Advancement to Tier 02)</strong>
+                                    <strong className="text-white">30-Day Probation Assessment (Advancement to Tier 02)</strong>
                                   </div>
                                 </div>
                               </div>
@@ -3856,7 +3859,7 @@ export function EmployeePortal() {
                           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#faf8f3] border border-[#e6e1d5] text-xs text-[#57564f] mb-4">
                             <Lock size={13} className="text-[#ff5a36] shrink-0" />
                             <span>
-                              <strong>Tier 02 Track Locked:</strong> Unlocks automatically upon completing the 20-Day Probation evaluation.
+                              <strong>Tier 02 Track Locked:</strong> Unlocks automatically upon completing the 30-Day Probation evaluation.
                             </span>
                           </div>
 
@@ -3925,7 +3928,7 @@ export function EmployeePortal() {
                                   disabled
                                   aria-disabled="true"
                                   className="ems-btn-secondary w-full opacity-50 cursor-not-allowed pointer-events-none select-none flex items-center justify-center gap-1.5"
-                                  title="Unlocks upon completing 20-day probation"
+                                  title="Unlocks upon completing 30-day probation"
                                 >
                                   <Lock size={13} /> Tier 02 Locked (Unlocks Post-Probation)
                                 </button>
@@ -4001,9 +4004,11 @@ export function EmployeePortal() {
                             const stageColors: Record<string, string> = {
                               "New Lead": "stage-blue",
                               "Contacted": "stage-purple",
+                              "Follow-up Needed": "stage-amber",
                               "Demo Booked": "stage-orange",
                               "Proposal Sent": "stage-amber",
                               "Closed Won": "stage-emerald",
+                              "Not Interested": "stage-danger",
                             };
                             const isPending = lead.approvalStatus === "pending";
                             const isPendingDelete = isPending && lead.pendingRequestType === "delete";
@@ -4180,6 +4185,7 @@ export function EmployeePortal() {
                                       >
                                         <option value="New Lead">New Lead</option>
                                         <option value="Contacted">Contacted</option>
+                                        <option value="Follow-up Needed">Follow-up Needed</option>
                                         <option value="Demo Booked">Demo Booked</option>
                                         <option value="Proposal Sent">Proposal Sent</option>
                                         <option value="Closed Won">
@@ -4189,6 +4195,7 @@ export function EmployeePortal() {
                                               ? "Awaiting Supervisor Approval ⏳"
                                               : "Closed Won (Requires Approval)"}
                                         </option>
+                                        <option value="Not Interested">Not Interested</option>
                                       </select>
                                       <ChevronDown size={13} className="ems-dropdown-arrow" />
                                     </div>
@@ -4494,7 +4501,7 @@ export function EmployeePortal() {
                               {isPastShift && !isSupervisor
                                 ? "This shift is closed. Employees cannot add tasks to past shifts."
                                 : isActiveDayWeekend && workflowFilter === "all"
-                                  ? "Standard operations run Monday–Friday (09:00 – 18:00). No shift tasks are scheduled for this weekend day."
+                                  ? "Standard operations run Monday–Saturday (09:00 – 18:00). No shift tasks are scheduled for Sunday."
                                   : workflowFilter === "all"
                                     ? "No tasks have been scheduled for this shift yet. Organize outreach, meetings, and follow-ups by adding a task."
                                     : `No tasks match the "${workflowFilter}" filter on this day.`}
@@ -5167,7 +5174,7 @@ export function EmployeePortal() {
                       Work Schedule &amp; Attendance Log: {currentViewEmp.name}
                     </h2>
                     <p className="text-xs text-[#a1a1aa]">
-                      Standard Operating Shift: <strong>09:00 – 18:00 (Colombo · UTC+05:30)</strong> · Monday to Friday
+                      Standard Operating Shift: <strong>09:00 – 18:00 (Colombo · UTC+05:30)</strong> · Monday to Saturday
                     </p>
                     <div className="flex items-center gap-2 mt-2">
                       <span className="text-xs px-2.5 py-1 rounded-md bg-white border border-[#e6e1d5] text-[#17181a] shadow-2xs font-medium flex items-center gap-1.5">
@@ -5230,7 +5237,7 @@ export function EmployeePortal() {
                       <span className="ems-section-kicker">Weekly Cadence</span>
                       <h3 className="text-white text-sm font-bold">This Week&apos;s Operating Schedule</h3>
                       <p className="text-xs text-[#a1a1aa] mt-0.5">
-                        Assigned schedule for {currentViewEmp.name} (40.0 hrs standard)
+                        Assigned schedule for {currentViewEmp.name} (48.0 hrs standard)
                       </p>
                     </div>
 
@@ -5276,7 +5283,7 @@ export function EmployeePortal() {
                       <span className="ems-summary-label">Total Hours This Week</span>
                       <span className="ems-summary-value tabular-nums">{weekData.totalHours.toFixed(1)} hrs</span>
                       <span className="ems-summary-sub">
-                        Standard 40.0 hrs target met ({Math.min(100, Math.round((weekData.totalHours / 40.0) * 100))}%)
+                        Standard 48.0 hrs target met ({Math.min(100, Math.round((weekData.totalHours / 48.0) * 100))}%)
                       </span>
                     </div>
 
@@ -6064,11 +6071,13 @@ export function EmployeePortal() {
                   >
                     <option value="New Lead">New Lead</option>
                     <option value="Contacted">Contacted</option>
+                    <option value="Follow-up Needed">Follow-up Needed</option>
                     <option value="Demo Booked">Demo Booked</option>
                     <option value="Proposal Sent">Proposal Sent</option>
                     <option value="Closed Won">
                       {isSupervisor ? "Closed Won (Approved 10% Incentive)" : "Closed Won (Requests Supervisor Sign-Off)"}
                     </option>
+                    <option value="Not Interested">Not Interested</option>
                   </select>
                 </div>
               </div>
@@ -6870,7 +6879,7 @@ export function EmployeePortal() {
                       <span className="ems-hr-exec-label">Operating Schedule</span>
                       <div className="ems-hr-exec-value">
                         <div>09:00 – 18:00 (Colombo Time)</div>
-                        <span className="ems-hr-exec-sub">Monday to Friday · Standard 40h/wk</span>
+                        <span className="ems-hr-exec-sub">Monday to Saturday · Standard 48h/wk</span>
                       </div>
                     </div>
                     <div className="ems-hr-exec-row">
