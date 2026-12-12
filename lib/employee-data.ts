@@ -424,26 +424,7 @@ export const INITIAL_EMPLOYEES: Employee[] = [
         notes: "Hardware, IoT devices, POS terminals, or physical product units sold & fulfilled.",
       },
     ],
-    weeklyReviews: [
-      {
-        id: "rev-1",
-        date: "2026-11-12",
-        supervisorName: "Thimathi Dissanayaka",
-        rating: 5,
-        strengths: "Outstanding outreach pace on Sri Lankan SME manufacturing & logistics accounts. Created 14 verified decision-maker opportunities in a single week.",
-        improvements: "Spend 5 minutes more on pre-call qualification notes to arm the solutions architect with deeper client pain points.",
-        goalsNextWeek: "Schedule 5 new enterprise walkthroughs for CreativeOS across Australian software agency prospects.",
-      },
-      {
-        id: "rev-2",
-        date: "2026-11-05",
-        supervisorName: "Thimathi Dissanayaka",
-        rating: 4.8,
-        strengths: "Sharp understanding of CreativeOS technical architecture (PostgreSQL JSONB, Meta Prophet) when answering first-round client questions.",
-        improvements: "Ensure client follow-ups via WhatsApp are timestamped within 2 hours of demo completion.",
-        goalsNextWeek: "Finalize the UK Agency Outreach dossier focusing on London & Manchester scaleups.",
-      },
-    ],
+    weeklyReviews: [],
     attendance: [
       { date: "2026-11-18", checkIn: "08:50 AM", checkOut: "06:10 PM", status: "present", workMode: "Office (Rajagiriya)" },
       { date: "2026-11-17", checkIn: "08:55 AM", checkOut: "06:00 PM", status: "present", workMode: "Remote" },
@@ -589,6 +570,31 @@ export const DEFAULT_SALES_SCRIPTS: SalesScriptItem[] = [
 const STORAGE_KEY_EMPLOYEES = "creativex_ems_employees_v4";
 const STORAGE_KEY_SESSION = "creativex_ems_session_v4";
 
+const LEGACY_SEEDED_REVIEW_IDS = new Set(["rev-1", "rev-2"]);
+
+export function isLegacySeededReview(
+  rev: Pick<SupervisorReview, "id" | "strengths"> | null | undefined
+): boolean {
+  if (!rev) return false;
+  if (LEGACY_SEEDED_REVIEW_IDS.has(rev.id)) return true;
+  const strengths = (rev.strengths || "").trim();
+  return (
+    strengths.startsWith(
+      "Outstanding outreach pace on Sri Lankan SME manufacturing & logistics accounts."
+    ) ||
+    strengths.startsWith(
+      "Sharp understanding of CreativeOS technical architecture (PostgreSQL JSONB, Meta Prophet)"
+    )
+  );
+}
+
+export function filterOutLegacySeededReviews(
+  reviews: SupervisorReview[] | undefined
+): SupervisorReview[] {
+  if (!Array.isArray(reviews)) return [];
+  return reviews.filter((rev) => !isLegacySeededReview(rev));
+}
+
 export function getStoredEmployees(): Employee[] {
   if (typeof window === "undefined") {
     return INITIAL_EMPLOYEES;
@@ -664,7 +670,9 @@ export function getStoredEmployees(): Employee[] {
         p.designation = p.designation || "";
         p.leads = Array.isArray(p.leads) ? p.leads : [];
         p.checklist = Array.isArray(p.checklist) ? p.checklist : [];
-        p.weeklyReviews = Array.isArray(p.weeklyReviews) ? p.weeklyReviews : [];
+        p.weeklyReviews = filterOutLegacySeededReviews(
+          Array.isArray(p.weeklyReviews) ? p.weeklyReviews : []
+        );
         p.eodReports = Array.isArray(p.eodReports) ? p.eodReports : [];
       });
       const hasAdmin = parsed.some((e) => e.email === "tkavishka101@gmail.com");

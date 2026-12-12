@@ -6,6 +6,8 @@ import {
   Employee,
   EmployeeActivityTelemetry,
   INITIAL_EMPLOYEES,
+  filterOutLegacySeededReviews,
+  isLegacySeededReview,
   syncDealKpisFromLeads,
 } from "@/lib/employee-data";
 
@@ -74,6 +76,7 @@ export async function GET() {
     const rows = await supabaseSelect<any>("ems_employees", { order: "created_at.asc" });
     if (rows && rows.length > 0) {
       let needsDatabaseFix = false;
+      const legacyReviewCleanups: Array<{ id: string; weekly_reviews: any[] }> = [];
       // Map database row snake_case back to Employee object format
       const employees: Employee[] = rows.map((r) => {
         const seedEmp = INITIAL_EMPLOYEES.find((e) => e.id === r.id);
@@ -132,6 +135,12 @@ export async function GET() {
           seedEmp?.attendance || []
         );
 
+        const rawWeeklyReviews = Array.isArray(r.weekly_reviews) ? r.weekly_reviews : [];
+        const cleanedWeeklyReviews = filterOutLegacySeededReviews(rawWeeklyReviews);
+        if (rawWeeklyReviews.some((rev: any) => isLegacySeededReview(rev))) {
+          legacyReviewCleanups.push({ id: r.id, weekly_reviews: cleanedWeeklyReviews });
+        }
+
         return {
           id: r.id,
           employeeId: r.employee_id || r.id,
@@ -152,7 +161,7 @@ export async function GET() {
           avatar: r.avatar,
           bio: r.bio || "",
           kpis: Array.isArray(r.kpis) && r.kpis.length > 0 ? r.kpis : seedEmp?.kpis || [],
-          weeklyReviews: Array.isArray(r.weekly_reviews) && r.weekly_reviews.length > 0 ? r.weekly_reviews : seedEmp?.weeklyReviews || [],
+          weeklyReviews: cleanedWeeklyReviews,
           attendance: parsedAttendance,
           activityTelemetry,
           leads: Array.isArray(r.leads) ? r.leads : seedEmp?.leads || [],
@@ -173,6 +182,14 @@ export async function GET() {
           password: "CreativexIkram041",
           phone: "+94 77 690 2960",
         }).catch(() => {});
+      }
+
+      if (legacyReviewCleanups.length > 0) {
+        legacyReviewCleanups.forEach((cleanup) => {
+          supabaseUpdate("ems_employees", "id", cleanup.id, {
+            weekly_reviews: cleanup.weekly_reviews,
+          }).catch(() => {});
+        });
       }
 
       // Ensure any initial team profile not yet in the DB is available
@@ -397,7 +414,7 @@ export async function POST(req: NextRequest) {
         avatar: emp.avatar || null,
         bio: emp.bio || null,
         kpis: emp.kpis || [],
-        weekly_reviews: emp.weeklyReviews || [],
+        weekly_reviews: filterOutLegacySeededReviews(emp.weeklyReviews || []),
         attendance: packAttendanceWithTelemetry(emp.attendance || [], emp.activityTelemetry),
         leads: emp.leads || [],
         checklist: emp.checklist || [],
