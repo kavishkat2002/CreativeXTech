@@ -3376,13 +3376,13 @@ export function EmployeePortal() {
                 {/* Left Panel: Clean Form */}
                 <div className="lg:col-span-6 p-5 sm:p-8 lg:p-10 flex flex-col justify-between bg-white relative z-10">
                   <div>
-                    <div className="flex justify-center mb-5 sm:mb-6">
+                    <div className="flex justify-center items-center h-16 sm:h-20 overflow-hidden mb-5 sm:mb-6">
                       <img
                         src="/brand/creativex-wordmark.webp"
                         alt="Creativex Technology"
-                        width={260}
-                        height={64}
-                        className="h-12 sm:h-14 w-auto object-contain"
+                        width={900}
+                        height={675}
+                        className="w-[290px] sm:w-[350px] h-auto max-w-none shrink-0 object-contain select-none"
                       />
                     </div>
 
