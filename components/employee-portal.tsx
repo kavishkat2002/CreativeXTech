@@ -94,6 +94,7 @@ import {
   parseDealValueToLKR,
   formatLKR,
   syncDealKpisFromLeads,
+  filterOutLegacySeededReviews,
 } from "@/lib/employee-data";
 import { getSupabaseClient } from "@/lib/supabase-client";
 
@@ -1609,14 +1610,9 @@ export function EmployeePortal() {
             });
             const mergedEodReports = Array.from(eodMap.values());
 
-            const reviewMap = new Map<string, SupervisorReview>();
-            (e.weeklyReviews || []).forEach((rev) => reviewMap.set(rev.id, rev));
-            (localEmp?.weeklyReviews || []).forEach((lrev) => {
-              if (!reviewMap.has(lrev.id)) {
-                reviewMap.set(lrev.id, lrev);
-              }
-            });
-            const mergedWeeklyReviews = Array.from(reviewMap.values());
+            const cleanedWeeklyReviews = filterOutLegacySeededReviews(
+              Array.isArray(e.weeklyReviews) ? e.weeklyReviews : []
+            );
 
             const isIkram =
               e.id === "emp-bdi-001" ||
@@ -1663,7 +1659,7 @@ export function EmployeePortal() {
                   : cleanedSup,
               activityTelemetry: preservedTelemetry,
               eodReports: mergedEodReports,
-              weeklyReviews: mergedWeeklyReviews,
+              weeklyReviews: cleanedWeeklyReviews,
             };
           });
           setEmployees(sanitized);
@@ -2065,6 +2061,23 @@ export function EmployeePortal() {
     showToast(`Supervisor 1-on-1 review recorded successfully for ${currentViewEmp.name}.`);
   };
 
+  // ── Supervisor / Admin: Remove 1-on-1 Review
+  const handleDeleteReview = (empId: string, reviewId: string) => {
+    lastLocalActionRef.current = Date.now();
+    const updated = employees.map((emp) => {
+      if (emp.id === empId) {
+        return {
+          ...emp,
+          weeklyReviews: (emp.weeklyReviews || []).filter((r) => r.id !== reviewId),
+        };
+      }
+      return emp;
+    });
+    setEmployees(updated);
+    saveStoredEmployees(updated, [empId]);
+    showToast("Supervisor 1-on-1 evaluation removed.");
+  };
+
   // ── Supervisor / Admin: Add New KPI Target
   const handleAddKpi = (e: React.FormEvent) => {
     e.preventDefault();
@@ -2220,7 +2233,9 @@ export function EmployeePortal() {
       leads: Array.isArray(baseEmp.leads) ? baseEmp.leads : [],
       attendance: Array.isArray(baseEmp.attendance) ? baseEmp.attendance : [],
       checklist: Array.isArray(baseEmp.checklist) ? baseEmp.checklist : [],
-      weeklyReviews: Array.isArray(baseEmp.weeklyReviews) ? baseEmp.weeklyReviews : [],
+      weeklyReviews: filterOutLegacySeededReviews(
+        Array.isArray(baseEmp.weeklyReviews) ? baseEmp.weeklyReviews : []
+      ),
       eodReports: Array.isArray(baseEmp.eodReports) ? baseEmp.eodReports : [],
     };
     let supervisor = (safeEmp.supervisorName || "")
@@ -6072,6 +6087,17 @@ export function EmployeePortal() {
                               <span className="ems-rating-num">{rev.rating} / 5.0</span>
                             </div>
                             <span className="ems-reviewer-name">Reviewed by: {rev.supervisorName}</span>
+                            {isSupervisor && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteReview(currentViewEmp.id, rev.id)}
+                                className="ems-kpi-edit-btn text-red-500 hover:text-red-600 mt-2 self-start"
+                                title="Remove evaluation"
+                                aria-label={`Remove evaluation from ${rev.date}`}
+                              >
+                                <Trash2 size={13} /> Remove
+                              </button>
+                            )}
                           </div>
 
                           <div className="ems-review-body">

@@ -592,3 +592,113 @@ test("Remote Clock IN window is enabled only during 09:00–09:15 AM Colombo tim
   assert.match(portalSource, /Remote Clock IN \(09:00–09:15 AM\)/);
   assert.match(portalSource, /if \(!isWithinClockInWindow\(now\)\)/);
 });
+
+test("removes legacy sample evaluations (rev-1, rev-2), cleans Supabase rows on GET, and supports supervisor deletion", async () => {
+  const originalFetch = globalThis.fetch;
+  const { INITIAL_EMPLOYEES, filterOutLegacySeededReviews } = await vite.ssrLoadModule("/lib/employee-data.ts");
+  const routeMod = await vite.ssrLoadModule("/app/api/employee/sync/route.ts");
+  const portalSource = await readFile(path.join(root, "components/employee-portal.tsx"), "utf8");
+
+  // 1. Seeded employees must contain zero rev-1 / rev-2 sample reviews
+  const ikramSeed = INITIAL_EMPLOYEES.find((e) => e.id === "emp-bdi-001");
+  assert.ok(ikramSeed);
+  assert.equal(ikramSeed.weeklyReviews.length, 0);
+  for (const emp of INITIAL_EMPLOYEES) {
+    assert.equal(
+      (emp.weeklyReviews || []).some((r) => r.id === "rev-1" || r.id === "rev-2"),
+      false
+    );
+  }
+
+  // 2. Filter helper removes rev-1/rev-2 & legacy text while preserving real reviews
+  const realReview = {
+    id: "rev-1797065859383",
+    date: "2026-12-12",
+    supervisorName: "Thimathi Dissanayaka",
+    rating: 5,
+    strengths: "Strong client discovery call",
+    improvements: "Keep logging CRM notes",
+    goalsNextWeek: "Close 2 deals",
+  };
+  const filtered = filterOutLegacySeededReviews([
+    {
+      id: "rev-1",
+      date: "2026-11-12",
+      supervisorName: "Dinithi Perera",
+      rating: 5,
+      strengths: "Outstanding outreach pace on Sri Lankan SME manufacturing & logistics accounts. Created 14 verified decision-maker opportunities in a single week.",
+      improvements: "...",
+      goalsNextWeek: "...",
+    },
+    {
+      id: "rev-custom-copy",
+      date: "2026-11-05",
+      supervisorName: "Kavishka Thilakarathna",
+      rating: 4.8,
+      strengths: "Sharp understanding of CreativeOS technical architecture (PostgreSQL JSONB, Meta Prophet) when answering first-round client questions.",
+      improvements: "...",
+      goalsNextWeek: "...",
+    },
+    realReview,
+  ]);
+  assert.deepEqual(filtered, [realReview]);
+
+  // 3. GET /api/employee/sync strips legacy reviews and schedules a PATCH cleanup in Supabase
+  const patchCalls = [];
+  try {
+    globalThis.fetch = async (url, init) => {
+      const urlStr = String(url);
+      const method = (init?.method || "GET").toUpperCase();
+      if (urlStr.includes("/rest/v1/ems_employees") && method === "GET") {
+        return new Response(
+          JSON.stringify([
+            {
+              id: "emp-bdi-001",
+              employee_id: "CX-BDI-001",
+              name: "Ikram Lantra",
+              email: "ikram@creativex.online",
+              password: "CreativexIkram041",
+              phone: "+94 77 690 2960",
+              role: "employee",
+              designation: "Business Development Intern",
+              department: "Business Development",
+              weekly_reviews: [
+                { id: "rev-1", date: "2026-11-12", supervisorName: "Thimathi Dissanayaka", rating: 5, strengths: "Outstanding outreach pace...", improvements: "", goalsNextWeek: "" },
+                { id: "rev-2", date: "2026-11-05", supervisorName: "Thimathi Dissanayaka", rating: 4.8, strengths: "Sharp understanding...", improvements: "", goalsNextWeek: "" },
+                realReview,
+              ],
+              kpis: [],
+              leads: [],
+              attendance: [],
+              checklist: [],
+            },
+          ]),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      if (urlStr.includes("/rest/v1/ems_employees") && method === "PATCH") {
+        patchCalls.push({ url: urlStr, body: JSON.parse(String(init?.body || "{}")) });
+        return new Response("[]", { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      return new Response("[]", { status: 200, headers: { "Content-Type": "application/json" } });
+    };
+
+    const res = await routeMod.GET();
+    assert.equal(res.status, 200);
+    const json = await res.json();
+    const returnedIkram = json.employees.find((e) => e.id === "emp-bdi-001");
+    assert.deepEqual(returnedIkram.weeklyReviews, [realReview]);
+
+    await new Promise((r) => setTimeout(r, 15));
+    const reviewCleanupPatch = patchCalls.find((p) => "weekly_reviews" in p.body);
+    assert.ok(reviewCleanupPatch, "Expected PATCH cleanup of legacy weekly_reviews in Supabase");
+    assert.deepEqual(reviewCleanupPatch.body.weekly_reviews, [realReview]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  // 4. Portal defines handleDeleteReview, renders Remove button for supervisors, and avoids local review resurrection
+  assert.match(portalSource, /const handleDeleteReview =/);
+  assert.match(portalSource, /handleDeleteReview\(currentViewEmp\.id,\s*rev\.id\)/);
+  assert.equal(/localEmp\?\.weeklyReviews/.test(portalSource), false);
+});
