@@ -24,20 +24,43 @@ function formatFilterLabel(filter?: string): string {
   return norm.toUpperCase();
 }
 
-export function ProjectGallery() {
+export interface ProjectGalleryProps {
+  externalProjects?: Project[];
+  maxItemsWhenAll?: number;
+  showViewAllCta?: boolean;
+}
+
+export function ProjectGallery({
+  externalProjects,
+  maxItemsWhenAll,
+  showViewAllCta = false,
+}: ProjectGalleryProps = {}) {
   const [activeFilter, setActiveFilter] = useState<FilterValue>("All");
-  const [projects, setProjects] = useState<Project[]>(staticProjects as Project[]);
+  const [fetchedProjects, setFetchedProjects] = useState<Project[]>(
+    staticProjects as Project[]
+  );
 
   useEffect(() => {
+    if (externalProjects) return;
     getProjects().then((data) => {
-      if (data.length > 0) setProjects(data);
+      if (data.length > 0) setFetchedProjects(data);
     });
-  }, []);
+  }, [externalProjects]);
 
-  const visibleProjects =
+  const projects =
+    externalProjects && externalProjects.length > 0
+      ? externalProjects
+      : fetchedProjects;
+
+  const filteredProjects =
     activeFilter === "All"
       ? projects
       : projects.filter((project) => project.filter === activeFilter);
+
+  const visibleProjects =
+    activeFilter === "All" && maxItemsWhenAll
+      ? filteredProjects.slice(0, maxItemsWhenAll)
+      : filteredProjects;
 
   const featuredProject =
     activeFilter === "All" && visibleProjects.length > 0 ? visibleProjects[0] : null;
@@ -204,6 +227,21 @@ export function ProjectGallery() {
           );
         })}
       </div>
+
+      {showViewAllCta &&
+        activeFilter === "All" &&
+        Boolean(maxItemsWhenAll) &&
+        projects.length > (maxItemsWhenAll ?? 0) && (
+          <div className="mt-8 flex justify-center">
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-2 rounded-full border border-[#D6D3D1] bg-white px-6 py-3 text-sm font-semibold text-[#141413] transition-colors hover:border-[#EA580C] hover:text-[#EA580C]"
+            >
+              <span>Explore all {projects.length} projects</span>
+              <ArrowUpRight className="size-4 text-[#EA580C]" aria-hidden="true" />
+            </Link>
+          </div>
+        )}
     </section>
   );
 }

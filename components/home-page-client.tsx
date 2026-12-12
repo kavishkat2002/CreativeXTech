@@ -6,8 +6,9 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { HomeHeroEcosystem } from "@/components/home-hero-ecosystem";
+import { ProjectGallery } from "@/components/project-gallery";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
-import { staticProjects, getProjects, getProjectIcon, Project } from "@/lib/projects";
+import { staticProjects, getProjects, Project } from "@/lib/projects";
 import { services as staticServices, getServices, getServiceIcon, Service } from "@/lib/services";
 
 import { supabaseBrowserClient } from "@/lib/supabase-client";
@@ -343,81 +344,54 @@ export function HomePageClient() {
           </div>
         </section>
 
-        <section id="projects" className="home-projects-section section-pad" aria-labelledby="home-projects-heading">
-          <div className="site-width home-projects-heading reveal">
-            <p className="section-index">Selected projects / 04</p>
-            <div>
-              <h2 id="home-projects-heading">Systems built around real work.</h2>
-              <p>Explore AI agents, connected operations, data products, and cloud software designed for the workflows businesses depend on.</p>
-            </div>
-            <Link className="contact-action" href="/projects">View all projects <ArrowUpRight aria-hidden="true" /></Link>
-          </div>
-
-          <div className="home-project-marquee" role="region" aria-label="Selected CreativeX Technology projects">
-            <div className="home-project-track">
-              {[0, 1].map((copyIndex) => (
-                <div
-                  className="home-project-set"
-                  aria-hidden={copyIndex === 1 ? true : undefined}
-                  inert={copyIndex === 1 ? true : undefined}
-                  key={copyIndex}
+        <section
+          id="projects"
+          className="border-y border-[#E7E5E4] bg-[#FAF9F7] py-16 text-[#141413] sm:py-20 lg:py-24"
+          aria-labelledby="home-projects-heading"
+        >
+          <div className="mx-auto max-w-[1200px] px-5 sm:px-6 lg:px-8">
+            {/* Editorial Header Row */}
+            <div className="mb-8 flex flex-col gap-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.18em] text-[#78716C] uppercase">
+                  <span>Selected Projects</span>
+                  <span className="text-[#D6D3D1]">/</span>
+                  <span className="text-[#EA580C]">04</span>
+                </p>
+                <h2
+                  id="home-projects-heading"
+                  className="mt-3 max-w-[540px] text-3xl leading-[1.06] font-extrabold tracking-[-0.03em] text-[#141413] sm:text-4xl lg:text-[2.85rem]"
                 >
-                  {liveProjects.map((project) => {
-                    const Icon = getProjectIcon(project.slug);
-                    const isCaseStudyAvailable = project.hasCaseStudy === true && Boolean(project.caseStudyHref && project.caseStudyHref !== "/#contact" && project.caseStudyHref !== "/contact");
-                    const targetHref = isCaseStudyAvailable ? project.caseStudyHref! : "/#contact";
-                    const actionText = isCaseStudyAvailable ? "View case study" : (project.cta || "Discuss a similar project");
-
-                    return (
-                      <a
-                        className="home-project-card"
-                        href={targetHref}
-                        key={`${copyIndex}-${project.slug}`}
-                        tabIndex={copyIndex === 1 ? -1 : undefined}
-                      >
-                        <div className="home-project-thumbnail">
-                          {project.media_url ? (
-                            /\.(mp4|webm)/i.test(project.media_url) ? (
-                              <video
-                                src={project.media_url}
-                                autoPlay muted loop playsInline preload="none"
-                                className="home-project-cover-video"
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <img
-                                src={project.media_url}
-                                alt=""
-                                aria-hidden="true"
-                                width={640}
-                                height={400}
-                                className="home-project-cover-img"
-                                loading="lazy"
-                              />
-                            )
-                          ) : (
-                            <>
-                              <span>{project.number} / {String(liveProjects.length).padStart(2, "0")}</span>
-                              <Icon aria-hidden="true" />
-                              <i aria-hidden="true" />
-                              <small>CX / PROJECT SYSTEM</small>
-                            </>
-                          )}
-                        </div>
-                        <div className="home-project-card-copy">
-                          <p>{project.category}</p>
-                          <h3>{project.title}</h3>
-                          <div>
-                            <span>{actionText}</span>
-                            <ArrowUpRight aria-hidden="true" />
-                          </div>
-                        </div>
-                      </a>
-                    );
-                  })}
+                  Systems built around
+                  <br />
+                  real work<span className="text-[#EA580C]">.</span>
+                </h2>
+                <div className="mt-4 flex max-w-[520px] items-start gap-3.5">
+                  <span
+                    className="mt-2.5 h-[2px] w-7 shrink-0 bg-[#EA580C]"
+                    aria-hidden="true"
+                  />
+                  <p className="text-sm leading-relaxed text-[#57534E] sm:text-[15px]">
+                    Explore AI agents, connected operations, data products, and cloud
+                    software designed for the workflows businesses depend on.
+                  </p>
                 </div>
-              ))}
+              </div>
+
+              <Link
+                href="/projects"
+                className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-[#D6D3D1] bg-white px-5 py-2.5 text-xs font-semibold text-[#141413] transition-colors hover:border-[#EA580C] hover:text-[#EA580C] sm:self-end sm:text-[13px]"
+              >
+                <span>View all projects</span>
+                <ArrowUpRight className="size-4 text-[#EA580C]" aria-hidden="true" />
+              </Link>
             </div>
+
+            <ProjectGallery
+              externalProjects={liveProjects}
+              maxItemsWhenAll={7}
+              showViewAllCta
+            />
           </div>
         </section>
 
