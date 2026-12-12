@@ -3480,57 +3480,6 @@ export function EmployeePortal() {
                       <ArrowUpRight size={16} aria-hidden="true" />
                     </button>
                   </form>
-
-                  {/* Quick-Access Authorized Accounts */}
-                  <div className="mt-5 pt-4 border-t border-[#151515]/8">
-                    <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#151515]/50 mb-2.5">
-                      <Sparkles size={12} className="text-[#FF4B23]" />
-                      <span>Quick Access Accounts</span>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleQuickLogin("tkavishka101@gmail.com", "@Kavishka2002")}
-                        className="text-left rounded-xl border border-[#FF4B23]/25 bg-[#FF4B23]/[0.04] hover:bg-[#FF4B23]/[0.09] px-2.5 py-2 transition-colors cursor-pointer"
-                        title="Instant sign-in as Master Admin"
-                      >
-                        <span className="block text-[9.5px] font-mono font-bold uppercase tracking-wider text-[#FF4B23]">
-                          Master Admin
-                        </span>
-                        <strong className="block text-xs font-semibold text-[#151515] truncate mt-0.5">
-                          Kavishka T.
-                        </strong>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleQuickLogin("ikram@creativex.online", "CreativexIkram041")}
-                        className="text-left rounded-xl border border-[#151515]/10 bg-[#FAF9F7] hover:border-[#FF4B23]/40 px-2.5 py-2 transition-colors cursor-pointer"
-                        title="Instant sign-in as BD Intern"
-                      >
-                        <span className="block text-[9.5px] font-mono font-bold uppercase tracking-wider text-[#151515]/55">
-                          BD Intern
-                        </span>
-                        <strong className="block text-xs font-semibold text-[#151515] truncate mt-0.5">
-                          Ikram Lantra
-                        </strong>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleQuickLogin("thimathi@creativexlab.online", "thimathi@2001")}
-                        className="text-left rounded-xl border border-[#151515]/10 bg-[#FAF9F7] hover:border-[#FF4B23]/40 px-2.5 py-2 transition-colors cursor-pointer"
-                        title="Instant sign-in as Supervisor"
-                      >
-                        <span className="block text-[9.5px] font-mono font-bold uppercase tracking-wider text-[#151515]/55">
-                          Supervisor
-                        </span>
-                        <strong className="block text-xs font-semibold text-[#151515] truncate mt-0.5">
-                          Thimathi D.
-                        </strong>
-                      </button>
-                    </div>
-                  </div>
                 </div>
 
                 {/* Bottom 3-Feature Strip */}
