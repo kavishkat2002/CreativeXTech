@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 
-type SnowMode = "on" | "off";
-type SnowSnapshot = SnowMode | "ssr";
+type MotionMode = "on" | "off";
+type MotionSnapshot = MotionMode | "ssr";
+type ParticleKind = "orb" | "crystal" | "sparkle";
+type ParticleTone = "ivory" | "gold" | "coral";
 
-interface SnowFlake {
+const CHRISTMAS_PREF_KEY = "creativex_christmas_pref_v1";
+
+interface SnowParticle {
   x: number;
   y: number;
   radius: number;
@@ -17,11 +21,39 @@ interface SnowFlake {
   rotation: number;
   spin: number;
   opacity: number;
-  kind: "dot" | "crystal";
-  tone: "ivory" | "brass";
+  depth: number;
+  kind: ParticleKind;
+  tone: ParticleTone;
 }
 
-function subscribeSnowStore(callback: () => void): () => void {
+interface GarlandBulb {
+  color: string;
+  glow: string;
+  delay: string;
+  duration: string;
+  mobileVisible: boolean;
+}
+
+const GARLAND_COLORS = [
+  { color: "#fbbf24", glow: "rgba(251, 191, 36, 0.72)" }, // warm gold
+  { color: "#ef4444", glow: "rgba(239, 68, 68, 0.72)" },  // festive red
+  { color: "#10b981", glow: "rgba(16, 185, 129, 0.72)" }, // pine green
+  { color: "#e0f2fe", glow: "rgba(224, 242, 254, 0.78)" }, // frost white
+  { color: "#ff5a36", glow: "rgba(255, 90, 54, 0.72)" },  // CreativeX coral
+];
+
+const GARLAND_BULBS: GarlandBulb[] = Array.from({ length: 18 }, (_, i) => {
+  const palette = GARLAND_COLORS[i % GARLAND_COLORS.length];
+  return {
+    color: palette.color,
+    glow: palette.glow,
+    delay: `${((i * 0.4) % 2.8).toFixed(2)}s`,
+    duration: `${(2.2 + (i % 4) * 0.45).toFixed(2)}s`,
+    mobileVisible: i % 2 === 0,
+  };
+});
+
+function subscribeMotionStore(callback: () => void): () => void {
   if (typeof window === "undefined") {
     return () => {};
   }
@@ -34,34 +66,51 @@ function subscribeSnowStore(callback: () => void): () => void {
   };
 }
 
-function getSnowClientSnapshot(): SnowSnapshot {
+function getMotionClientSnapshot(): MotionSnapshot {
   if (typeof window === "undefined") {
     return "ssr";
   }
-
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on";
 }
 
-function getSnowServerSnapshot(): SnowSnapshot {
+function getMotionServerSnapshot(): MotionSnapshot {
   return "ssr";
 }
 
-function createFlake(index: number, width: number, height: number, scatterY: boolean): SnowFlake {
-  const kind: SnowFlake["kind"] = index % 6 === 0 ? "crystal" : "dot";
-  const tone: SnowFlake["tone"] = kind === "crystal" && index % 18 === 0 ? "brass" : "ivory";
-  const radius = kind === "crystal" ? 3.6 + Math.random() * 2.0 : 1.5 + Math.random() * 1.9;
+function createParticle(index: number, width: number, height: number, scatterY: boolean): SnowParticle {
+  // ~28% crystal, ~14% sparkle, ~58% orb
+  const bucket = index % 25;
+  const kind: ParticleKind =
+    bucket < 7 ? "crystal" : bucket < 11 ? "sparkle" : "orb";
+
+  const depth = 0.55 + (index % 5) * 0.14; // 0.55 .. 1.11 parallax factor
+
+  let tone: ParticleTone = "ivory";
+  if (kind === "sparkle") {
+    tone = index % 2 === 0 ? "gold" : "coral";
+  } else if (kind === "crystal" && index % 4 === 0) {
+    tone = "gold";
+  }
+
+  const radius =
+    kind === "crystal"
+      ? 4.2 + Math.random() * 3.3
+      : kind === "sparkle"
+        ? 2.8 + Math.random() * 2.2
+        : 1.8 + Math.random() * 2.2;
 
   return {
     x: Math.random() * width,
-    y: scatterY ? Math.random() * height : -10 - Math.random() * 18,
+    y: scatterY ? Math.random() * height : -12 - Math.random() * 24,
     radius,
-    speedY: 0.36 + Math.random() * 0.48,
-    swayAmp: 0.22 + Math.random() * 0.45,
-    swayFreq: 0.0008 + Math.random() * 0.0012,
+    speedY: (kind === "crystal" ? 0.55 : kind === "sparkle" ? 0.35 : 0.48) + Math.random() * 0.65 * depth,
+    swayAmp: 0.28 + Math.random() * 0.55,
+    swayFreq: 0.0007 + Math.random() * 0.0014,
     phase: Math.random() * Math.PI * 2,
     rotation: Math.random() * Math.PI * 2,
-    spin: (Math.random() - 0.5) * 0.008,
-    opacity: 0.55 + Math.random() * 0.33,
+    spin: (Math.random() - 0.5) * 0.012,
+    opacity: kind === "sparkle" ? 0.65 + Math.random() * 0.32 : 0.52 + Math.random() * 0.38,
+    depth,
     kind,
     tone,
   };
@@ -69,13 +118,13 @@ function createFlake(index: number, width: number, height: number, scatterY: boo
 
 function drawCrystal(
   ctx: CanvasRenderingContext2D,
-  flake: SnowFlake,
+  flake: SnowParticle,
   strokeStyle: string,
   lineWidth: number
 ): void {
   const r = flake.radius;
-  const branchPos = r * 0.62;
-  const branchLen = r * 0.35;
+  const branchPos = r * 0.6;
+  const branchLen = r * 0.36;
 
   ctx.save();
   ctx.translate(flake.x, flake.y);
@@ -112,20 +161,90 @@ function drawCrystal(
   ctx.restore();
 }
 
+function drawSparkle(
+  ctx: CanvasRenderingContext2D,
+  sparkle: SnowParticle,
+  elapsedMs: number
+): void {
+  const twinkle = 0.5 + 0.5 * Math.sin(elapsedMs * 0.004 + sparkle.phase);
+  const alpha = Math.max(0.2, Math.min(1, sparkle.opacity * (0.45 + 0.55 * twinkle)));
+  const r = sparkle.radius * (0.85 + 0.25 * twinkle);
+  const inner = r * 0.26;
+
+  ctx.save();
+  ctx.translate(sparkle.x, sparkle.y);
+  ctx.rotate(sparkle.rotation * 0.5);
+
+  ctx.beginPath();
+  for (let i = 0; i < 4; i += 1) {
+    const outerAngle = (i * Math.PI) / 2;
+    const innerAngle = outerAngle + Math.PI / 4;
+    const ox = Math.cos(outerAngle) * r;
+    const oy = Math.sin(outerAngle) * r;
+    const ix = Math.cos(innerAngle) * inner;
+    const iy = Math.sin(innerAngle) * inner;
+    if (i === 0) {
+      ctx.moveTo(ox, oy);
+    } else {
+      ctx.lineTo(ox, oy);
+    }
+    ctx.lineTo(ix, iy);
+  }
+  ctx.closePath();
+
+  const fillRgb = sparkle.tone === "coral" ? "255, 90, 54" : "251, 191, 36";
+  ctx.fillStyle = `rgba(${fillRgb}, ${alpha.toFixed(3)})`;
+  ctx.shadowColor = `rgba(${fillRgb}, ${(alpha * 0.7).toFixed(3)})`;
+  ctx.shadowBlur = 6;
+  ctx.fill();
+  ctx.restore();
+}
+
 export function ChristmasAmbiance() {
   const pathname = usePathname();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const mode = useSyncExternalStore(
-    subscribeSnowStore,
-    getSnowClientSnapshot,
-    getSnowServerSnapshot
+  const pointerTargetDriftRef = useRef(0);
+  const pointerCurrentDriftRef = useRef(0);
+
+  const motionMode = useSyncExternalStore(
+    subscribeMotionStore,
+    getMotionClientSnapshot,
+    getMotionServerSnapshot
   );
 
-  const shouldHide = Boolean(pathname?.startsWith("/admin") || pathname?.startsWith("/employee"));
-  const isActive = mode === "on" && !shouldHide;
+  const [userDisabled, setUserDisabled] = useState(false);
 
   useEffect(() => {
-    if (!isActive) return;
+    try {
+      const saved = window.localStorage.getItem(CHRISTMAS_PREF_KEY);
+      if (saved === "off") {
+        setUserDisabled(true);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const shouldHide = Boolean(
+    pathname?.startsWith("/admin") || pathname?.startsWith("/employee")
+  );
+
+  const isEffectActive = motionMode === "on" && !userDisabled && !shouldHide;
+
+  const handleToggleHolidayMode = () => {
+    setUserDisabled((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(CHRISTMAS_PREF_KEY, next ? "off" : "on");
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (!isEffectActive) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -149,9 +268,9 @@ export function ChristmasAmbiance() {
 
     syncCanvasSize();
 
-    const targetCount = width >= 768 ? 38 : 20;
-    const flakes: SnowFlake[] = Array.from({ length: targetCount }, (_, i) =>
-      createFlake(i, width, height, true)
+    const targetCount = width >= 768 ? 72 : 34;
+    const particles: SnowParticle[] = Array.from({ length: targetCount }, (_, i) =>
+      createParticle(i, width, height, true)
     );
 
     let rafId = 0;
@@ -160,14 +279,20 @@ export function ChristmasAmbiance() {
 
     const handleResize = () => {
       syncCanvasSize();
-      const desiredCount = width >= 768 ? 38 : 20;
-      if (flakes.length < desiredCount) {
-        for (let i = flakes.length; i < desiredCount; i += 1) {
-          flakes.push(createFlake(i, width, height, true));
+      const desiredCount = width >= 768 ? 72 : 34;
+      if (particles.length < desiredCount) {
+        for (let i = particles.length; i < desiredCount; i += 1) {
+          particles.push(createParticle(i, width, height, true));
         }
-      } else if (flakes.length > desiredCount) {
-        flakes.length = desiredCount;
+      } else if (particles.length > desiredCount) {
+        particles.length = desiredCount;
       }
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (width <= 0) return;
+      const normalized = (e.clientX / width) * 2 - 1; // -1 .. +1
+      pointerTargetDriftRef.current = normalized * 0.28;
     };
 
     const renderFrame = (now: number) => {
@@ -181,43 +306,57 @@ export function ChristmasAmbiance() {
       const dt = Math.min(deltaMs / 16.667, 2.5);
       elapsedMs += Math.min(deltaMs, 42);
 
+      // Smooth pointer parallax easing & ambient breeze
+      pointerCurrentDriftRef.current +=
+        (pointerTargetDriftRef.current - pointerCurrentDriftRef.current) * 0.04;
+      const windBreeze = Math.sin(elapsedMs * 0.00035) * 0.25;
+
       ctx.clearRect(0, 0, width, height);
 
-      for (let i = 0; i < flakes.length; i += 1) {
-        const flake = flakes[i];
-        flake.y += flake.speedY * dt;
-        flake.x += Math.sin(elapsedMs * flake.swayFreq + flake.phase) * flake.swayAmp * dt;
-        flake.rotation += flake.spin * dt;
+      for (let i = 0; i < particles.length; i += 1) {
+        const p = particles[i];
+        p.y += p.speedY * dt;
+        p.x +=
+          (Math.sin(elapsedMs * p.swayFreq + p.phase) * p.swayAmp +
+            (windBreeze + pointerCurrentDriftRef.current) * p.depth) *
+          dt;
+        p.rotation += p.spin * dt;
 
-        if (flake.y > height + 10) {
-          flake.y = -10;
-          flake.x = Math.random() * width;
-        } else if (flake.x < -10) {
-          flake.x = width + 10;
-        } else if (flake.x > width + 10) {
-          flake.x = -10;
+        if (p.y > height + 14) {
+          p.y = -12;
+          p.x = Math.random() * width;
+        } else if (p.x < -14) {
+          p.x = width + 14;
+        } else if (p.x > width + 14) {
+          p.x = -14;
         }
 
-        if (flake.kind === "dot") {
+        if (p.kind === "orb") {
           ctx.beginPath();
-          ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(250, 248, 243, ${flake.opacity})`;
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${p.opacity.toFixed(3)})`);
+          grad.addColorStop(0.65, `rgba(250, 248, 243, ${(p.opacity * 0.85).toFixed(3)})`);
+          grad.addColorStop(1, `rgba(250, 248, 243, ${(p.opacity * 0.12).toFixed(3)})`);
+          ctx.fillStyle = grad;
           ctx.fill();
-          ctx.lineWidth = 0.75;
-          ctx.strokeStyle = `rgba(78, 72, 62, ${(flake.opacity * 0.34).toFixed(3)})`;
+          ctx.lineWidth = 0.65;
+          ctx.strokeStyle = "rgba(71, 85, 105, 0.25)";
           ctx.stroke();
-        } else {
+        } else if (p.kind === "crystal") {
           drawCrystal(
             ctx,
-            flake,
-            `rgba(78, 72, 62, ${(flake.opacity * 0.26).toFixed(3)})`,
-            1.4
+            p,
+            "rgba(15, 23, 42, 0.28)",
+            1.65
           );
           const foreground =
-            flake.tone === "brass"
-              ? `rgba(176, 146, 90, ${(flake.opacity * 0.78).toFixed(3)})`
-              : `rgba(250, 248, 243, ${flake.opacity.toFixed(3)})`;
-          drawCrystal(ctx, flake, foreground, 0.85);
+            p.tone === "gold"
+              ? `rgba(245, 199, 107, ${p.opacity.toFixed(3)})`
+              : `rgba(255, 255, 255, ${p.opacity.toFixed(3)})`;
+          drawCrystal(ctx, p, foreground, 0.95);
+        } else {
+          drawSparkle(ctx, p, elapsedMs);
         }
       }
 
@@ -232,6 +371,7 @@ export function ChristmasAmbiance() {
     };
 
     window.addEventListener("resize", handleResize);
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
     document.addEventListener("visibilitychange", handleVisibilityChange);
     rafId = window.requestAnimationFrame(renderFrame);
 
@@ -240,20 +380,120 @@ export function ChristmasAmbiance() {
         window.cancelAnimationFrame(rafId);
       }
       window.removeEventListener("resize", handleResize);
+      window.removeEventListener("pointermove", handlePointerMove);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       ctx.clearRect(0, 0, width, height);
     };
-  }, [isActive]);
+  }, [isEffectActive]);
 
-  if (!isActive) {
+  if (shouldHide || motionMode !== "on") {
     return null;
   }
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="cx-christmas-canvas"
-      aria-hidden="true"
-    />
+    <>
+      {isEffectActive && (
+        <>
+          <style>{`
+            @keyframes cx-bulb-twinkle {
+              0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+              }
+              50% {
+                opacity: 0.55;
+                transform: scale(0.88);
+              }
+            }
+            @keyframes cx-garland-sway {
+              0%, 100% {
+                transform: translateY(0px);
+              }
+              50% {
+                transform: translateY(1px);
+              }
+            }
+          `}</style>
+
+          {/* 1. Multi-Depth Snowfall & Holiday Sparkles Canvas */}
+          <canvas
+            ref={canvasRef}
+            className="cx-christmas-canvas"
+            style={{ zIndex: 55 }}
+            aria-hidden="true"
+          />
+
+          {/* 2. Top Viewport Festive Fairy-Lights Garland Strand */}
+          <div
+            className="fixed top-0 inset-x-0 h-8 pointer-events-none z-[65] overflow-hidden select-none"
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 1200 18"
+              preserveAspectRatio="none"
+              className="w-full h-4 block"
+            >
+              <path
+                d="M0 3 Q33 13 66 3 T132 3 T198 3 T264 3 T330 3 T396 3 T462 3 T528 3 T594 3 T660 3 T726 3 T792 3 T858 3 T924 3 T990 3 T1056 3 T1122 3 T1188 3 L1200 5"
+                fill="none"
+                stroke="rgba(28, 42, 34, 0.55)"
+                strokeWidth="1.35"
+              />
+            </svg>
+            <div
+              className="flex justify-between px-3 sm:px-6 -mt-3.5"
+              style={{ animation: "cx-garland-sway 5s ease-in-out infinite" }}
+            >
+              {GARLAND_BULBS.map((bulb, idx) => (
+                <div
+                  key={idx}
+                  className={`${bulb.mobileVisible ? "flex" : "hidden sm:flex"} flex-col items-center`}
+                >
+                  <span className="w-1.5 h-1 rounded-t-[2px] bg-[#1c2a22]/85 block" />
+                  <span
+                    className="w-2 h-2.5 rounded-full block"
+                    style={{
+                      backgroundColor: bulb.color,
+                      boxShadow: `0 0 8px 2px ${bulb.glow}`,
+                      animation: `cx-bulb-twinkle ${bulb.duration} ease-in-out ${bulb.delay} infinite`,
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* 3. Interactive Bottom-Left Holiday Mode Toggle Pill */}
+      <button
+        type="button"
+        onClick={handleToggleHolidayMode}
+        aria-pressed={isEffectActive}
+        title="Toggle Christmas lights & snowfall"
+        className="fixed bottom-6 left-5 z-[998] inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#111312]/88 px-3.5 py-2 text-[11px] font-medium text-[#f6f3eb] shadow-[0_8px_24px_rgba(0,0,0,0.3)] backdrop-blur-md hover:border-[#ff5a36]/55 transition-all cursor-pointer"
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke={isEffectActive ? "#fbbf24" : "#979a91"}
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07" />
+        </svg>
+        <span>{isEffectActive ? "Holiday Mode" : "Snow Off"}</span>
+        {isEffectActive && (
+          <span
+            className="w-1.5 h-1.5 rounded-full bg-[#fbbf24] shadow-[0_0_6px_rgba(251,191,36,0.9)]"
+            aria-hidden="true"
+          />
+        )}
+      </button>
+    </>
   );
 }
