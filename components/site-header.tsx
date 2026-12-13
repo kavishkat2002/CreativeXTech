@@ -116,7 +116,7 @@ export function SiteHeader({
   return (
     <header className={`site-header${isScrolled ? " is-scrolled" : ""}`}>
       <span className="scroll-progress" style={{ width: `${scrollProgress}%` }} aria-hidden="true" />
-      <div className="site-width header-inner">
+      <div className="site-width header-inner max-[1050px]:!grid-cols-[1fr_auto]">
         <Link href={homePage ? "#top" : "/"} className="brand-link"><Brand /></Link>
         <nav className="desktop-nav" aria-label="Primary navigation">
           {navigation.map((item) => item.section === "services" ? (
@@ -186,9 +186,7 @@ export function SiteHeader({
             </Link>
           ))}
         </nav>
-        <Button asChild className="header-cta hidden md:inline-flex">
-          <Link href="/contact">Book a Free Call <ArrowUpRight aria-hidden="true" /></Link>
-        </Button>
+        <div className="hidden min-[1051px]:block" aria-hidden="true" />
         <Sheet>
           <SheetTrigger asChild>
             <Button variant="outline" size="icon" className="mobile-menu md:hidden" aria-label="Open menu">

@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 
 type MotionMode = "on" | "off";
 type MotionSnapshot = MotionMode | "ssr";
 type ParticleKind = "orb" | "crystal" | "sparkle";
 type ParticleTone = "ivory" | "gold" | "coral";
-
-const CHRISTMAS_PREF_KEY = "creativex_christmas_pref_v1";
 
 interface SnowParticle {
   x: number;
@@ -25,33 +23,6 @@ interface SnowParticle {
   kind: ParticleKind;
   tone: ParticleTone;
 }
-
-interface GarlandBulb {
-  color: string;
-  glow: string;
-  delay: string;
-  duration: string;
-  mobileVisible: boolean;
-}
-
-const GARLAND_COLORS = [
-  { color: "#fbbf24", glow: "rgba(251, 191, 36, 0.72)" }, // warm gold
-  { color: "#ef4444", glow: "rgba(239, 68, 68, 0.72)" },  // festive red
-  { color: "#10b981", glow: "rgba(16, 185, 129, 0.72)" }, // pine green
-  { color: "#e0f2fe", glow: "rgba(224, 242, 254, 0.78)" }, // frost white
-  { color: "#ff5a36", glow: "rgba(255, 90, 54, 0.72)" },  // CreativeX coral
-];
-
-const GARLAND_BULBS: GarlandBulb[] = Array.from({ length: 18 }, (_, i) => {
-  const palette = GARLAND_COLORS[i % GARLAND_COLORS.length];
-  return {
-    color: palette.color,
-    glow: palette.glow,
-    delay: `${((i * 0.4) % 2.8).toFixed(2)}s`,
-    duration: `${(2.2 + (i % 4) * 0.45).toFixed(2)}s`,
-    mobileVisible: i % 2 === 0,
-  };
-});
 
 function subscribeMotionStore(callback: () => void): () => void {
   if (typeof window === "undefined") {
@@ -212,36 +183,11 @@ export function ChristmasAmbiance() {
     getMotionServerSnapshot
   );
 
-  const [userDisabled, setUserDisabled] = useState(false);
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(CHRISTMAS_PREF_KEY);
-      if (saved === "off") {
-        setUserDisabled(true);
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-  }, []);
-
   const shouldHide = Boolean(
     pathname?.startsWith("/admin") || pathname?.startsWith("/employee")
   );
 
-  const isEffectActive = motionMode === "on" && !userDisabled && !shouldHide;
-
-  const handleToggleHolidayMode = () => {
-    setUserDisabled((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(CHRISTMAS_PREF_KEY, next ? "off" : "on");
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
-  };
+  const isEffectActive = motionMode === "on" && !shouldHide;
 
   useEffect(() => {
     if (!isEffectActive) return;
@@ -386,114 +332,16 @@ export function ChristmasAmbiance() {
     };
   }, [isEffectActive]);
 
-  if (shouldHide || motionMode !== "on") {
+  if (!isEffectActive) {
     return null;
   }
 
   return (
-    <>
-      {isEffectActive && (
-        <>
-          <style>{`
-            @keyframes cx-bulb-twinkle {
-              0%, 100% {
-                opacity: 1;
-                transform: scale(1);
-              }
-              50% {
-                opacity: 0.55;
-                transform: scale(0.88);
-              }
-            }
-            @keyframes cx-garland-sway {
-              0%, 100% {
-                transform: translateY(0px);
-              }
-              50% {
-                transform: translateY(1px);
-              }
-            }
-          `}</style>
-
-          {/* 1. Multi-Depth Snowfall & Holiday Sparkles Canvas */}
-          <canvas
-            ref={canvasRef}
-            className="cx-christmas-canvas"
-            style={{ zIndex: 55 }}
-            aria-hidden="true"
-          />
-
-          {/* 2. Top Viewport Festive Fairy-Lights Garland Strand */}
-          <div
-            className="fixed top-0 inset-x-0 h-8 pointer-events-none z-[65] overflow-hidden select-none"
-            aria-hidden="true"
-          >
-            <svg
-              viewBox="0 0 1200 18"
-              preserveAspectRatio="none"
-              className="w-full h-4 block"
-            >
-              <path
-                d="M0 3 Q33 13 66 3 T132 3 T198 3 T264 3 T330 3 T396 3 T462 3 T528 3 T594 3 T660 3 T726 3 T792 3 T858 3 T924 3 T990 3 T1056 3 T1122 3 T1188 3 L1200 5"
-                fill="none"
-                stroke="rgba(28, 42, 34, 0.55)"
-                strokeWidth="1.35"
-              />
-            </svg>
-            <div
-              className="flex justify-between px-3 sm:px-6 -mt-3.5"
-              style={{ animation: "cx-garland-sway 5s ease-in-out infinite" }}
-            >
-              {GARLAND_BULBS.map((bulb, idx) => (
-                <div
-                  key={idx}
-                  className={`${bulb.mobileVisible ? "flex" : "hidden sm:flex"} flex-col items-center`}
-                >
-                  <span className="w-1.5 h-1 rounded-t-[2px] bg-[#1c2a22]/85 block" />
-                  <span
-                    className="w-2 h-2.5 rounded-full block"
-                    style={{
-                      backgroundColor: bulb.color,
-                      boxShadow: `0 0 8px 2px ${bulb.glow}`,
-                      animation: `cx-bulb-twinkle ${bulb.duration} ease-in-out ${bulb.delay} infinite`,
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* 3. Interactive Bottom-Left Holiday Mode Toggle Pill */}
-      <button
-        type="button"
-        onClick={handleToggleHolidayMode}
-        aria-pressed={isEffectActive}
-        title="Toggle Christmas lights & snowfall"
-        className="fixed bottom-6 left-5 z-[998] inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#111312]/88 px-3.5 py-2 text-[11px] font-medium text-[#f6f3eb] shadow-[0_8px_24px_rgba(0,0,0,0.3)] backdrop-blur-md hover:border-[#ff5a36]/55 transition-all cursor-pointer"
-      >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke={isEffectActive ? "#fbbf24" : "#979a91"}
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07" />
-        </svg>
-        <span>{isEffectActive ? "Holiday Mode" : "Snow Off"}</span>
-        {isEffectActive && (
-          <span
-            className="w-1.5 h-1.5 rounded-full bg-[#fbbf24] shadow-[0_0_6px_rgba(251,191,36,0.9)]"
-            aria-hidden="true"
-          />
-        )}
-      </button>
-    </>
+    <canvas
+      ref={canvasRef}
+      className="cx-christmas-canvas"
+      style={{ zIndex: 55 }}
+      aria-hidden="true"
+    />
   );
 }
