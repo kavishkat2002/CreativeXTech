@@ -22,6 +22,7 @@ const navigation = [
   { label: "Solutions", section: "solutions" },
   { label: "Store", section: "store" },
   { label: "Projects", section: "projects" },
+  { label: "Lab", section: "lab" },
   { label: "Insights", section: "blog" },
   { label: "About", section: "about" },
   { label: "Contact", section: "contact" },
@@ -45,6 +46,7 @@ function sectionHref(section: string, homePage: boolean) {
   if (section === "store") return "/store";
   if (section === "solutions") return "/solutions";
   if (section === "projects") return "/projects";
+  if (section === "lab") return "/lab";
   if (section === "blog") return "/blog";
   if (section === "careers") return "/careers";
   if (section === "about") return "/about";
