@@ -2,18 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowUpRight,
-  Bot,
   Boxes,
   Code2,
+  Cpu,
+  Globe,
   Layers,
+  LayoutTemplate,
   Mail,
   MapPin,
-  Network,
-  Puzzle,
-  Cpu,
   Monitor,
-  Workflow,
+  Network,
   Quote,
+  Server,
+  Settings,
+  ShoppingCart,
+  Workflow,
 } from "lucide-react";
 
 import { SITE_URL } from "@/lib/seo";
@@ -34,25 +37,42 @@ export const metadata: Metadata = {
 
 const SERVICES = [
   {
-    icon: Code2,
-    title: "Web & Product Development",
-    copy: "Custom websites, web applications and software platforms built for real business needs.",
+    number: "02",
+    icon: ShoppingCart,
+    title: "E-Commerce Websites",
+    copy: "Complete online store solutions with payment gateway integration, product management, inventory tracking, and automated order processing for Sri Lankan businesses.",
   },
   {
-    icon: Bot,
-    title: "AI & Business Automation",
-    copy: "AI agents, chatbots and workflow automation to improve productivity and customer engagement.",
+    number: "03",
+    icon: Server,
+    title: "Web Hosting Sri Lanka",
+    copy: "Managed WordPress & cloud hosting exclusively for CreativeX Lab website clients. Basic is free for the first year with weekly backups; Advance and Premium include daily backups. Free SSL and 99.9% uptime guarantee.",
   },
   {
-    icon: Layers,
-    title: "Digital Experience & UI/UX",
-    copy: "User-centred design, product prototypes and modern, conversion-focused digital experiences.",
+    number: "04",
+    icon: Globe,
+    title: "SEO Services",
+    copy: "Strategic on-page and off-page SEO to boost your Google rankings. We optimize technical SEO, content strategy, and local search visibility for Sri Lankan businesses.",
   },
   {
-    icon: Puzzle,
-    title: "Connected Platforms & Integrations",
-    copy: "Integrate your business with CRM, payments, communication tools and third-party systems.",
+    number: "05",
+    icon: Settings,
+    title: "Website Maintenance",
+    copy: "Regular updates, security monitoring, performance optimization, and content management to keep your website running perfectly and securely at all times.",
   },
+  {
+    number: "06",
+    icon: LayoutTemplate,
+    title: "UI/UX Design",
+    copy: "User-centred interface design, interactive wireframes, product prototypes, and modern conversion-focused digital experiences built for clarity and engagement.",
+  },
+];
+
+const WEB_DEV_TAGS = [
+  "WordPress",
+  "WooCommerce",
+  "Elementor Pro",
+  "Custom Plugins",
 ];
 
 const PROCESS = [
@@ -203,21 +223,136 @@ export default function LabPage() {
           End-to-end digital solutions to build, automate and scale your operations.
         </p>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {SERVICES.map(({ icon: Icon, title, copy }) => (
-            <article
-              key={title}
-              className="group flex flex-col rounded-2xl border border-[#E7E5E4] bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-[#D6D3D1] hover:shadow-[0_12px_28px_-14px_rgba(20,20,19,0.12)]"
-            >
-              <Icon className="size-6 text-[#141413]" strokeWidth={1.6} aria-hidden="true" />
-              <h3 className="mt-5 text-[15px] leading-snug font-bold tracking-[-0.01em]">{title}</h3>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-[#57534E]">{copy}</p>
-              <ArrowUpRight
-                className="mt-auto ml-auto size-4 pt-0 text-[#EA580C] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {/* 01 — Featured 2-Column Service Card: Web Design & Development */}
+          <article className="group flex flex-col justify-between rounded-2xl border border-[#E7E5E4] bg-[#FAF9F7] p-6 transition-all hover:border-[#D6D3D1] hover:shadow-[0_14px_30px_-16px_rgba(20,20,19,0.12)] sm:p-7 md:col-span-2 lg:col-span-2">
+            <div className="flex items-center justify-between">
+              <span className="flex size-10 items-center justify-center rounded-xl border border-[#FED7AA] bg-[#FFF4EE] text-[#EA580C]">
+                <Code2 className="size-5" strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <span className="font-mono text-xs font-semibold text-[#A8A29E]">01</span>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <h3 className="text-xl leading-snug font-extrabold tracking-[-0.02em] text-[#141413] sm:text-[22px]">
+                  Web Design &amp; Development
+                </h3>
+                <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#57534E]">
+                  Custom WordPress and WooCommerce websites designed to convert
+                  visitors into customers. Mobile-responsive, fast-loading, and
+                  SEO-optimized from the ground up.
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  {WEB_DEV_TAGS.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-[#E7E5E4] bg-white px-3 py-1 text-[11.5px] font-medium text-[#44403C]"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Matte Editorial Code Window */}
+              <div
                 aria-hidden="true"
-              />
+                className="overflow-hidden rounded-xl border border-[#2A2A29] bg-[#181817] p-4 font-mono text-[11.5px] leading-relaxed text-[#E7E5E4] shadow-[0_12px_26px_-14px_rgba(20,20,19,0.35)] lg:col-span-5 lg:-rotate-1 lg:transition-transform lg:group-hover:rotate-0"
+              >
+                <div className="mb-3 flex items-center gap-1.5">
+                  <span className="size-2.5 rounded-full bg-[#EF4444]" />
+                  <span className="size-2.5 rounded-full bg-[#F59E0B]" />
+                  <span className="size-2.5 rounded-full bg-[#22C55E]" />
+                </div>
+                <pre className="overflow-x-auto text-[11px] leading-[1.65]">
+                  <code>
+                    <span className="text-[#FB923C]">const</span>{" "}
+                    <span className="text-white">site</span>{" "}
+                    <span className="text-[#A8A29E]">=</span>{" "}
+                    <span className="text-[#FDBA74]">creativexLab</span>
+                    <span className="text-[#A8A29E]">.</span>
+                    <span className="text-white">build</span>
+                    <span className="text-[#A8A29E]">{"({"}</span>
+                    {"\n"}
+                    {"  "}platform:{" "}
+                    <span className="text-[#86EFAC]">&apos;WordPress&apos;</span>,{"\n"}
+                    {"  "}speed:{"    "}
+                    <span className="text-[#86EFAC]">&apos;fast&apos;</span>,{"\n"}
+                    {"  "}seo:{"      "}
+                    <span className="text-[#FB923C]">true</span>,{"\n"}
+                    {"  "}mobile:{"   "}
+                    <span className="text-[#FB923C]">true</span>
+                    {"\n"}
+                    <span className="text-[#A8A29E]">{"});"}</span>
+                  </code>
+                </pre>
+              </div>
+            </div>
+          </article>
+
+          {/* 02 through 06 — Service Cards */}
+          {SERVICES.map(({ number, icon: Icon, title, copy }) => (
+            <article
+              key={number}
+              className="group flex flex-col rounded-2xl border border-[#E7E5E4] bg-white p-6 transition-all hover:-translate-y-0.5 hover:border-[#D6D3D1] hover:shadow-[0_12px_28px_-14px_rgba(20,20,19,0.12)]"
+            >
+              <div className="flex items-center justify-between">
+                <span className="flex size-10 items-center justify-center rounded-xl border border-[#E7E5E4] bg-[#FAF9F7] text-[#141413] transition-colors group-hover:border-[#FED7AA] group-hover:bg-[#FFF4EE] group-hover:text-[#EA580C]">
+                  <Icon className="size-5" strokeWidth={1.7} aria-hidden="true" />
+                </span>
+                <span className="font-mono text-xs font-semibold text-[#A8A29E]">
+                  {number}
+                </span>
+              </div>
+
+              <h3 className="mt-5 text-[17px] leading-snug font-bold tracking-[-0.015em] text-[#141413]">
+                {title}
+              </h3>
+              <p className="mt-2 text-[13px] leading-relaxed text-[#57534E]">
+                {copy}
+              </p>
+
+              <Link
+                href={`/contact?subject=${encodeURIComponent(`CreativeX Lab — ${title}`)}`}
+                className="mt-auto inline-flex items-center gap-1 pt-5 text-xs font-semibold text-[#EA580C]"
+              >
+                <span>Inquire</span>
+                <ArrowUpRight
+                  className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
             </article>
           ))}
+
+          {/* Bottom 2-Column Bento Guidance Card: Not Sure Which Service You Need? */}
+          <article className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#262625] bg-[#1C1C1B] p-6 text-white sm:flex-row sm:items-center sm:gap-8 sm:p-8 md:col-span-2 lg:col-span-2">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-6 -bottom-6 h-28 w-28 -skew-x-[20deg] bg-[#EA580C]/15"
+            />
+            <div className="relative z-10 max-w-[460px]">
+              <span className="font-mono text-[10.5px] font-semibold tracking-[0.18em] text-[#FB923C] uppercase">
+                Free Consultation
+              </span>
+              <h3 className="mt-2 text-xl font-extrabold tracking-[-0.02em] text-white sm:text-2xl">
+                Not Sure Which Service You Need?
+              </h3>
+              <p className="mt-2 text-[13.5px] leading-relaxed text-white/75">
+                Tell us about your business and we&apos;ll recommend the right
+                solution with a clear, no-obligation quote.
+              </p>
+            </div>
+
+            <Link
+              href="/contact?subject=CreativeX+Lab+Service+Recommendation"
+              className="relative z-10 mt-5 inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-xs font-semibold text-white transition-colors hover:bg-[#C2410C] sm:mt-0 sm:text-[13px]"
+            >
+              <span>Request a Free Quote</span>
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+          </article>
         </div>
       </section>
 
