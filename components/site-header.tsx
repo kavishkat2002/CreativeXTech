@@ -23,14 +23,11 @@ const navigation = [
   { label: "Store", section: "store" },
   { label: "Projects", section: "projects" },
   { label: "CreativeX Lab", section: "lab" },
-  { label: "Insights", section: "blog" },
   { label: "About", section: "about" },
   { label: "Contact", section: "contact" },
 ];
 
 const footerNavigation = [
-  { label: "Home", section: "home" },
-  { label: "About Us", section: "about" },
   { label: "CreativeOS", section: "creativeos" },
   { label: "CreativeX Lab", section: "lab" },
   { label: "CreativeX Store", section: "store" },
@@ -189,7 +186,10 @@ export function SiteHeader({
             </Link>
           ))}
         </nav>
-        <div className="hidden min-[1051px]:block" aria-hidden="true" />
+        <Link className="nav-cta" href="/contact">
+          <span>Book a Free Call</span>
+          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+        </Link>
         <Sheet>
           <SheetTrigger asChild>
             <Button variant="outline" size="icon" className="mobile-menu md:hidden" aria-label="Open menu">
