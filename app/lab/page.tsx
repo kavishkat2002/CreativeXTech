@@ -95,16 +95,22 @@ const PROCESS = [
 
 const SECONDARY_WORK = [
   {
+    slug: "creativex-smartserve",
     title: "CreativeX SmartServe",
     copy: "Smart restaurant solution with QR ordering and robotic service.",
+    accent: "warm",
   },
   {
+    slug: "x-agent-crm",
     title: "X Agent CRM",
     copy: "AI-powered CRM for lead management, customer communication and sales.",
+    accent: "dark",
   },
   {
+    slug: "ecommerce-experiences",
     title: "E-commerce Experiences",
     copy: "High-performance online stores built for local and regional brands.",
+    accent: "store",
   },
 ];
 
@@ -428,7 +434,7 @@ export default function LabPage() {
               modern businesses.
             </p>
             <Link
-              href="/contact?project=omniconnect"
+              href="/lab/case-studies/omniconnect"
               className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#FB923C]"
             >
               View case study <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -474,17 +480,51 @@ export default function LabPage() {
             {SECONDARY_WORK.map((item) => (
               <Link
                 key={item.title}
-                href="/projects"
-                className="group flex items-center gap-4 rounded-2xl border border-[#E7E5E4] bg-white p-4 transition-all hover:border-[#D6D3D1] hover:shadow-[0_10px_24px_-14px_rgba(20,20,19,0.12)]"
+                href={`/lab/case-studies/${item.slug}`}
+                className="group flex items-center gap-4 rounded-2xl border border-[#E7E5E4] bg-white p-4 transition-all hover:border-[#EA580C]/45 hover:shadow-[0_10px_24px_-14px_rgba(20,20,19,0.12)]"
               >
                 <div
                   aria-hidden="true"
-                  className="flex size-[72px] shrink-0 items-center justify-center rounded-xl bg-[#F4F3F1]"
+                  className={`relative flex h-[74px] w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-xl border ${
+                    item.accent === "dark"
+                      ? "border-[#2A2A29] bg-[#181817] p-2"
+                      : item.accent === "store"
+                        ? "border-[#E7E5E4] bg-[#FAF9F7] p-2"
+                        : "border-[#FED7AA] bg-[#FFF4EE] p-2"
+                  }`}
                 >
-                  <Workflow className="size-6 text-[#EA580C]" strokeWidth={1.6} />
+                  {item.accent === "dark" ? (
+                    <div className="h-full w-full rounded-md border border-white/10 bg-[#1F1F1E] p-1.5">
+                      <div className="h-1 w-6 rounded bg-[#EA580C]" />
+                      <div className="mt-1.5 grid grid-cols-3 gap-1">
+                        <div className="h-6 rounded bg-white/10" />
+                        <div className="h-6 rounded bg-white/10" />
+                        <div className="h-6 rounded bg-[#EA580C]/30" />
+                      </div>
+                    </div>
+                  ) : item.accent === "store" ? (
+                    <div className="h-full w-full rounded-md border border-[#E7E5E4] bg-white p-1.5">
+                      <div className="h-1.5 w-full rounded bg-[#EA580C]" />
+                      <div className="mt-1.5 grid grid-cols-3 gap-1">
+                        <div className="h-6 rounded bg-[#F4F3F1]" />
+                        <div className="h-6 rounded bg-[#F4F3F1]" />
+                        <div className="h-6 rounded bg-[#FFF4EE]" />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex h-full w-full items-center gap-1.5">
+                      <div className="h-full flex-1 rounded-md border border-[#E7E5E4] bg-white p-1.5">
+                        <div className="h-1.5 w-6 rounded bg-[#EA580C]" />
+                        <div className="mt-1.5 h-5 rounded bg-[#FAF9F7]" />
+                      </div>
+                      <div className="h-10 w-5 rounded-md border border-[#141413] bg-[#141413] p-0.5">
+                        <div className="h-full w-full rounded-[2px] bg-[#EA580C]/80" />
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-[14px] font-bold tracking-[-0.01em]">{item.title}</h3>
+                  <h3 className="text-[14px] font-bold tracking-[-0.01em] group-hover:text-[#EA580C]">{item.title}</h3>
                   <p className="mt-0.5 text-[12px] leading-relaxed text-[#57534E]">{item.copy}</p>
                 </div>
                 <ArrowUpRight
@@ -555,9 +595,13 @@ export default function LabPage() {
               customer experience.”
             </blockquote>
             <figcaption className="mt-5 flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-full bg-[#141413] text-xs font-bold text-white">
-                LP
-              </span>
+              <img
+                src="/images/lakshan-perera.jpg"
+                alt="Lakshan Perera, Operations Manager"
+                width={44}
+                height={44}
+                className="size-11 shrink-0 rounded-full border border-[#E7E5E4] object-cover object-top"
+              />
               <span>
                 <span className="block text-[13px] font-bold">Lakshan Perera</span>
                 <span className="block text-[12px] text-[#78716C]">Operations Manager</span>
