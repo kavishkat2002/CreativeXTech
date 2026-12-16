@@ -56,14 +56,18 @@ const SERVICES = [
   {
     number: "04",
     icon: Globe,
-    title: "SEO Services",
-    copy: "Strategic on-page and off-page SEO to boost your Google rankings. We optimize technical SEO, content strategy, and local search visibility for Sri Lankan businesses.",
+    title: "SEO & AEO Services",
+    copy: "Strategic SEO and Answer Engine Optimization to rank on Google, Google Maps, and AI answers like ChatGPT and Google AI Overviews — built for Sri Lankan businesses.",
+    href: "/lab/seo-services",
+    ctaLabel: "View SEO & AEO Plans",
   },
   {
     number: "05",
     icon: Settings,
     title: "Website Maintenance",
     copy: "Regular updates, security monitoring, performance optimization, and content management to keep your website running perfectly and securely at all times.",
+    href: "/lab/website-maintenance",
+    ctaLabel: "View Care Plans",
   },
   {
     number: "06",
