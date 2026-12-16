@@ -428,7 +428,9 @@ export default function LabPage() {
             <span className="inline-flex rounded bg-[#EA580C] px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase">
               Featured
             </span>
-            <h3 className="mt-4 text-3xl font-extrabold tracking-[-0.02em]">OmniConnect</h3>
+            <h3 className="mt-4 text-3xl font-extrabold tracking-[-0.02em]">
+              OmniConnect <span className="block text-sm font-semibold text-[#FB923C]">by CreativeOS</span>
+            </h3>
             <p className="mt-2 max-w-[300px] text-[13px] leading-relaxed text-white/70">
               A multi-platform social inbox and customer engagement platform for
               modern businesses.
@@ -440,37 +442,16 @@ export default function LabPage() {
               View case study <ArrowUpRight className="size-4" aria-hidden="true" />
             </Link>
 
-            {/* Flat dashboard mock */}
+            {/* Real OmniConnect by CreativeOS UI preview */}
             <div
               aria-hidden="true"
-              className="mt-6 overflow-hidden rounded-xl border-[5px] border-[#2A2A29] bg-white text-[#141413] sm:absolute sm:top-8 sm:right-[-48px] sm:mt-0 sm:w-[58%]"
+              className="mt-6 overflow-hidden rounded-xl border-[5px] border-[#2A2A29] bg-white text-[#141413] sm:absolute sm:top-8 sm:right-[-36px] sm:mt-0 sm:w-[58%]"
             >
-              <div className="grid grid-cols-12 min-h-[190px]">
-                <div className="col-span-3 border-r border-[#E7E5E4] bg-[#FAF9F7] p-2">
-                  <div className="h-1.5 w-8 rounded bg-[#EA580C]" />
-                  <div className="mt-3 space-y-1.5">
-                    <div className="h-1.5 w-full rounded bg-[#E7E5E4]" />
-                    <div className="h-1.5 w-4/5 rounded bg-[#E7E5E4]" />
-                    <div className="h-1.5 w-3/4 rounded bg-[#E7E5E4]" />
-                    <div className="h-1.5 w-2/3 rounded bg-[#E7E5E4]" />
-                  </div>
-                </div>
-                <div className="col-span-9 p-3">
-                  <p className="text-[9px] font-bold">Inbox Overview</p>
-                  <div className="mt-2 grid grid-cols-3 gap-1.5">
-                    {[["1,248", "Messages"], ["428", "Leads"], ["97%", "Response"]].map(([v, l]) => (
-                      <div key={l} className="rounded-md border border-[#E7E5E4] p-1.5">
-                        <p className="text-[10px] font-bold">{v}</p>
-                        <p className="text-[7px] text-[#78716C]">{l}</p>
-                      </div>
-                    ))}
-                  </div>
-                  <svg viewBox="0 0 200 60" className="mt-2 h-14 w-full" preserveAspectRatio="none">
-                    <path d="M0 50 L30 44 L60 47 L95 32 L130 36 L165 18 L200 8 L200 60 L0 60 Z" fill="#FFF4EE" />
-                    <path d="M0 50 L30 44 L60 47 L95 32 L130 36 L165 18 L200 8" fill="none" stroke="#EA580C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </div>
-              </div>
+              <img
+                src="/images/omniconnect-dashboard.jpg"
+                alt="OmniConnect by CreativeOS dashboard"
+                className="h-auto w-full object-cover"
+              />
             </div>
             <div className="hidden sm:block sm:h-[230px]" aria-hidden="true" />
           </article>

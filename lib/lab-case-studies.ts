@@ -17,7 +17,7 @@ export interface LabCaseStudy {
 export const LAB_CASE_STUDIES: LabCaseStudy[] = [
   {
     slug: "omniconnect",
-    title: "OmniConnect",
+    title: "OmniConnect by CreativeOS",
     category: "Unified Messaging & AI Operations",
     client: "Multi-Branch Sri Lankan Retail & Service Group",
     location: "Colombo, Sri Lanka",

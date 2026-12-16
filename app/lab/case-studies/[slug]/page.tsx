@@ -143,9 +143,30 @@ export default async function LabCaseStudyPage({
       </section>
 
       <section className="mx-auto max-w-[1000px] space-y-10 px-5 py-14 sm:px-6 sm:py-16 lg:px-8">
+        {cs.slug === "omniconnect" && (
+          <figure className="overflow-hidden rounded-2xl border border-[#E7E5E4] bg-[#FAF9F7] shadow-[0_18px_40px_-20px_rgba(20,20,19,0.18)]">
+            <div className="flex items-center justify-between border-b border-[#E7E5E4] bg-white px-4 py-2.5">
+              <div className="flex items-center gap-1.5">
+                <span className="size-2.5 rounded-full bg-[#EF4444]" />
+                <span className="size-2.5 rounded-full bg-[#F59E0B]" />
+                <span className="size-2.5 rounded-full bg-[#22C55E]" />
+              </div>
+              <span className="font-mono text-[11px] font-medium text-[#78716C]">
+                omniconnect.creativeos.app — Live Workspace Overview
+              </span>
+              <span className="w-10" aria-hidden="true" />
+            </div>
+            <img
+              src="/images/omniconnect-dashboard.jpg"
+              alt="OmniConnect by CreativeOS unified social inbox and analytics dashboard"
+              className="w-full object-cover"
+            />
+          </figure>
+        )}
+
         <div className="rounded-2xl border border-[#FED7AA] bg-[#FFF4EE] p-6 sm:p-7">
           <p className="font-mono text-[10.5px] font-bold tracking-[0.16em] text-[#EA580C] uppercase">
-            Executive Summary (SEO &amp; AEO)
+            Executive Summary
           </p>
           <p className="mt-2 text-[15px] leading-relaxed text-[#141413]">{cs.aeoSummary}</p>
         </div>
