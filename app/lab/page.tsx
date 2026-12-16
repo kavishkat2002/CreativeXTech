@@ -41,6 +41,8 @@ const SERVICES = [
     icon: ShoppingCart,
     title: "E-Commerce Websites",
     copy: "Complete online store solutions with payment gateway integration, product management, inventory tracking, and automated order processing for Sri Lankan businesses.",
+    href: "/lab/ecommerce",
+    ctaLabel: "View Store Packages",
   },
   {
     number: "03",
@@ -304,39 +306,72 @@ export default function LabPage() {
           </Link>
 
           {/* 02 through 06 — Service Cards */}
-          {SERVICES.map(({ number, icon: Icon, title, copy }) => (
-            <article
-              key={number}
-              className="group flex flex-col rounded-2xl border border-[#E7E5E4] bg-white p-6 transition-all hover:-translate-y-0.5 hover:border-[#D6D3D1] hover:shadow-[0_12px_28px_-14px_rgba(20,20,19,0.12)]"
-            >
-              <div className="flex items-center justify-between">
-                <span className="flex size-10 items-center justify-center rounded-xl border border-[#E7E5E4] bg-[#FAF9F7] text-[#141413] transition-colors group-hover:border-[#FED7AA] group-hover:bg-[#FFF4EE] group-hover:text-[#EA580C]">
-                  <Icon className="size-5" strokeWidth={1.7} aria-hidden="true" />
-                </span>
-                <span className="font-mono text-xs font-semibold text-[#A8A29E]">
-                  {number}
-                </span>
-              </div>
-
-              <h3 className="mt-5 text-[17px] leading-snug font-bold tracking-[-0.015em] text-[#141413]">
-                {title}
-              </h3>
-              <p className="mt-2 text-[13px] leading-relaxed text-[#57534E]">
-                {copy}
-              </p>
-
+          {SERVICES.map(({ number, icon: Icon, title, copy, href, ctaLabel }) =>
+            href ? (
               <Link
-                href={`/contact?subject=${encodeURIComponent(`CreativeX Lab — ${title}`)}`}
-                className="mt-auto inline-flex items-center gap-1 pt-5 text-xs font-semibold text-[#EA580C]"
+                key={number}
+                href={href}
+                aria-label={`Explore ${title} Packages`}
+                className="group flex flex-col rounded-2xl border border-[#E7E5E4] bg-white p-6 transition-all hover:-translate-y-0.5 hover:border-[#EA580C]/55 hover:shadow-[0_12px_28px_-14px_rgba(20,20,19,0.12)]"
               >
-                <span>Inquire</span>
-                <ArrowUpRight
-                  className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
+                <div className="flex items-center justify-between">
+                  <span className="flex size-10 items-center justify-center rounded-xl border border-[#E7E5E4] bg-[#FAF9F7] text-[#141413] transition-colors group-hover:border-[#FED7AA] group-hover:bg-[#FFF4EE] group-hover:text-[#EA580C]">
+                    <Icon className="size-5" strokeWidth={1.7} aria-hidden="true" />
+                  </span>
+                  <span className="font-mono text-xs font-semibold text-[#A8A29E]">
+                    {number}
+                  </span>
+                </div>
+
+                <h3 className="mt-5 text-[17px] leading-snug font-bold tracking-[-0.015em] text-[#141413] transition-colors group-hover:text-[#EA580C]">
+                  {title}
+                </h3>
+                <p className="mt-2 text-[13px] leading-relaxed text-[#57534E]">
+                  {copy}
+                </p>
+
+                <span className="mt-auto inline-flex items-center gap-1 pt-5 text-xs font-semibold text-[#EA580C]">
+                  <span>{ctaLabel || "View Packages"}</span>
+                  <ArrowUpRight
+                    className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
               </Link>
-            </article>
-          ))}
+            ) : (
+              <article
+                key={number}
+                className="group flex flex-col rounded-2xl border border-[#E7E5E4] bg-white p-6 transition-all hover:-translate-y-0.5 hover:border-[#D6D3D1] hover:shadow-[0_12px_28px_-14px_rgba(20,20,19,0.12)]"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="flex size-10 items-center justify-center rounded-xl border border-[#E7E5E4] bg-[#FAF9F7] text-[#141413] transition-colors group-hover:border-[#FED7AA] group-hover:bg-[#FFF4EE] group-hover:text-[#EA580C]">
+                    <Icon className="size-5" strokeWidth={1.7} aria-hidden="true" />
+                  </span>
+                  <span className="font-mono text-xs font-semibold text-[#A8A29E]">
+                    {number}
+                  </span>
+                </div>
+
+                <h3 className="mt-5 text-[17px] leading-snug font-bold tracking-[-0.015em] text-[#141413]">
+                  {title}
+                </h3>
+                <p className="mt-2 text-[13px] leading-relaxed text-[#57534E]">
+                  {copy}
+                </p>
+
+                <Link
+                  href={`/contact?subject=${encodeURIComponent(`CreativeX Lab — ${title}`)}`}
+                  className="mt-auto inline-flex items-center gap-1 pt-5 text-xs font-semibold text-[#EA580C]"
+                >
+                  <span>Inquire</span>
+                  <ArrowUpRight
+                    className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </article>
+            )
+          )}
 
           {/* Bottom 2-Column Bento Guidance Card: Not Sure Which Service You Need? */}
           <article className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#262625] bg-[#1C1C1B] p-6 text-white sm:flex-row sm:items-center sm:gap-8 sm:p-8 md:col-span-2 lg:col-span-2">

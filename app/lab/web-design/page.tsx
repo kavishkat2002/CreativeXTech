@@ -113,6 +113,9 @@ export default function LabWebDesignPricingPage() {
             <a href="#included" className="transition-colors hover:text-[#EA580C]">
               What&apos;s Included
             </a>
+            <Link href="/lab/ecommerce" className="transition-colors hover:text-[#EA580C]">
+              E-Commerce Plans
+            </Link>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -362,6 +365,11 @@ export default function LabWebDesignPricingPage() {
                 <a href="#packages" className="hover:text-[#EA580C]">
                   2027 Packages
                 </a>
+              </li>
+              <li>
+                <Link href="/lab/ecommerce" className="hover:text-[#EA580C]">
+                  E-Commerce Plans
+                </Link>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-[#EA580C]">
