@@ -19,6 +19,7 @@ import {
 
 import { CONTACT_EMAIL, CONTACT_PHONE, SITE_URL } from "@/lib/seo";
 import { EcommerceFaqClient } from "@/components/lab/ecommerce-faq-client";
+import { LabLogo } from "@/components/lab/lab-logo";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 
 export const metadata: Metadata = {
@@ -196,25 +197,6 @@ const ECOSYSTEM_PILLARS = [
   },
 ];
 
-function Wordmark() {
-  return (
-    <Link
-      href="/lab"
-      className="inline-flex flex-col leading-none"
-      aria-label="CreativeX Lab home"
-    >
-      <span className="text-[22px] font-extrabold tracking-[-0.03em] text-[#141413]">
-        Creative<span className="text-[#EA580C]">X</span>
-      </span>
-      <span className="mt-0.5 flex items-center gap-1.5 text-[8.5px] font-semibold tracking-[0.3em] text-[#78716C] uppercase">
-        <span className="h-px w-3 bg-[#D6D3D1]" />
-        Lab
-        <span className="h-px w-3 bg-[#D6D3D1]" />
-      </span>
-    </Link>
-  );
-}
-
 export default function LabEcommercePackagesPage() {
   const cleanWaDigits = CONTACT_PHONE.replace(/\D/g, "");
   const quoteWaHref = `https://wa.me/${cleanWaDigits}?text=${encodeURIComponent(
@@ -227,7 +209,7 @@ export default function LabEcommercePackagesPage() {
       <header className="sticky top-0 z-40 border-b border-[#E7E5E4] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
-            <Wordmark />
+            <LabLogo />
             <Link
               href="/lab#services"
               className="hidden items-center gap-1.5 rounded-full border border-[#E7E5E4] bg-[#FAF9F7] px-3 py-1 text-xs font-medium text-[#57534E] transition-colors hover:border-[#D6D3D1] hover:text-[#141413] sm:inline-flex"
@@ -585,7 +567,7 @@ export default function LabEcommercePackagesPage() {
       <footer className="border-t border-[#E7E5E4] bg-white">
         <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-8 px-5 py-10 sm:px-6 md:grid-cols-12 lg:px-8">
           <div className="md:col-span-4">
-            <Wordmark />
+            <LabLogo />
             <p className="mt-3 text-[13px] leading-relaxed text-[#57534E]">
               Digital Innovation Studio
               <br />
