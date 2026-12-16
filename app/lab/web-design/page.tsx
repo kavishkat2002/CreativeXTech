@@ -98,6 +98,9 @@ export default function LabWebDesignPricingPage() {
             <Link href="/lab/ecommerce" className="transition-colors hover:text-[#EA580C]">
               E-Commerce Plans
             </Link>
+            <Link href="/lab/web-hosting" className="transition-colors hover:text-[#EA580C]">
+              Web Hosting
+            </Link>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -351,6 +354,11 @@ export default function LabWebDesignPricingPage() {
               <li>
                 <Link href="/lab/ecommerce" className="hover:text-[#EA580C]">
                   E-Commerce Plans
+                </Link>
+              </li>
+              <li>
+                <Link href="/lab/web-hosting" className="hover:text-[#EA580C]">
+                  Web Hosting
                 </Link>
               </li>
               <li>

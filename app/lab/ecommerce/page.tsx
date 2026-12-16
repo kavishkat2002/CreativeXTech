@@ -238,6 +238,12 @@ export default function LabEcommercePackagesPage() {
             >
               2027 All Web Pricing
             </Link>
+            <Link
+              href="/lab/web-hosting"
+              className="transition-colors hover:text-[#EA580C]"
+            >
+              Web Hosting
+            </Link>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -587,6 +593,11 @@ export default function LabEcommercePackagesPage() {
               <li>
                 <Link href="/lab/web-design" className="hover:text-[#EA580C]">
                   2027 Web Packages
+                </Link>
+              </li>
+              <li>
+                <Link href="/lab/web-hosting" className="hover:text-[#EA580C]">
+                  Web Hosting
                 </Link>
               </li>
               <li>

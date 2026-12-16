@@ -49,7 +49,9 @@ const SERVICES = [
     number: "03",
     icon: Server,
     title: "Web Hosting Sri Lanka",
-    copy: "Managed WordPress & cloud hosting exclusively for CreativeX Lab website clients. Basic is free for the first year with weekly backups; Advance and Premium include daily backups. Free SSL and 99.9% uptime guarantee.",
+    copy: "Managed WordPress & cloud hosting for CreativeX Lab website clients. Cloud Launch is free for the first year with weekly backups; Cloud Growth and Cloud Scale include daily backups, free SSL, and 99.9% uptime.",
+    href: "/lab/web-hosting",
+    ctaLabel: "View Hosting Plans",
   },
   {
     number: "04",
