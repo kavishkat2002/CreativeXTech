@@ -225,7 +225,11 @@ export default function LabPage() {
 
         <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {/* 01 — Featured 2-Column Service Card: Web Design & Development */}
-          <article className="group flex flex-col justify-between rounded-2xl border border-[#E7E5E4] bg-[#FAF9F7] p-6 transition-all hover:border-[#D6D3D1] hover:shadow-[0_14px_30px_-16px_rgba(20,20,19,0.12)] sm:p-7 md:col-span-2 lg:col-span-2">
+          <Link
+            href="/lab/web-design"
+            aria-label="Explore Web Design & Development Packages and 2026 Pricing"
+            className="group flex flex-col justify-between rounded-2xl border border-[#E7E5E4] bg-[#FAF9F7] p-6 transition-all hover:-translate-y-0.5 hover:border-[#EA580C]/55 hover:shadow-[0_14px_30px_-16px_rgba(20,20,19,0.14)] sm:p-7 md:col-span-2 lg:col-span-2"
+          >
             <div className="flex items-center justify-between">
               <span className="flex size-10 items-center justify-center rounded-xl border border-[#FED7AA] bg-[#FFF4EE] text-[#EA580C]">
                 <Code2 className="size-5" strokeWidth={1.75} aria-hidden="true" />
@@ -235,7 +239,7 @@ export default function LabPage() {
 
             <div className="mt-5 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
               <div className="lg:col-span-7">
-                <h3 className="text-xl leading-snug font-extrabold tracking-[-0.02em] text-[#141413] sm:text-[22px]">
+                <h3 className="text-xl leading-snug font-extrabold tracking-[-0.02em] text-[#141413] transition-colors group-hover:text-[#EA580C] sm:text-[22px]">
                   Web Design &amp; Development
                 </h3>
                 <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#57534E]">
@@ -252,6 +256,14 @@ export default function LabPage() {
                       {tag}
                     </span>
                   ))}
+                </div>
+
+                <div className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white transition-colors group-hover:bg-[#C2410C]">
+                  <span>View Packages &amp; 2026 Pricing</span>
+                  <ArrowUpRight
+                    className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
                 </div>
               </div>
 
@@ -289,7 +301,7 @@ export default function LabPage() {
                 </pre>
               </div>
             </div>
-          </article>
+          </Link>
 
           {/* 02 through 06 — Service Cards */}
           {SERVICES.map(({ number, icon: Icon, title, copy }) => (
