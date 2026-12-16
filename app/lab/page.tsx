@@ -143,7 +143,7 @@ export default function LabPage() {
             </Link>
             <a
               href="#contact"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#C2410C]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-4 py-2 text-xs font-semibold !text-white transition-colors hover:bg-[#C2410C]"
             >
               Let&apos;s Talk <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </a>
@@ -186,13 +186,13 @@ export default function LabPage() {
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <a
               href="#work"
-              className="inline-flex items-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#C2410C]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-sm font-semibold !text-white transition-colors hover:bg-[#C2410C]"
             >
               Explore our work
             </a>
             <a
               href="#contact"
-              className="inline-flex items-center gap-2 rounded-full border border-[#D6D3D1] bg-white px-6 py-3 text-sm font-semibold text-[#141413] transition-colors hover:border-[#EA580C] hover:text-[#EA580C]"
+              className="inline-flex items-center gap-2 rounded-full border border-[#D6D3D1] bg-white px-6 py-3 text-sm font-semibold !text-[#141413] transition-colors hover:border-[#EA580C] hover:bg-[#FFF4EE] hover:!text-[#EA580C]"
             >
               Start a project
             </a>
@@ -592,7 +592,7 @@ export default function LabPage() {
           </div>
           <Link
             href="/contact?subject=CreativeX+Lab"
-            className="relative z-10 inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#C2410C]"
+            className="relative z-10 inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 py-3 text-sm font-semibold !text-white transition-colors hover:bg-[#C2410C]"
           >
             Start a conversation <ArrowUpRight className="size-4" aria-hidden="true" />
           </Link>

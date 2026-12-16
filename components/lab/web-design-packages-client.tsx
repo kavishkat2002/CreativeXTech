@@ -6,9 +6,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  MessageCircle,
 } from "lucide-react";
 import { CONTACT_PHONE } from "@/lib/seo";
+import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 
 export interface PackageTierDetail {
   tierName: string;
@@ -540,22 +540,25 @@ export function WebDesignPackagesClient() {
                     href={`/contact?subject=${encodeURIComponent(
                       `CreativeX Lab — ${activeCategory.title} (${tier.tierName} · ${tier.price})`
                     )}`}
-                    className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-bold transition-colors ${
+                    className={`group/cta inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-bold transition-all duration-200 ${
                       isMiddleRecommended
-                        ? "bg-[#EA580C] text-white hover:bg-[#C2410C]"
-                        : "bg-[#141413] text-white hover:bg-[#EA580C]"
+                        ? "bg-[#EA580C] !text-white shadow-[0_8px_18px_-8px_rgba(234,88,12,0.45)] hover:-translate-y-0.5 hover:bg-[#C2410C] hover:!text-white"
+                        : "border border-[#D6D3D1] bg-white !text-[#141413] hover:-translate-y-0.5 hover:border-[#EA580C] hover:bg-[#EA580C] hover:!text-white hover:shadow-[0_8px_18px_-8px_rgba(234,88,12,0.35)]"
                     }`}
                   >
                     <span>Start With {tier.tierName}</span>
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                    <ArrowUpRight
+                      className="size-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
                   </Link>
                   <a
                     href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#E7E5E4] bg-[#FAF9F7] px-4 text-[11.5px] font-semibold text-[#44403C] transition-colors hover:border-[#141413] hover:text-[#141413]"
+                    className="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-[#E7E5E4] bg-[#FAF9F7] px-4 text-[11.5px] font-semibold !text-[#44403C] transition-colors hover:border-[#BBF7D0] hover:bg-[#F0FDF4] hover:!text-[#15803D]"
                   >
-                    <MessageCircle className="size-3.5 text-[#15803D]" aria-hidden="true" />
+                    <WhatsAppIcon className="size-3.5 shrink-0 text-[#25D366]" />
                     <span>Ask on WhatsApp</span>
                   </a>
                 </div>

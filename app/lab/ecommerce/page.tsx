@@ -11,7 +11,6 @@ import {
   Headphones,
   Mail,
   MapPin,
-  MessageCircle,
   Server,
   ShieldCheck,
   Sparkles,
@@ -20,6 +19,7 @@ import {
 
 import { CONTACT_EMAIL, CONTACT_PHONE, SITE_URL } from "@/lib/seo";
 import { EcommerceFaqClient } from "@/components/lab/ecommerce-faq-client";
+import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 
 export const metadata: Metadata = {
   title: "E-Commerce Website Packages in Sri Lanka — 2027 Store Pricing | CreativeX Lab",
@@ -267,7 +267,7 @@ export default function LabEcommercePackagesPage() {
             </Link>
             <Link
               href="/contact?subject=CreativeX+Lab+E-Commerce+Store+Quote"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#C2410C]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-4 py-2 text-xs font-semibold !text-white transition-colors hover:bg-[#C2410C]"
             >
               Get Free Quote <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
@@ -338,14 +338,14 @@ export default function LabEcommercePackagesPage() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
               href="#plans"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#EA580C] px-6 text-xs font-semibold text-white transition-colors hover:bg-[#C2410C] sm:text-[13px]"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#EA580C] px-6 text-xs font-semibold !text-white transition-colors hover:bg-[#C2410C] sm:text-[13px]"
             >
               <span>Compare 3 Store Plans</span>
               <ArrowDown className="size-4" aria-hidden="true" />
             </a>
             <Link
               href="/contact?subject=CreativeX+Lab+E-Commerce+Store+Quote"
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-[#D6D3D1] bg-white px-6 text-xs font-semibold text-[#141413] transition-colors hover:border-[#141413] sm:text-[13px]"
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-[#D6D3D1] bg-white px-6 text-xs font-semibold !text-[#141413] transition-colors hover:border-[#EA580C] hover:bg-[#FFF4EE] hover:!text-[#EA580C] sm:text-[13px]"
             >
               <span>Request Custom Store Brief</span>
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -486,26 +486,26 @@ export default function LabEcommercePackagesPage() {
                     href={`/contact?subject=${encodeURIComponent(
                       `CreativeX Lab — ${plan.name} (${plan.price})`
                     )}`}
-                    className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-5 text-xs font-bold transition-colors sm:text-[13px] ${
+                    className={`group/cta inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-5 text-xs font-bold transition-all duration-200 sm:text-[13px] ${
                       isPopular
-                        ? "bg-[#EA580C] text-white hover:bg-[#C2410C]"
-                        : "border border-[#D6D3D1] bg-[#FAF9F7] text-[#141413] hover:border-[#141413] hover:bg-[#141413] hover:text-white"
+                        ? "bg-[#EA580C] !text-white shadow-[0_8px_20px_-8px_rgba(234,88,12,0.45)] hover:-translate-y-0.5 hover:bg-[#C2410C] hover:!text-white"
+                        : "border border-[#D6D3D1] bg-white !text-[#141413] shadow-[0_1px_2px_rgba(20,20,19,0.04)] hover:-translate-y-0.5 hover:border-[#EA580C] hover:bg-[#EA580C] hover:!text-white hover:shadow-[0_10px_22px_-10px_rgba(234,88,12,0.38)]"
                     }`}
                   >
                     <span>{plan.ctaLabel}</span>
-                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                    <ArrowUpRight
+                      className="size-4 transition-transform duration-200 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
                   </Link>
 
                   <a
                     href={planWaHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl text-[11.5px] font-semibold text-[#57534E] transition-colors hover:text-[#141413]"
+                    className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-transparent px-3 text-[11.5px] font-semibold !text-[#44403C] transition-colors hover:border-[#BBF7D0] hover:bg-[#F0FDF4] hover:!text-[#15803D]"
                   >
-                    <MessageCircle
-                      className="size-3.5 text-[#15803D]"
-                      aria-hidden="true"
-                    />
+                    <WhatsAppIcon className="size-4 shrink-0 text-[#25D366]" />
                     <span>Discuss {plan.name} on WhatsApp</span>
                   </a>
                 </div>
@@ -563,7 +563,7 @@ export default function LabEcommercePackagesPage() {
           <div className="relative z-10 flex flex-wrap items-center gap-3 shrink-0">
             <Link
               href="/contact?subject=CreativeX+Lab+Free+E-Commerce+Quote"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#EA580C] px-7 text-xs font-bold text-white transition-colors hover:bg-[#C2410C] sm:text-[13.5px]"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#EA580C] px-7 text-xs font-bold !text-white transition-colors hover:bg-[#C2410C] sm:text-[13.5px]"
             >
               <span>Get Your Free Quote</span>
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -572,9 +572,9 @@ export default function LabEcommercePackagesPage() {
               href={quoteWaHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-6 text-xs font-semibold text-white transition-colors hover:border-white/50 sm:text-[13px]"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-6 text-xs font-semibold !text-white transition-colors hover:border-[#25D366]/60 hover:bg-[#25D366]/10 sm:text-[13px]"
             >
-              <MessageCircle className="size-4" aria-hidden="true" />
+              <WhatsAppIcon className="size-4 shrink-0 text-[#25D366]" />
               <span>WhatsApp Studio</span>
             </a>
           </div>

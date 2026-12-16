@@ -10,7 +10,6 @@ import {
   Globe,
   Mail,
   MapPin,
-  MessageCircle,
   Server,
   ShieldCheck,
   Smartphone,
@@ -18,6 +17,7 @@ import {
 
 import { CONTACT_EMAIL, CONTACT_PHONE, SITE_URL } from "@/lib/seo";
 import { WebDesignPackagesClient } from "@/components/lab/web-design-packages-client";
+import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 
 export const metadata: Metadata = {
   title: "Website & Web Design Packages in Sri Lanka — 2027 Price Guide | CreativeX Lab",
@@ -127,7 +127,7 @@ export default function LabWebDesignPricingPage() {
             </Link>
             <Link
               href="/contact?subject=CreativeX+Lab+Web+Design+Quote"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#C2410C]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-4 py-2 text-xs font-semibold !text-white transition-colors hover:bg-[#C2410C]"
             >
               Get a Quote <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
@@ -177,14 +177,14 @@ export default function LabWebDesignPricingPage() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <a
               href="#packages"
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-[#EA580C] px-7 text-sm font-semibold text-white transition-colors hover:bg-[#C2410C]"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-[#EA580C] px-7 text-sm font-semibold !text-white transition-colors hover:bg-[#C2410C]"
             >
               <span>Compare Website Packages</span>
               <ArrowDown className="size-4" aria-hidden="true" />
             </a>
             <Link
               href="/contact?subject=CreativeX+Lab+Free+Website+Quote"
-              className="inline-flex h-12 items-center gap-2 rounded-full border border-[#D6D3D1] bg-white px-7 text-sm font-semibold text-[#141413] transition-colors hover:border-[#141413]"
+              className="inline-flex h-12 items-center gap-2 rounded-full border border-[#D6D3D1] bg-white px-7 text-sm font-semibold !text-[#141413] transition-colors hover:border-[#EA580C] hover:bg-[#FFF4EE] hover:!text-[#EA580C]"
             >
               <span>Get a Free Quote</span>
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -268,14 +268,14 @@ export default function LabWebDesignPricingPage() {
               href={budgetWaHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 text-xs font-bold text-white transition-colors hover:bg-[#C2410C] sm:text-[13px]"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 text-xs font-bold !text-white transition-colors hover:bg-[#C2410C] sm:text-[13px]"
             >
-              <MessageCircle className="size-4" aria-hidden="true" />
+              <WhatsAppIcon className="size-4 shrink-0" />
               <span>Chat With Us</span>
             </a>
             <Link
               href="/contact?subject=CreativeX+Lab+Fixed+Budget+Website+Plan"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-5 text-xs font-semibold text-white transition-colors hover:border-white/50 sm:text-[13px]"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-5 text-xs font-semibold !text-white transition-colors hover:border-white/50 sm:text-[13px]"
             >
               <span>Send Budget Brief</span>
               <ArrowUpRight className="size-4" aria-hidden="true" />
