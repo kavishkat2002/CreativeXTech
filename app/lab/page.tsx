@@ -136,17 +136,11 @@ export default function LabPage() {
           </nav>
           <div className="flex items-center gap-3">
             <Link
-              href="/"
-              className="hidden text-xs font-semibold text-[#57534E] transition-colors hover:text-[#141413] sm:inline"
-            >
-              CreativeX Technology
-            </Link>
-            <a
-              href="#contact"
+              href="/lab/quote"
               className="inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-4 py-2 text-xs font-semibold !text-white transition-colors hover:bg-[#C2410C]"
             >
-              Let&apos;s Talk <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </a>
+              Request Free Quote <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </header>
@@ -654,10 +648,12 @@ export default function LabPage() {
             <h3 className="text-xs font-bold tracking-wider uppercase">Quick links</h3>
             <ul className="mt-3 grid grid-cols-2 gap-2 text-[13px] text-[#57534E]">
               <li><a href="#top" className="hover:text-[#EA580C]">Home</a></li>
-              <li><Link href="/projects" className="hover:text-[#EA580C]">Projects</Link></li>
               <li><a href="#services" className="hover:text-[#EA580C]">Services</a></li>
-              <li><a href="#why" className="hover:text-[#EA580C]">About</a></li>
-              <li><a href="#process" className="hover:text-[#EA580C]">Solutions</a></li>
+              <li><Link href="/lab/quote" className="hover:text-[#EA580C]">Free Quotation</Link></li>
+              <li><Link href="/lab/e-agreement" className="hover:text-[#EA580C]">eAgreement Form</Link></li>
+              <li><Link href="/lab/privacy-policy" className="hover:text-[#EA580C]">Privacy Policy</Link></li>
+              <li><Link href="/lab/terms" className="hover:text-[#EA580C]">Terms &amp; Conditions</Link></li>
+              <li><Link href="/" className="font-semibold text-[#141413] hover:text-[#EA580C]">CreativeX Technology</Link></li>
               <li><Link href="/contact" className="hover:text-[#EA580C]">Contact</Link></li>
             </ul>
           </div>
