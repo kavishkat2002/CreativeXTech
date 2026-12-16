@@ -165,15 +165,15 @@ export default function LabPage() {
         <div className="relative z-10 mx-auto max-w-[1200px] px-5 pt-14 pb-16 sm:px-6 sm:pt-20 sm:pb-24 lg:px-8">
           <p className="flex items-center gap-3 font-mono text-[11px] font-semibold tracking-[0.18em] text-[#57534E] uppercase">
             <span className="h-[2px] w-7 bg-[#EA580C]" aria-hidden="true" />
-            Digital Innovation Studio · Sri Lanka
+            Digital Innovation Studio for SMEs · Sri Lanka
           </p>
-          <h1 className="mt-5 max-w-[620px] text-[2.5rem] leading-[1.04] font-extrabold tracking-[-0.035em] sm:text-[3.4rem] lg:text-[3.9rem]">
-            We build digital systems that move business{" "}
-            <span className="text-[#EA580C]">forward.</span>
+          <h1 className="mt-5 max-w-[640px] text-[2.5rem] leading-[1.04] font-extrabold tracking-[-0.035em] sm:text-[3.4rem] lg:text-[3.9rem]">
+            We build digital systems that move{" "}
+            <span className="text-[#EA580C]">SMEs forward.</span>
           </h1>
-          <p className="mt-5 max-w-[500px] text-[15px] leading-relaxed text-[#57534E]">
+          <p className="mt-5 max-w-[520px] text-[15px] leading-relaxed text-[#57534E]">
             Websites, software platforms, AI automation and connected business
-            solutions for growing companies.
+            solutions built for ambitious SMEs.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <a
