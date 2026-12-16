@@ -20,14 +20,14 @@ import { CONTACT_EMAIL, CONTACT_PHONE, SITE_URL } from "@/lib/seo";
 import { WebDesignPackagesClient } from "@/components/lab/web-design-packages-client";
 
 export const metadata: Metadata = {
-  title: "Website & Web Design Packages in Sri Lanka — 2026 Price Guide | CreativeX Lab",
+  title: "Website & Web Design Packages in Sri Lanka — 2027 Price Guide | CreativeX Lab",
   description:
-    "Transparent 2026 website design and web development pricing in Sri Lanka by CreativeX Lab — from LKR 22,500 publisher sites to LKR 345,000 multi-sided platforms and custom web apps.",
+    "Transparent 2027 website design and web development pricing in Sri Lanka by CreativeX Lab — from LKR 22,500 publisher sites to LKR 345,000 multi-sided platforms and custom web apps.",
   alternates: { canonical: `${SITE_URL}/lab/web-design` },
   openGraph: {
-    title: "Website & Web Design Packages in Sri Lanka — 2026 Price Guide | CreativeX Lab",
+    title: "Website & Web Design Packages in Sri Lanka — 2027 Price Guide | CreativeX Lab",
     description:
-      "Compare upfront 2026 web design packages in Sri Lanka across business sites, e-commerce, marketplaces, directories, academies, and bespoke web apps.",
+      "Compare upfront 2027 web design packages in Sri Lanka across business sites, e-commerce, marketplaces, directories, academies, and bespoke web apps.",
     url: `${SITE_URL}/lab/web-design`,
     type: "website",
   },
@@ -132,7 +132,7 @@ export default function LabWebDesignPricingPage() {
         </div>
       </header>
 
-      {/* 1. Transparent 2026 Price Guide Hero */}
+      {/* 1. Transparent 2027 Price Guide Hero */}
       <section className="relative overflow-hidden border-b border-[#E7E5E4] bg-[#FAF9F7]">
         {/* Subtle Matte Architectural Grid Accent (Zero Neon) */}
         <div
@@ -152,19 +152,19 @@ export default function LabWebDesignPricingPage() {
         <div className="relative z-10 mx-auto max-w-[1040px] px-5 pt-14 pb-16 text-center sm:px-6 sm:pt-20 sm:pb-20 lg:px-8">
           <p className="inline-flex items-center gap-2.5 font-mono text-[11px] font-semibold tracking-[0.18em] text-[#57534E] uppercase">
             <span className="h-[2px] w-6 bg-[#EA580C]" aria-hidden="true" />
-            2026 Price Guide · CreativeX Lab
+            2027 Price Guide · CreativeX Lab
             <span className="h-[2px] w-6 bg-[#EA580C]" aria-hidden="true" />
           </p>
 
           <h1 className="mx-auto mt-5 max-w-[820px] text-[2.3rem] leading-[1.06] font-extrabold tracking-[-0.035em] text-[#141413] sm:text-[3.25rem] lg:text-[3.75rem]">
             Website &amp; Web Design{" "}
-            <span className="text-[#EA580C]">Pricing in Sri Lanka</span> — 2026
+            <span className="text-[#EA580C]">Pricing in Sri Lanka</span> — 2027
             Package Guide
           </h1>
 
           <p className="mx-auto mt-5 max-w-[660px] text-[15px] leading-relaxed text-[#57534E] sm:text-base">
             Comparing website design costs in Sri Lanka without sitting through
-            sales calls? Review our upfront 2026 build tiers — from{" "}
+            sales calls? Review our upfront 2027 build tiers — from{" "}
             <strong className="font-bold text-[#141413]">LKR 22,500</strong>{" "}
             publisher sites to{" "}
             <strong className="font-bold text-[#141413]">LKR 345,000</strong>{" "}
@@ -206,7 +206,7 @@ export default function LabWebDesignPricingPage() {
         </div>
       </section>
 
-      {/* 2. 2026 Competitive Package Directory + Interactive Tier Breakdown */}
+      {/* 2. 2027 Competitive Package Directory + Interactive Tier Breakdown */}
       <section
         id="packages"
         className="mx-auto max-w-[1200px] scroll-mt-20 px-5 py-16 sm:px-6 sm:py-20 lg:px-8"
@@ -214,7 +214,7 @@ export default function LabWebDesignPricingPage() {
         <div className="mx-auto max-w-[720px] text-center">
           <p className="inline-flex items-center gap-2.5 font-mono text-[11px] font-semibold tracking-[0.18em] text-[#EA580C] uppercase">
             <span className="h-[2px] w-6 bg-[#EA580C]" aria-hidden="true" />
-            2026 Package Directory
+            2027 Package Directory
             <span className="h-[2px] w-6 bg-[#EA580C]" aria-hidden="true" />
           </p>
           <h2 className="mt-3 text-3xl leading-[1.08] font-extrabold tracking-[-0.03em] text-[#141413] sm:text-4xl">
@@ -360,7 +360,7 @@ export default function LabWebDesignPricingPage() {
               </li>
               <li>
                 <a href="#packages" className="hover:text-[#EA580C]">
-                  2026 Packages
+                  2027 Packages
                 </a>
               </li>
               <li>
