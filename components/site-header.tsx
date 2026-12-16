@@ -22,15 +22,12 @@ const navigation = [
   { label: "Solutions", section: "solutions" },
   { label: "Store", section: "store" },
   { label: "Projects", section: "projects" },
-  { label: "CreativeX Lab", section: "lab" },
-  { label: "Insights", section: "blog" },
+  { label: "xLab", section: "lab" },
   { label: "About", section: "about" },
   { label: "Contact", section: "contact" },
 ];
 
 const footerNavigation = [
-  { label: "Home", section: "home" },
-  { label: "About Us", section: "about" },
   { label: "CreativeOS", section: "creativeos" },
   { label: "CreativeX Lab", section: "lab" },
   { label: "CreativeX Store", section: "store" },
@@ -189,7 +186,13 @@ export function SiteHeader({
             </Link>
           ))}
         </nav>
-        <div className="hidden min-[1051px]:block" aria-hidden="true" />
+        <Link
+          className="hidden min-[1051px]:inline-flex justify-self-end items-center gap-2 whitespace-nowrap rounded-full bg-[#ff4d24] px-5 py-2.5 text-[13px] font-bold !text-white shadow-[0_6px_18px_-6px_rgba(255,77,36,0.45)] transition-all hover:-translate-y-0.5 hover:bg-[#e53e18] hover:!text-white"
+          href="/contact"
+        >
+          <span>Book a Free Call</span>
+          <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+        </Link>
         <Sheet>
           <SheetTrigger asChild>
             <Button variant="outline" size="icon" className="mobile-menu md:hidden" aria-label="Open menu">

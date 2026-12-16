@@ -95,16 +95,22 @@ const PROCESS = [
 
 const SECONDARY_WORK = [
   {
+    slug: "creativex-smartserve",
     title: "CreativeX SmartServe",
     copy: "Smart restaurant solution with QR ordering and robotic service.",
+    accent: "warm",
   },
   {
+    slug: "x-agent-crm",
     title: "X Agent CRM",
     copy: "AI-powered CRM for lead management, customer communication and sales.",
+    accent: "dark",
   },
   {
+    slug: "ecommerce-experiences",
     title: "E-commerce Experiences",
     copy: "High-performance online stores built for local and regional brands.",
+    accent: "store",
   },
 ];
 
@@ -130,17 +136,11 @@ export default function LabPage() {
           </nav>
           <div className="flex items-center gap-3">
             <Link
-              href="/"
-              className="hidden text-xs font-semibold text-[#57534E] transition-colors hover:text-[#141413] sm:inline"
-            >
-              CreativeX Technology
-            </Link>
-            <a
-              href="#contact"
+              href="/lab/quote"
               className="inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-4 py-2 text-xs font-semibold !text-white transition-colors hover:bg-[#C2410C]"
             >
-              Let&apos;s Talk <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </a>
+              Request Free Quote <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </header>
@@ -422,13 +422,15 @@ export default function LabPage() {
             <span className="inline-flex rounded bg-[#EA580C] px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase">
               Featured
             </span>
-            <h3 className="mt-4 text-3xl font-extrabold tracking-[-0.02em]">OmniConnect</h3>
+            <h3 className="mt-4 text-3xl font-extrabold tracking-[-0.02em]">
+              OmniConnect <span className="block text-sm font-semibold text-[#FB923C]">by CreativeOS</span>
+            </h3>
             <p className="mt-2 max-w-[300px] text-[13px] leading-relaxed text-white/70">
               A multi-platform social inbox and customer engagement platform for
               modern businesses.
             </p>
             <Link
-              href="/contact?project=omniconnect"
+              href="/lab/case-studies/omniconnect"
               className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#FB923C]"
             >
               View case study <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -474,17 +476,51 @@ export default function LabPage() {
             {SECONDARY_WORK.map((item) => (
               <Link
                 key={item.title}
-                href="/projects"
-                className="group flex items-center gap-4 rounded-2xl border border-[#E7E5E4] bg-white p-4 transition-all hover:border-[#D6D3D1] hover:shadow-[0_10px_24px_-14px_rgba(20,20,19,0.12)]"
+                href={`/lab/case-studies/${item.slug}`}
+                className="group flex items-center gap-4 rounded-2xl border border-[#E7E5E4] bg-white p-4 transition-all hover:border-[#EA580C]/45 hover:shadow-[0_10px_24px_-14px_rgba(20,20,19,0.12)]"
               >
                 <div
                   aria-hidden="true"
-                  className="flex size-[72px] shrink-0 items-center justify-center rounded-xl bg-[#F4F3F1]"
+                  className={`relative flex h-[74px] w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-xl border ${
+                    item.accent === "dark"
+                      ? "border-[#2A2A29] bg-[#181817] p-2"
+                      : item.accent === "store"
+                        ? "border-[#E7E5E4] bg-[#FAF9F7] p-2"
+                        : "border-[#FED7AA] bg-[#FFF4EE] p-2"
+                  }`}
                 >
-                  <Workflow className="size-6 text-[#EA580C]" strokeWidth={1.6} />
+                  {item.accent === "dark" ? (
+                    <div className="h-full w-full rounded-md border border-white/10 bg-[#1F1F1E] p-1.5">
+                      <div className="h-1 w-6 rounded bg-[#EA580C]" />
+                      <div className="mt-1.5 grid grid-cols-3 gap-1">
+                        <div className="h-6 rounded bg-white/10" />
+                        <div className="h-6 rounded bg-white/10" />
+                        <div className="h-6 rounded bg-[#EA580C]/30" />
+                      </div>
+                    </div>
+                  ) : item.accent === "store" ? (
+                    <div className="h-full w-full rounded-md border border-[#E7E5E4] bg-white p-1.5">
+                      <div className="h-1.5 w-full rounded bg-[#EA580C]" />
+                      <div className="mt-1.5 grid grid-cols-3 gap-1">
+                        <div className="h-6 rounded bg-[#F4F3F1]" />
+                        <div className="h-6 rounded bg-[#F4F3F1]" />
+                        <div className="h-6 rounded bg-[#FFF4EE]" />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex h-full w-full items-center gap-1.5">
+                      <div className="h-full flex-1 rounded-md border border-[#E7E5E4] bg-white p-1.5">
+                        <div className="h-1.5 w-6 rounded bg-[#EA580C]" />
+                        <div className="mt-1.5 h-5 rounded bg-[#FAF9F7]" />
+                      </div>
+                      <div className="h-10 w-5 rounded-md border border-[#141413] bg-[#141413] p-0.5">
+                        <div className="h-full w-full rounded-[2px] bg-[#EA580C]/80" />
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-[14px] font-bold tracking-[-0.01em]">{item.title}</h3>
+                  <h3 className="text-[14px] font-bold tracking-[-0.01em] group-hover:text-[#EA580C]">{item.title}</h3>
                   <p className="mt-0.5 text-[12px] leading-relaxed text-[#57534E]">{item.copy}</p>
                 </div>
                 <ArrowUpRight
@@ -555,9 +591,13 @@ export default function LabPage() {
               customer experience.”
             </blockquote>
             <figcaption className="mt-5 flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-full bg-[#141413] text-xs font-bold text-white">
-                LP
-              </span>
+              <img
+                src="/images/lakshan-perera.jpg"
+                alt="Lakshan Perera, Operations Manager"
+                width={44}
+                height={44}
+                className="size-11 shrink-0 rounded-full border border-[#E7E5E4] object-cover object-top"
+              />
               <span>
                 <span className="block text-[13px] font-bold">Lakshan Perera</span>
                 <span className="block text-[12px] text-[#78716C]">Operations Manager</span>
@@ -608,10 +648,10 @@ export default function LabPage() {
             <h3 className="text-xs font-bold tracking-wider uppercase">Quick links</h3>
             <ul className="mt-3 grid grid-cols-2 gap-2 text-[13px] text-[#57534E]">
               <li><a href="#top" className="hover:text-[#EA580C]">Home</a></li>
-              <li><Link href="/projects" className="hover:text-[#EA580C]">Projects</Link></li>
               <li><a href="#services" className="hover:text-[#EA580C]">Services</a></li>
-              <li><a href="#why" className="hover:text-[#EA580C]">About</a></li>
-              <li><a href="#process" className="hover:text-[#EA580C]">Solutions</a></li>
+              <li><Link href="/lab/quote" className="hover:text-[#EA580C]">Free Quotation</Link></li>
+              <li><Link href="/lab/e-agreement" className="hover:text-[#EA580C]">eAgreement Form</Link></li>
+              <li><Link href="/" className="font-semibold text-[#141413] hover:text-[#EA580C]">CreativeX Technology</Link></li>
               <li><Link href="/contact" className="hover:text-[#EA580C]">Contact</Link></li>
             </ul>
           </div>
@@ -630,9 +670,17 @@ export default function LabPage() {
           </div>
         </div>
         <div className="border-t border-[#E7E5E4]">
-          <p className="mx-auto max-w-[1200px] px-5 py-4 text-[12px] text-[#78716C] sm:px-6 lg:px-8">
-            © {new Date().getFullYear()} CreativeX Lab. All rights reserved.
-          </p>
+          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-5 py-4 pr-20 text-[12px] text-[#78716C] sm:px-6 sm:pr-24 lg:px-8 lg:pr-24">
+            <p>© {new Date().getFullYear()} CreativeX Lab. All rights reserved.</p>
+            <div className="flex items-center gap-5">
+              <Link href="/lab/privacy-policy" className="transition-colors hover:text-[#EA580C]">
+                Privacy Policy
+              </Link>
+              <Link href="/lab/terms" className="transition-colors hover:text-[#EA580C]">
+                Terms &amp; Conditions
+              </Link>
+            </div>
+          </div>
         </div>
       </footer>
     </main>

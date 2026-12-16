@@ -278,7 +278,7 @@ export const WEB_PACKAGE_CATEGORIES: WebPackageCategory[] = [
   {
     id: "bespoke-engineering",
     badge: "Full-Stack Engineering",
-    title: "Bespoke Web Apps & Systems",
+    title: "Custom Development",
     description:
       "Custom-architected web applications, SaaS products, and internal portals built with Next.js, React, Node.js, TypeScript, Laravel, or PostgreSQL for unique business logic.",
     ctaLabel: "Request Custom Proposal",
