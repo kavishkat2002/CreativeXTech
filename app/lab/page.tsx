@@ -651,8 +651,6 @@ export default function LabPage() {
               <li><a href="#services" className="hover:text-[#EA580C]">Services</a></li>
               <li><Link href="/lab/quote" className="hover:text-[#EA580C]">Free Quotation</Link></li>
               <li><Link href="/lab/e-agreement" className="hover:text-[#EA580C]">eAgreement Form</Link></li>
-              <li><Link href="/lab/privacy-policy" className="hover:text-[#EA580C]">Privacy Policy</Link></li>
-              <li><Link href="/lab/terms" className="hover:text-[#EA580C]">Terms &amp; Conditions</Link></li>
               <li><Link href="/" className="font-semibold text-[#141413] hover:text-[#EA580C]">CreativeX Technology</Link></li>
               <li><Link href="/contact" className="hover:text-[#EA580C]">Contact</Link></li>
             </ul>
@@ -672,9 +670,17 @@ export default function LabPage() {
           </div>
         </div>
         <div className="border-t border-[#E7E5E4]">
-          <p className="mx-auto max-w-[1200px] px-5 py-4 text-[12px] text-[#78716C] sm:px-6 lg:px-8">
-            © {new Date().getFullYear()} CreativeX Lab. All rights reserved.
-          </p>
+          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-5 py-4 pr-20 text-[12px] text-[#78716C] sm:px-6 sm:pr-24 lg:px-8 lg:pr-24">
+            <p>© {new Date().getFullYear()} CreativeX Lab. All rights reserved.</p>
+            <div className="flex items-center gap-5">
+              <Link href="/lab/privacy-policy" className="transition-colors hover:text-[#EA580C]">
+                Privacy Policy
+              </Link>
+              <Link href="/lab/terms" className="transition-colors hover:text-[#EA580C]">
+                Terms &amp; Conditions
+              </Link>
+            </div>
+          </div>
         </div>
       </footer>
     </main>
