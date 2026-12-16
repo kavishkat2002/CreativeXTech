@@ -22,7 +22,7 @@ const navigation = [
   { label: "Solutions", section: "solutions" },
   { label: "Store", section: "store" },
   { label: "Projects", section: "projects" },
-  { label: "CreativeX Lab", section: "lab" },
+  { label: "xLab", section: "lab" },
   { label: "About", section: "about" },
   { label: "Contact", section: "contact" },
 ];
