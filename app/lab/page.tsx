@@ -72,8 +72,10 @@ const SERVICES = [
   {
     number: "06",
     icon: LayoutTemplate,
-    title: "UI/UX Design",
-    copy: "User-centred interface design, interactive wireframes, product prototypes, and modern conversion-focused digital experiences built for clarity and engagement.",
+    title: "Business Systems",
+    copy: "Custom CRM, POS & inventory, HR & attendance, and connected operations portals engineered for Sri Lankan SMEs — with zero per-user SaaS fees.",
+    href: "/lab/business-systems",
+    ctaLabel: "Explore Business Systems",
   },
 ];
 
