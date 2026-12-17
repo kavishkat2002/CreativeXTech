@@ -150,14 +150,14 @@ export default function LabTermsPage() {
             <section className="border-t border-[#E7E5E4] pt-6">
               <h2 className="text-lg font-extrabold text-[#141413]">18. Contact Us</h2>
               <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
-                <strong>Company:</strong> CreativeX Technology (Pvt) Ltd (CreativeX Lab) ·{" "}
+                <strong>Company:</strong> Creativex Lab Technologies (Pvt) Ltd ·{" "}
                 <strong>Website:</strong> https://www.creativextechnology.com ·{" "}
                 <strong>Email:</strong> {CONTACT_EMAIL} ·{" "}
                 <strong>Hotline:</strong> +94 76 234 5336 ·{" "}
                 <strong>Registered Office:</strong> 166 / B Perera Mawatha, Rajagiriya, Colombo, Sri Lanka
               </p>
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#F4F3F1] pt-4 text-xs text-[#78716C]">
-                <span>CreativeX Technology (Pvt) Ltd — <em>Building Digital Experiences. Empowering SME Businesses.</em></span>
+                <span>Creativex Lab Technologies (Pvt) Ltd — <em>Building Digital Experiences. Empowering SME Businesses.</em></span>
                 <Link href="/lab/e-agreement" className="font-semibold text-[#EA580C] hover:underline">
                   Proceed to Client eAgreement →
                 </Link>

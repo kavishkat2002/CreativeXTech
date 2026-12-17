@@ -201,7 +201,7 @@ export default function LabPrivacyPolicyPage() {
             <section className="border-t border-[#E7E5E4] pt-6">
               <h2 className="text-lg font-extrabold text-[#141413]">13. Contact Us</h2>
               <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
-                <strong>Company:</strong> CreativeX Technology (Pvt) Ltd (CreativeX Lab) ·{" "}
+                <strong>Company:</strong> Creativex Lab Technologies (Pvt) Ltd ·{" "}
                 <strong>Website:</strong> https://www.creativextechnology.com ·{" "}
                 <strong>Email:</strong> {CONTACT_EMAIL} ·{" "}
                 <strong>Hotline:</strong> +94 76 234 5336 ·{" "}
@@ -211,7 +211,7 @@ export default function LabPrivacyPolicyPage() {
                 For privacy-related requests, please include &ldquo;Privacy Policy Request&rdquo; in your email subject line.
               </p>
               <p className="mt-5 text-sm font-bold text-[#141413]">
-                CreativeX Technology (Pvt) Ltd — <span className="font-normal italic text-[#57534E]">Building Digital Experiences. Empowering SME Businesses.</span>
+                Creativex Lab Technologies (Pvt) Ltd — <span className="font-normal italic text-[#57534E]">Building Digital Experiences. Empowering SME Businesses.</span>
               </p>
             </section>
           </div>
