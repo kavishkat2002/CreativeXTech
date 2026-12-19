@@ -330,7 +330,54 @@ export function CareerApplyPanel({
             <div className="career-jd-block">
               <p className="career-jd-eyebrow">01 / Role Overview</p>
               <h2>About the role</h2>
-              <p className="career-jd-prose">{job.description}</p>
+              <div style={{ display: "grid", gap: "0.9rem" }}>
+                {(job.description || "")
+                  .split(/\n\n+/)
+                  .map((block, blockIdx) => {
+                    const lines = block
+                      .split("\n")
+                      .map((line) => line.trim())
+                      .filter(Boolean);
+                    const bulletLines = lines.filter((line) =>
+                      /^[•\-*]\s+/.test(line)
+                    );
+                    if (bulletLines.length === 0) {
+                      return (
+                        <p key={blockIdx} className="career-jd-prose">
+                          {block}
+                        </p>
+                      );
+                    }
+                    const introLines = lines.filter(
+                      (line) => !/^[•\-*]\s+/.test(line)
+                    );
+                    return (
+                      <div key={blockIdx} style={{ display: "grid", gap: "0.5rem" }}>
+                        {introLines.length > 0 && (
+                          <p className="career-jd-prose">
+                            {introLines.join(" ")}
+                          </p>
+                        )}
+                        <ul
+                          className="career-jd-prose"
+                          style={{
+                            margin: 0,
+                            paddingLeft: "1.25rem",
+                            listStyleType: "disc",
+                            display: "grid",
+                            gap: "0.45rem",
+                          }}
+                        >
+                          {bulletLines.map((line, lineIdx) => (
+                            <li key={lineIdx}>
+                              {line.replace(/^[•\-*]\s+/, "")}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    );
+                  })}
+              </div>
             </div>
 
             <div className="career-jd-block">
