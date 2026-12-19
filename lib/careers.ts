@@ -140,7 +140,7 @@ export const staticJobs: JobPost[] = [
   {
     id: "job-senior-ai-systems-engineer",
     slug: "senior-ai-systems-engineer",
-    number: "01",
+    number: "02",
     title: "Senior AI Systems Engineer",
     department: "AI & Agents",
     location: "Remote · Rajagiriya, Colombo, Sri Lanka",
@@ -201,7 +201,7 @@ export const staticJobs: JobPost[] = [
   {
     id: "job-fullstack-nextjs-engineer",
     slug: "fullstack-nextjs-edge-engineer",
-    number: "02",
+    number: "03",
     title: "Full-Stack Next.js & Edge Engineer",
     department: "Product Engineering",
     location: "Remote · Rajagiriya, Colombo, Sri Lanka",
@@ -260,7 +260,7 @@ export const staticJobs: JobPost[] = [
   {
     id: "job-product-designer-ai-systems",
     slug: "product-designer-ai-interfaces",
-    number: "03",
+    number: "04",
     title: "Product Designer — AI & Enterprise Systems",
     department: "Design & UX",
     location: "Remote · Rajagiriya, Colombo, Sri Lanka",
@@ -320,7 +320,7 @@ export const staticJobs: JobPost[] = [
   {
     id: "job-business-development-intern",
     slug: "business-development-intern",
-    number: "04",
+    number: "05",
     title: "Business Development Intern (IT & Software Products)",
     department: "Business Development & Sales",
     location: "Remote · Rajagiriya, Colombo, Sri Lanka",
@@ -378,7 +378,7 @@ export const staticJobs: JobPost[] = [
   {
     id: "job-pre-sales-intern",
     slug: "pre-sales-intern-it-software",
-    number: "05",
+    number: "06",
     title: "Pre-Sales Intern (IT & Software)",
     department: "Business Development & Sales",
     location: "Remote · Rajagiriya, Colombo, Sri Lanka",
@@ -444,7 +444,7 @@ export const staticJobs: JobPost[] = [
   {
     id: "job-business-development-brand-growth-partner",
     slug: "business-development-brand-growth-partner",
-    number: "06",
+    number: "01",
     title: "Partner: Business Development & Brand Growth (01/02)",
     department: "Business Development & Brand Growth",
     location: "On-site / Hybrid / Remote · Rajagiriya, Colombo, Sri Lanka",
