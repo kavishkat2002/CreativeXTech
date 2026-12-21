@@ -66,19 +66,27 @@ export function XCardAnswerCapsules() {
           </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {XCARD_ANSWER_CAPSULES.map((item) => (
-            <article
+            <details
               key={item.question}
-              className="rounded-2xl border border-white/10 bg-white/[0.03] p-6"
+              className="group rounded-2xl border border-white/10 bg-white/[0.03] px-6 transition-colors hover:border-white/20"
             >
-              <h3 className="text-base font-semibold leading-snug text-white">
-                {item.question}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-300">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left [&::-webkit-details-marker]:hidden">
+                <h3 className="text-base font-semibold leading-snug text-white transition-colors group-hover:text-emerald-400">
+                  {item.question}
+                </h3>
+                <span
+                  aria-hidden="true"
+                  className="shrink-0 text-lg leading-none text-zinc-400 transition-transform duration-200 group-open:rotate-45 group-open:text-emerald-400"
+                >
+                  +
+                </span>
+              </summary>
+              <p className="pb-5 text-sm leading-relaxed text-zinc-300">
                 {item.answer}
               </p>
-            </article>
+            </details>
           ))}
         </div>
       </div>

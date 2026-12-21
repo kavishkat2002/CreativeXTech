@@ -33,12 +33,6 @@ import {
 import { XCARD_FAQS } from "@/lib/store/xcard-data";
 import { XCARD_COMPARISON_MATRIX } from "@/lib/store/seo-data";
 import { useStore } from "@/components/store/store-provider";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 import { XCardPhoneMockup } from "./xcard-phone-mockup";
 import { XCardOrderModal } from "./xcard-order-modal";

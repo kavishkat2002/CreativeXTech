@@ -30,7 +30,7 @@ const navigation = [
 const footerNavigation = [
   { label: "CreativeOS", section: "creativeos" },
   { label: "CreativeX Lab", section: "lab" },
-  { label: "CreativeX Store", section: "store" },
+  { label: "Creative Store", section: "store" },
   { label: "Insights", section: "blog" },
   { label: "Careers", section: "careers" },
   { label: "Contact Us", section: "contact" },

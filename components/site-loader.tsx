@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 export function LoaderVisual({
   route = false,
@@ -25,9 +26,7 @@ export function LoaderVisual({
   return (
     <div
       className={`cx-loader${route ? " cx-route-loader" : ""}`}
-      role="status"
-      aria-live="polite"
-      aria-label="Creativex Technology website loading"
+      aria-hidden="true"
     >
       <div className="cx-hud-grid" aria-hidden="true" />
 
@@ -95,16 +94,25 @@ export function LoaderVisual({
 }
 
 export function SiteLoader() {
-  const [visible, setVisible] = useState(true);
+  const pathname = usePathname();
+  const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState(0);
 
+  const isStoreOrXCard =
+    pathname?.startsWith("/store") || pathname?.startsWith("/xcard");
+
   useEffect(() => {
-    if (window.sessionStorage.getItem("creativex-loader-seen") === "true") {
+    if (isStoreOrXCard) {
       document.documentElement.classList.add("cx-loader-seen");
-      const skip = window.setTimeout(() => setVisible(false), 0);
-      return () => window.clearTimeout(skip);
+      return;
     }
 
+    if (window.sessionStorage.getItem("creativex-loader-seen") === "true") {
+      document.documentElement.classList.add("cx-loader-seen");
+      return;
+    }
+
+    setVisible(true);
     window.sessionStorage.setItem("creativex-loader-seen", "true");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const duration = reducedMotion ? 200 : 1600;
@@ -132,7 +140,7 @@ export function SiteLoader() {
       window.clearTimeout(remove);
       document.body.classList.remove("cx-is-loading");
     };
-  }, []);
+  }, [isStoreOrXCard]);
 
-  return visible ? <LoaderVisual progress={progress} /> : null;
+  return !isStoreOrXCard && visible ? <LoaderVisual progress={progress} /> : null;
 }
