@@ -1,23 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getAllCategories } from "@/lib/store/catalog";
+import { useCatalogSync } from "@/lib/store/use-catalog-sync";
 
 export function CategoryStrip() {
-  const [tick, setTick] = useState(0);
-
-  useEffect(() => {
-    setTick(1);
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === "cx_admin_store_categories_v1") {
-        setTick((t) => t + 1);
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  const tick = useCatalogSync();
 
   void tick;
   const categories = getAllCategories();

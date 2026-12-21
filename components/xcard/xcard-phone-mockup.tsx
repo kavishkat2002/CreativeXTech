@@ -45,11 +45,11 @@ export function XCardPhoneMockup({
     .toUpperCase();
 
   return (
-    <div className="mx-auto w-full max-w-[330px] select-none">
+    <div className="mx-auto w-full max-w-[300px] select-none sm:max-w-[330px]">
       {/* Matte Titanium iPhone Shell */}
-      <div className="relative rounded-[46px] border-[6px] border-[#27272A] bg-[#0B0C0B] p-2 shadow-2xl">
+      <div className="relative rounded-[38px] border-[5px] border-[#27272A] bg-[#0B0C0B] p-1.5 shadow-2xl sm:rounded-[46px] sm:border-[6px] sm:p-2">
         {/* Screen */}
-        <div className="overflow-hidden rounded-[36px] bg-[#FAF9F7] text-[#141413]">
+        <div className="overflow-hidden rounded-[30px] bg-[#FAF9F7] text-[#141413] sm:rounded-[36px]">
           {/* Obsidian Top Cover */}
           <div className="h-[92px] bg-[#171716] px-5 pt-3 text-white">
             <div className="flex items-center justify-between text-[11px] font-semibold text-[#A1A1AA]">

@@ -1,24 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { getAllCategories } from "@/lib/store/catalog";
+import { useCatalogSync } from "@/lib/store/use-catalog-sync";
 import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/seo";
 
 export function StoreFooter() {
-  const [catTick, setCatTick] = useState(0);
-
-  useEffect(() => {
-    setCatTick(1);
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === "cx_admin_store_categories_v1") {
-        setCatTick((t) => t + 1);
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  const catTick = useCatalogSync();
 
   void catTick;
   const visibleCategories = getAllCategories();

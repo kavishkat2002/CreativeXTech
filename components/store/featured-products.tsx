@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getFeaturedProducts } from "@/lib/store/catalog";
+import { useCatalogSync } from "@/lib/store/use-catalog-sync";
 import type { FeaturedFilterGroup } from "@/lib/store/types";
 import { ProductCard } from "./product-card";
 
@@ -17,20 +18,9 @@ const FILTER_TABS: Array<{ id: FeaturedFilterGroup; label: string }> = [
 
 export function FeaturedProducts() {
   const [activeGroup, setActiveGroup] = useState<FeaturedFilterGroup>("all");
-  const [catalogTick, setCatalogTick] = useState(0);
+  const catalogTick = useCatalogSync();
 
-  useEffect(() => {
-    setCatalogTick(1);
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === "cx_admin_store_products_v1") {
-        setCatalogTick((t) => t + 1);
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
-
-  // Re-read live admin-updated products on client mount / storage update
+  // Re-read live admin-updated products on client mount / remote sync / storage update
   void catalogTick;
   const products = getFeaturedProducts(activeGroup);
 
@@ -48,7 +38,7 @@ export function FeaturedProducts() {
         </h2>
 
         <div
-          className="flex flex-wrap items-center gap-2"
+          className="cx-no-scrollbar -mx-4 flex flex-nowrap items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
           role="tablist"
           aria-label="Filter featured products"
         >
@@ -61,7 +51,7 @@ export function FeaturedProducts() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveGroup(tab.id)}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                   isActive
                     ? "bg-[#EA580C] text-white"
                     : "border border-[#E7E5E4] bg-[#F4F3F1] text-[#44403C] hover:bg-[#E7E5E4]"
@@ -74,7 +64,7 @@ export function FeaturedProducts() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {products.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}

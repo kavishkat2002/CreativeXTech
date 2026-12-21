@@ -108,35 +108,35 @@ export function HeroCarousel() {
                   key={slide.id}
                   className="min-w-0 flex-[0_0_100%] bg-[#F5EFEA]"
                 >
-                  <div className="grid min-h-[370px] grid-cols-1 items-center gap-6 px-6 py-8 sm:px-10 md:min-h-[410px] md:grid-cols-12 md:px-12 lg:py-9">
+                  <div className="grid min-h-[340px] grid-cols-1 items-center gap-5 px-4 pt-6 pb-12 sm:min-h-[370px] sm:gap-6 sm:px-10 sm:py-8 md:min-h-[410px] md:grid-cols-12 md:px-12 lg:py-9">
                     {/* Left Copy Stack */}
                     <div className="z-10 md:col-span-6 lg:col-span-6">
-                      <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-[#57534E] uppercase">
+                      <p className="flex items-center gap-2 text-[10px] font-bold tracking-[0.14em] text-[#57534E] uppercase sm:text-[11px]">
                         <span className="inline-block h-[2px] w-4 bg-[#EA580C]" />
                         {slide.kicker}
                       </p>
-                      <h1 className="mt-3 text-3xl leading-[1.08] font-bold tracking-tight text-[#141413] sm:text-4xl xl:text-[2.65rem]">
+                      <h1 className="mt-2.5 text-[26px] leading-[1.1] font-bold tracking-tight text-[#141413] sm:mt-3 sm:text-4xl xl:text-[2.65rem]">
                         {slide.titleStart}{" "}
                         <span className="text-[#EA580C]">
                           {slide.titleAccent}
                         </span>
                       </h1>
-                      <p className="mt-3 max-w-md text-sm leading-relaxed text-[#57534E] sm:text-[15px]">
+                      <p className="mt-2.5 max-w-md text-[13px] leading-relaxed text-[#57534E] sm:mt-3 sm:text-[15px]">
                         {slide.subtitle}
                       </p>
 
                       {/* CTAs */}
-                      <div className="mt-6 flex flex-wrap items-center gap-3">
+                      <div className="mt-5 flex flex-col gap-2.5 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                         <Link
                           href={slide.primaryCtaHref}
-                          className="inline-flex h-11 items-center gap-2 rounded-full bg-[#EA580C] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#C2410C]"
+                          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#EA580C] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#C2410C] sm:w-auto"
                         >
                           {slide.primaryCtaLabel}
                           <ArrowRight className="size-4" />
                         </Link>
                         <Link
                           href={slide.secondaryCtaHref}
-                          className="inline-flex h-11 items-center gap-2 rounded-full border border-[#D6D3D1] bg-white px-5 text-sm font-semibold text-[#141413] transition-colors hover:border-[#141413]"
+                          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#D6D3D1] bg-white px-5 text-sm font-semibold text-[#141413] transition-colors hover:border-[#141413] sm:w-auto"
                         >
                           <span className="inline-flex size-5 items-center justify-center rounded-full bg-[#FFF2EB] text-[#EA580C]">
                             <Play className="size-2.5 fill-current" />
@@ -146,7 +146,7 @@ export function HeroCarousel() {
                       </div>
 
                       {/* Trust Pillars */}
-                      <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-[#E7E5E4]/80 pt-5 text-xs font-semibold text-[#44403C]">
+                      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#E7E5E4]/80 pt-4 text-[11px] font-semibold text-[#44403C] sm:mt-7 sm:gap-x-6 sm:gap-y-2.5 sm:pt-5 sm:text-xs">
                         <span className="inline-flex items-center gap-2">
                           <Truck className="size-4 text-[#EA580C]" />
                           Islandwide Delivery
@@ -176,12 +176,12 @@ export function HeroCarousel() {
             </div>
           </div>
 
-          {/* Left / Right Controls */}
+          {/* Left / Right Controls (hidden on mobile where swipe is native) */}
           <button
             type="button"
             onClick={scrollPrev}
             aria-label="Previous slide"
-            className="absolute top-1/2 left-3 z-20 flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#E7E5E4] bg-white text-[#141413] shadow-xs transition-colors hover:border-[#EA580C] hover:text-[#EA580C]"
+            className="absolute top-1/2 left-3 z-20 hidden size-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#E7E5E4] bg-white text-[#141413] shadow-xs transition-colors hover:border-[#EA580C] hover:text-[#EA580C] sm:flex"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -189,7 +189,7 @@ export function HeroCarousel() {
             type="button"
             onClick={scrollNext}
             aria-label="Next slide"
-            className="absolute top-1/2 right-3 z-20 flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#E7E5E4] bg-white text-[#141413] shadow-xs transition-colors hover:border-[#EA580C] hover:text-[#EA580C]"
+            className="absolute top-1/2 right-3 z-20 hidden size-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#E7E5E4] bg-white text-[#141413] shadow-xs transition-colors hover:border-[#EA580C] hover:text-[#EA580C] sm:flex"
           >
             <ChevronRight className="size-4" />
           </button>

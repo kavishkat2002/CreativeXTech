@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Filter, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
@@ -12,6 +12,7 @@ import {
   searchAndFilterProducts,
   type CatalogSort,
 } from "@/lib/store/catalog";
+import { useCatalogSync } from "@/lib/store/use-catalog-sync";
 import { ProductCard } from "./product-card";
 import {
   Sheet,
@@ -46,21 +47,7 @@ export function CatalogBrowser({
   const [sort, setSort] = useState<CatalogSort>(initialSort);
   const [inStockOnly, setInStockOnly] = useState(initialInStockOnly);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [catalogTick, setCatalogTick] = useState(0);
-
-  useEffect(() => {
-    setCatalogTick(1);
-    const onStorage = (e: StorageEvent) => {
-      if (
-        e.key === "cx_admin_store_products_v1" ||
-        e.key === "cx_admin_store_categories_v1"
-      ) {
-        setCatalogTick((t) => t + 1);
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  const catalogTick = useCatalogSync();
 
   const brands = useMemo(() => {
     void catalogTick;
@@ -472,7 +459,7 @@ export function CatalogBrowser({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
               {filteredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

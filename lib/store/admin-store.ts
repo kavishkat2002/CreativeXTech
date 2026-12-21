@@ -1,4 +1,5 @@
 import { STORE_CATEGORIES, STORE_PRODUCTS } from "./catalog";
+import { notifyCatalogUpdated } from "./use-catalog-sync";
 import type {
   CheckoutMode,
   CurrencyCode,
@@ -239,6 +240,20 @@ export function loadAdminProducts(): StoreProduct[] {
   }
 }
 
+function persistCatalogToServer(payload: {
+  products?: StoreProduct[];
+  categories?: StoreCategory[];
+}): void {
+  if (typeof window === "undefined") return;
+  void fetch("/api/store/catalog", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  }).catch(() => {
+    // ignore network errors; localStorage still holds the update
+  });
+}
+
 export function saveAdminProducts(products: StoreProduct[]): void {
   if (typeof window === "undefined") return;
   try {
@@ -246,6 +261,8 @@ export function saveAdminProducts(products: StoreProduct[]): void {
   } catch {
     // ignore storage errors
   }
+  notifyCatalogUpdated();
+  persistCatalogToServer({ products });
 }
 
 export function resetAdminProducts(): StoreProduct[] {
@@ -255,6 +272,8 @@ export function resetAdminProducts(): StoreProduct[] {
     } catch {
       // ignore
     }
+    notifyCatalogUpdated();
+    persistCatalogToServer({ products: STORE_PRODUCTS });
   }
   return STORE_PRODUCTS;
 }
@@ -486,6 +505,8 @@ export function saveAdminCategories(categories: StoreCategory[]): void {
   } catch {
     // ignore storage errors
   }
+  notifyCatalogUpdated();
+  persistCatalogToServer({ categories });
 }
 
 export function resetAdminCategories(): StoreCategory[] {
@@ -495,6 +516,8 @@ export function resetAdminCategories(): StoreCategory[] {
     } catch {
       // ignore
     }
+    notifyCatalogUpdated();
+    persistCatalogToServer({ categories: STORE_CATEGORIES });
   }
   return STORE_CATEGORIES;
 }

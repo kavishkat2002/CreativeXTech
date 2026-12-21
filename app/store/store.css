@@ -39,6 +39,15 @@
   background-color: var(--store-bg);
   color: var(--store-ink);
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  overflow-x: clip;
+}
+
+.cx-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.cx-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .cx-store-root ::selection {

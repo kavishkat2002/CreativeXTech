@@ -41,6 +41,7 @@ import {
   type StoreOrder,
 } from "@/lib/store/admin-store";
 import { STORE_CATEGORIES } from "@/lib/store/catalog";
+import { syncCatalogFromServer } from "@/lib/store/use-catalog-sync";
 import { formatStorePrice } from "@/lib/store/currency";
 import type {
   FeaturedFilterGroup,
@@ -91,6 +92,13 @@ export default function AdminStorePage() {
     setProducts(loadAdminProducts());
     setCategories(loadAdminCategories());
     setPromos(loadAdminPromos());
+
+    void syncCatalogFromServer(true).then((synced) => {
+      if (synced) {
+        setProducts(loadAdminProducts());
+        setCategories(loadAdminCategories());
+      }
+    });
   }, []);
 
   const showToast = (msg: string) => {

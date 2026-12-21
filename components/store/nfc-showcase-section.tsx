@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { getProductsByCategory } from "@/lib/store/catalog";
+import { useCatalogSync } from "@/lib/store/use-catalog-sync";
 import { formatStorePrice } from "@/lib/store/currency";
 import { NfcCardPreview, type NfcCardFinish } from "./nfc-card-preview";
 import { useStore } from "./store-provider";
@@ -55,7 +56,9 @@ export function NfcShowcaseSection() {
   const { currency, addToCart } = useStore();
   const [finish, setFinish] = useState<NfcCardFinish>("metal");
   const [flipped, setFlipped] = useState(false);
+  const catalogTick = useCatalogSync();
 
+  void catalogTick;
   const nfcProducts = getProductsByCategory("nfc-business-cards").slice(0, 4);
 
   return (

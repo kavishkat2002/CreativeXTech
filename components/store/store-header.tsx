@@ -17,6 +17,7 @@ import {
   getAllCategories,
   searchAndFilterProducts,
 } from "@/lib/store/catalog";
+import { useCatalogSync } from "@/lib/store/use-catalog-sync";
 import { formatStorePrice } from "@/lib/store/currency";
 import { useStore } from "./store-provider";
 import {
@@ -44,18 +45,7 @@ export function StoreHeader() {
   } = useStore();
 
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
-  const [catTick, setCatTick] = useState(0);
-
-  useEffect(() => {
-    setCatTick(1);
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === "cx_admin_store_categories_v1") {
-        setCatTick((t) => t + 1);
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  const catTick = useCatalogSync();
 
   const visibleCategories = useMemo(() => {
     void catTick;
@@ -115,9 +105,9 @@ export function StoreHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E7E5E4] bg-white/95 backdrop-blur-sm">
-      <div className="cx-store-container flex h-[72px] items-center justify-between gap-4">
+      <div className="cx-store-container flex h-[64px] items-center justify-between gap-2 sm:h-[72px] sm:gap-4">
         {/* Brand Lockup */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link
             href="/store"
             className="group flex items-center"
@@ -126,7 +116,7 @@ export function StoreHeader() {
             <img
               src="/store/creative-store-logo.jpg"
               alt="Creative Store"
-              className="h-12 w-[132px] object-cover object-center mix-blend-multiply"
+              className="h-10 w-[112px] object-cover object-center mix-blend-multiply sm:h-12 sm:w-[132px]"
             />
           </Link>
         </div>
