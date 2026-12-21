@@ -14,8 +14,8 @@ import {
 } from "lucide-react";
 import {
   getAllBrands,
+  getAllCategories,
   searchAndFilterProducts,
-  STORE_CATEGORIES,
 } from "@/lib/store/catalog";
 import { formatStorePrice } from "@/lib/store/currency";
 import { useStore } from "./store-provider";
@@ -44,6 +44,23 @@ export function StoreHeader() {
   } = useStore();
 
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
+  const [catTick, setCatTick] = useState(0);
+
+  useEffect(() => {
+    setCatTick(1);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "cx_admin_store_categories_v1") {
+        setCatTick((t) => t + 1);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  const visibleCategories = useMemo(() => {
+    void catTick;
+    return getAllCategories();
+  }, [catTick]);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -103,17 +120,14 @@ export function StoreHeader() {
         <div className="flex items-center gap-3 shrink-0">
           <Link
             href="/store"
-            className="group flex flex-col items-center leading-none"
-            aria-label="CreativeX Store Home"
+            className="group flex items-center"
+            aria-label="Creative Store Home"
           >
-            <span className="text-[22px] font-bold tracking-tight text-[#141413]">
-              Creative<span className="text-[#EA580C]">X</span>
-            </span>
-            <span className="mt-0.5 flex items-center gap-1.5 text-[9px] font-semibold tracking-[0.26em] text-[#78716C] uppercase">
-              <span className="h-[1px] w-3 bg-[#D6D3D1]" />
-              STORE
-              <span className="h-[1px] w-3 bg-[#D6D3D1]" />
-            </span>
+            <img
+              src="/store/creative-store-logo.jpg"
+              alt="Creative Store"
+              className="h-12 w-[132px] object-cover object-center mix-blend-multiply"
+            />
           </Link>
         </div>
 
@@ -203,7 +217,7 @@ export function StoreHeader() {
             {openMenu === "categories" && (
               <div className="absolute top-full left-0 mt-2 w-[480px] rounded-2xl border border-[#E7E5E4] bg-white p-3 shadow-lg">
                 <div className="grid grid-cols-2 gap-1.5">
-                  {STORE_CATEGORIES.map((cat) => (
+                  {visibleCategories.map((cat) => (
                     <Link
                       key={cat.slug}
                       href={
@@ -563,7 +577,7 @@ export function StoreHeader() {
                     Categories
                   </p>
                   <div className="flex flex-col gap-1">
-                    {STORE_CATEGORIES.map((cat) => (
+                    {visibleCategories.map((cat) => (
                       <SheetClose asChild key={cat.slug}>
                         <Link
                           href={

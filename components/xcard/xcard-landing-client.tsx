@@ -18,6 +18,7 @@ import {
   Upload,
   Users,
   Wifi,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/seo";
@@ -181,6 +182,8 @@ const STAND_PURPOSES = [
 export function XCardLandingClient() {
   const { currency, addToCart } = useStore();
   const [studioMode, setStudioMode] = useState<"card" | "stand">("card");
+  const [howItWorksOpen, setHowItWorksOpen] = useState(false);
+  const [howItWorksTab, setHowItWorksTab] = useState<"card" | "stand">("card");
   const [finish, setFinish] = useState<NfcCardFinish>("metal");
   const [standFinish, setStandFinish] = useState<"black" | "white" | "orange">(
     "black"
@@ -358,14 +361,18 @@ export function XCardLandingClient() {
                   <span>Get Your XCard</span>
                   <ArrowRight className="size-4 text-white" />
                 </a>
-                <a
-                  href="#how-it-works"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHowItWorksTab("card");
+                    setHowItWorksOpen(true);
+                  }}
                   style={{ color: "#FFFFFF" }}
                   className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-6 text-sm font-semibold !text-white transition-all hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/[0.08] focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808] focus-visible:outline-none"
                 >
                   <PlayCircle className="size-4 text-[#EA580C]" />
                   <span>See How It Works</span>
-                </a>
+                </button>
               </div>
 
               {/* Subtle Quick-Jump Strip */}
@@ -483,6 +490,110 @@ export function XCardLandingClient() {
           </div>
         </div>
       </section>
+
+      {/* SEE HOW IT WORKS VIDEO MODAL (Business Cards & Review Stand) */}
+      {howItWorksOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="See How XCard Works"
+          onClick={() => setHowItWorksOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-[#121312] p-5 text-white shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-bold tracking-[0.16em] text-[#EA580C] uppercase">
+                  See How It Works
+                </p>
+                <h3 className="text-base font-bold text-white">
+                  {howItWorksTab === "card"
+                    ? "XCard NFC Business Cards"
+                    : "XCard Google Review Stand"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHowItWorksOpen(false)}
+                aria-label="Close video modal"
+                className="flex size-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/80 transition-colors hover:border-white/40 hover:text-white"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            {/* Separate Tabs: Business Cards vs Review Stand */}
+            <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-full border border-white/10 bg-[#080808] p-1">
+              <button
+                type="button"
+                onClick={() => setHowItWorksTab("card")}
+                className={`rounded-full py-2 text-xs font-semibold transition-colors ${
+                  howItWorksTab === "card"
+                    ? "bg-[#EA580C] text-white"
+                    : "text-[#A8A29E] hover:text-white"
+                }`}
+              >
+                Business Cards
+              </button>
+              <button
+                type="button"
+                onClick={() => setHowItWorksTab("stand")}
+                className={`rounded-full py-2 text-xs font-semibold transition-colors ${
+                  howItWorksTab === "stand"
+                    ? "bg-[#EA580C] text-white"
+                    : "text-[#A8A29E] hover:text-white"
+                }`}
+              >
+                Review Stand
+              </button>
+            </div>
+
+            {/* 9:16 Vertical Video Player */}
+            <div className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-black">
+              <video
+                key={howItWorksTab}
+                src={
+                  howItWorksTab === "card"
+                    ? "/store/xcard-demo-card.mp4"
+                    : "/store/xcard-demo-stand.mp4"
+                }
+                controls
+                autoPlay
+                playsInline
+                className="mx-auto max-h-[60vh] w-full object-contain"
+              />
+            </div>
+
+            {/* Quick Action CTA */}
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <p className="text-[11px] text-[#A8A29E]">
+                {howItWorksTab === "card"
+                  ? "Tap any smartphone — no app required."
+                  : "Boost Google reviews with 1-tap NFC + QR."}
+              </p>
+              <a
+                href="#customize"
+                onClick={() => {
+                  setStudioMode(howItWorksTab);
+                  setHowItWorksOpen(false);
+                }}
+                style={{ color: "#FFFFFF" }}
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#EA580C] px-4 text-xs font-semibold !text-white transition-colors hover:bg-[#C2410C]"
+              >
+                <span>
+                  {howItWorksTab === "card"
+                    ? "Customize Card"
+                    : "Customize Stand"}
+                </span>
+                <ArrowRight className="size-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* CORE CAPABILITIES */}
       <section className="border-t border-white/10 bg-[#0D0E0D] py-16">
@@ -1506,45 +1617,69 @@ export function XCardLandingClient() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10">
-                {XCARD_COMPARISON_MATRIX.map((row) => (
-                  <tr
-                    key={row.slug}
-                    className="transition-colors hover:bg-white/[0.02]"
-                  >
-                    <td className="px-5 py-4 font-bold text-white">
-                      {row.model}
-                    </td>
-                    <td className="px-5 py-4 text-[#D6D3D1]">{row.material}</td>
-                    <td className="px-5 py-4 font-semibold text-[#EA580C]">
-                      {formatStorePrice(row.priceLkr, currency)}
-                    </td>
-                    <td className="px-5 py-4 text-[#A8A29E]">
-                      {row.monthlyFee}
-                    </td>
-                    <td className="px-5 py-4 text-[#A1A1AA]">{row.bestFor}</td>
-                    <td className="px-5 py-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const target = nfcProducts.find(
-                            (p) => p.slug === row.slug
-                          );
-                          if (target) {
-                            setSelectedOrderProduct(target);
-                          } else {
-                            document
-                              .getElementById("lineup")
-                              ?.scrollIntoView({ behavior: "smooth" });
-                          }
-                        }}
-                        className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3.5 py-1.5 text-white transition-colors hover:border-[#EA580C] hover:text-[#EA580C]"
-                      >
-                        <span className="text-xs font-semibold">View</span>
-                        <ArrowRight className="size-3" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {XCARD_COMPARISON_MATRIX.map((row) => {
+                  const liveProduct = nfcProducts.find(
+                    (p) => p.slug === row.slug
+                  );
+                  const livePriceLkr = liveProduct?.priceLkr ?? row.priceLkr;
+                  const liveCompareAtLkr = liveProduct?.compareAtPriceLkr;
+                  return (
+                    <tr
+                      key={row.slug}
+                      className="transition-colors hover:bg-white/[0.02]"
+                    >
+                      <td className="px-5 py-4 font-bold text-white">
+                        {row.model}
+                      </td>
+                      <td className="px-5 py-4 text-[#D6D3D1]">
+                        {row.material}
+                      </td>
+                      <td className="px-5 py-4 font-semibold text-[#EA580C]">
+                        <div>{formatStorePrice(livePriceLkr, currency)}</div>
+                        {liveCompareAtLkr && liveCompareAtLkr > livePriceLkr && (
+                          <div className="mt-0.5 flex items-center gap-1.5">
+                            <span className="text-[11px] font-medium text-[#EF4444] line-through">
+                              {formatStorePrice(liveCompareAtLkr, currency)}
+                            </span>
+                            <span className="rounded bg-[#EF4444] px-1 py-0.5 text-[9.5px] font-bold text-white">
+                              -
+                              {Math.round(
+                                ((liveCompareAtLkr - livePriceLkr) /
+                                  liveCompareAtLkr) *
+                                  100
+                              )}
+                              %
+                            </span>
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-5 py-4 text-[#A8A29E]">
+                        {row.monthlyFee}
+                      </td>
+                      <td className="px-5 py-4 text-[#A1A1AA]">
+                        {row.bestFor}
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (liveProduct) {
+                              setSelectedOrderProduct(liveProduct);
+                            } else {
+                              document
+                                .getElementById("lineup")
+                                ?.scrollIntoView({ behavior: "smooth" });
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3.5 py-1.5 text-white transition-colors hover:border-[#EA580C] hover:text-[#EA580C]"
+                        >
+                          <span className="text-xs font-semibold">View</span>
+                          <ArrowRight className="size-3" />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
