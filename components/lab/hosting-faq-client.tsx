@@ -9,7 +9,7 @@ export interface HostingFaqItem {
   answer: string;
 }
 
-const HOSTING_FAQS: HostingFaqItem[] = [
+export const HOSTING_FAQS: HostingFaqItem[] = [
   {
     id: "hq1",
     question: "Q1: Is 1st-year hosting really free when CreativeX Lab builds our website?",
@@ -83,11 +83,12 @@ export function HostingFaqClient() {
               </span>
             </button>
 
-            {isOpen && (
-              <div className="border-t border-[#F4F3F1] px-5 pt-3.5 pb-5 text-[13.5px] leading-relaxed text-[#57534E] sm:px-6">
-                {item.answer}
-              </div>
-            )}
+            <div
+              hidden={!isOpen}
+              className="border-t border-[#F4F3F1] px-5 pt-3.5 pb-5 text-[13.5px] leading-relaxed text-[#57534E] sm:px-6"
+            >
+              {item.answer}
+            </div>
           </div>
         );
       })}

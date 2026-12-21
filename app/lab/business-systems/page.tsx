@@ -14,6 +14,9 @@ import {
 } from "lucide-react";
 
 import { CONTACT_EMAIL, CONTACT_PHONE, SITE_URL } from "@/lib/seo";
+import { BUSINESS_SYSTEMS_FAQS } from "@/lib/lab-faqs";
+import { buildLabPageGraph } from "@/lib/lab-seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import { BusinessSystemsClient } from "@/components/lab/business-systems-client";
 import { LabLogo } from "@/components/lab/lab-logo";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
@@ -29,6 +32,15 @@ export const metadata: Metadata = {
       "Replace spreadsheets with connected CRM, inventory, HR, and operations portals built for Sri Lankan SMEs.",
     url: `${SITE_URL}/lab/business-systems`,
     type: "website",
+    siteName: "CreativeX Lab",
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "Business Systems for Sri Lankan SMEs — CreativeX Lab" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Business Systems for Sri Lankan SMEs — CRM, POS, HR & ERP | CreativeX Lab",
+    description:
+      "Replace spreadsheets with connected CRM, inventory, HR, and operations portals built for Sri Lankan SMEs.",
+    images: ["/og.png"],
   },
 };
 
@@ -45,8 +57,29 @@ export default function LabBusinessSystemsPage() {
     "Hello CreativeX Lab,\nWe'd like to discuss a Business System (CRM, Inventory, HR, or Custom Portal) for our SME."
   )}`;
 
+  const schema = buildLabPageGraph({
+    path: "/lab/business-systems",
+    name: "Business Systems for Sri Lankan SMEs — CRM, POS, HR & ERP | CreativeX Lab",
+    description:
+      "Custom CRM, POS & Inventory, HR & Attendance, and SME ERP systems in Sri Lanka by CreativeX Lab — zero per-user SaaS fees, mid-scale LKR pricing from LKR 95,000.",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "CreativeX Lab", path: "/lab" },
+      { name: "Business Systems", path: "/lab/business-systems" },
+    ],
+    service: {
+      path: "/lab/business-systems",
+      name: "Business Systems for Sri Lankan SMEs",
+      serviceType: "Custom CRM, POS, HR & ERP Software Development",
+      description:
+        "Custom CRM, POS & Inventory, HR & Attendance, and SME ERP systems in Sri Lanka by CreativeX Lab — zero per-user SaaS fees, mid-scale LKR pricing from LKR 95,000.",
+    },
+    faqs: BUSINESS_SYSTEMS_FAQS,
+  });
+
   return (
     <main className="min-h-screen bg-white text-[#141413]">
+      <JsonLd id="lab-business-systems-schema" data={schema} />
       <header className="sticky top-0 z-40 border-b border-[#E7E5E4] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">

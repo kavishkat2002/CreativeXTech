@@ -18,6 +18,9 @@ import {
 } from "lucide-react";
 
 import { CONTACT_EMAIL, CONTACT_PHONE, SITE_URL } from "@/lib/seo";
+import { buildLabPageGraph } from "@/lib/lab-seo";
+import { JsonLd } from "@/components/seo/json-ld";
+import { ECOMMERCE_FAQS } from "@/lib/lab-faqs";
 import { EcommerceFaqClient } from "@/components/lab/ecommerce-faq-client";
 import { LabLogo } from "@/components/lab/lab-logo";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
@@ -33,6 +36,15 @@ export const metadata: Metadata = {
       "Complete online store packages engineered for Sri Lankan brands — local card payments, BNPL, inventory management, automated invoices, and 1st-year managed cloud hosting.",
     url: `${SITE_URL}/lab/ecommerce`,
     type: "website",
+    siteName: "CreativeX Lab",
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "E-Commerce Website Packages in Sri Lanka — CreativeX Lab" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "E-Commerce Website Packages in Sri Lanka — 2027 Store Pricing | CreativeX Lab",
+    description:
+      "Complete online store packages engineered for Sri Lankan brands — local card payments, BNPL, inventory management, automated invoices, and 1st-year managed cloud hosting.",
+    images: ["/og.png"],
   },
 };
 
@@ -203,8 +215,29 @@ export default function LabEcommercePackagesPage() {
     "Hello CreativeX Lab,\nWe are planning an E-Commerce website and would love a recommendation on the best store package."
   )}`;
 
+  const schema = buildLabPageGraph({
+    path: "/lab/ecommerce",
+    name: "E-Commerce Website Packages in Sri Lanka — 2027 Store Pricing | CreativeX Lab",
+    description:
+      "Compare CreativeX Lab 2027 e-commerce website packages in Sri Lanka — from LKR 34,500 starter online stores to LKR 175,000 flagship retail platforms with PayHere, Koko, COD & courier workflows.",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "CreativeX Lab", path: "/lab" },
+      { name: "E-Commerce Websites", path: "/lab/ecommerce" },
+    ],
+    service: {
+      path: "/lab/ecommerce",
+      name: "E-Commerce Website Development",
+      serviceType: "E-Commerce Development",
+      description:
+        "Complete online store packages engineered for Sri Lankan brands — local card payments, BNPL, inventory management, automated invoices, and 1st-year managed cloud hosting.",
+    },
+    faqs: ECOMMERCE_FAQS,
+  });
+
   return (
     <main className="min-h-screen bg-white text-[#141413]">
+      <JsonLd id="lab-ecommerce-schema" data={schema} />
       {/* Sticky CreativeX Lab Header */}
       <header className="sticky top-0 z-40 border-b border-[#E7E5E4] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-8">

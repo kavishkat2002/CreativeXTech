@@ -17,6 +17,7 @@ export function LabLogo({ className = "" }: LabLogoProps) {
         alt="CreativeX Lab"
         width={150}
         height={40}
+        decoding="async"
         className="h-9 w-auto object-contain sm:h-10"
       />
     </Link>

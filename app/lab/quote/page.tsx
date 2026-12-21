@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 
 import { CONTACT_EMAIL, CONTACT_PHONE, SITE_URL } from "@/lib/seo";
+import { buildLabPageGraph } from "@/lib/lab-seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import { LabLogo } from "@/components/lab/lab-logo";
 import { QuoteFormClient } from "@/components/lab/quote-form-client";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
@@ -18,6 +20,22 @@ export const metadata: Metadata = {
   description:
     "Tell CreativeX Lab what you need in under 60 seconds and receive a transparent, no-obligation quotation for your website, online store, hosting, or business system.",
   alternates: { canonical: `${SITE_URL}/lab/quote` },
+  openGraph: {
+    title: "Request a Free Website & Software Quote | CreativeX Lab",
+    description:
+      "Tell CreativeX Lab what you need in under 60 seconds and receive a transparent, no-obligation quotation for your website, online store, hosting, or business system.",
+    url: `${SITE_URL}/lab/quote`,
+    type: "website",
+    siteName: "CreativeX Lab",
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "Request a Free Quote | CreativeX Lab" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Request a Free Website & Software Quote | CreativeX Lab",
+    description:
+      "Tell CreativeX Lab what you need in under 60 seconds and receive a transparent, no-obligation quotation for your website, online store, hosting, or business system.",
+    images: ["/og.png"],
+  },
 };
 
 const HIGHLIGHTS = [
@@ -33,8 +51,22 @@ export default function LabQuotePage() {
     "Hello CreativeX Lab,\nI would like to request a free project quotation."
   )}`;
 
+  const schema = buildLabPageGraph({
+    path: "/lab/quote",
+    name: "Request a Free Website & Software Quote | CreativeX Lab",
+    description:
+      "Tell CreativeX Lab what you need in under 60 seconds and receive a transparent, no-obligation quotation for your website, online store, hosting, or business system.",
+    pageType: "ContactPage",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "CreativeX Lab", path: "/lab" },
+      { name: "Request a Quote", path: "/lab/quote" },
+    ],
+  });
+
   return (
     <main className="min-h-screen bg-[#FAF9F7] text-[#141413]">
+      <JsonLd id="lab-quote-schema" data={schema} />
       <header className="sticky top-0 z-40 border-b border-[#E7E5E4] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">

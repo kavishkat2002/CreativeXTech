@@ -10,8 +10,17 @@ import {
   MapPin,
 } from "lucide-react";
 
-import { CONTACT_EMAIL, CONTACT_PHONE, SITE_URL } from "@/lib/seo";
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  OG_IMAGE_URL,
+  ORG_ID,
+  SITE_URL,
+  WEBSITE_ID,
+  buildBreadcrumbJsonLd,
+} from "@/lib/seo";
 import { getLabCaseStudy, LAB_CASE_STUDIES } from "@/lib/lab-case-studies";
+import { JsonLd } from "@/components/seo/json-ld";
 import { LabLogo } from "@/components/lab/lab-logo";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 
@@ -37,6 +46,14 @@ export async function generateMetadata({
       description: cs.aeoSummary,
       url: `${SITE_URL}/lab/case-studies/${cs.slug}`,
       type: "article",
+      siteName: "CreativeX Lab",
+      images: [{ url: "/og.png", width: 1730, height: 909, alt: `${cs.title} — CreativeX Lab Case Study` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${cs.title} — CreativeX Lab Case Study`,
+      description: cs.aeoSummary,
+      images: ["/og.png"],
     },
   };
 }
@@ -55,19 +72,33 @@ export default async function LabCaseStudyPage({
     `Hello CreativeX Lab,\nWe read the ${cs.title} case study and would like to build a similar solution.`
   )}`;
 
+  const caseUrl = `${SITE_URL}/lab/case-studies/${cs.slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Article",
+        "@id": `${caseUrl}#article`,
         headline: `${cs.title}: ${cs.headline}`,
         description: cs.aeoSummary,
-        author: { "@type": "Organization", name: "CreativeX Lab" },
-        publisher: { "@type": "Organization", name: "CreativeX Lab" },
-        mainEntityOfPage: `${SITE_URL}/lab/case-studies/${cs.slug}`,
+        image: OG_IMAGE_URL,
+        author: { "@id": ORG_ID },
+        publisher: { "@id": ORG_ID },
+        isPartOf: { "@id": WEBSITE_ID },
+        mainEntityOfPage: caseUrl,
+        inLanguage: "en",
       },
+      buildBreadcrumbJsonLd(
+        [
+          { name: "Home", path: "/" },
+          { name: "CreativeX Lab", path: "/lab" },
+          { name: cs.title, path: `/lab/case-studies/${cs.slug}` },
+        ],
+        `${caseUrl}#breadcrumb`
+      ),
       {
         "@type": "FAQPage",
+        "@id": `${caseUrl}#faq`,
         mainEntity: cs.faqs.map((f) => ({
           "@type": "Question",
           name: f.q,
@@ -79,10 +110,7 @@ export default async function LabCaseStudyPage({
 
   return (
     <main className="min-h-screen bg-white text-[#141413]">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd id={`lab-case-study-${cs.slug}-schema`} data={jsonLd} />
 
       <header className="sticky top-0 z-40 border-b border-[#E7E5E4] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-8">
@@ -159,6 +187,7 @@ export default async function LabCaseStudyPage({
             <img
               src="/images/omniconnect-dashboard.jpg"
               alt="OmniConnect by CreativeOS unified social inbox and analytics dashboard"
+              decoding="async"
               className="w-full object-cover"
             />
           </figure>

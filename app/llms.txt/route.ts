@@ -1,5 +1,6 @@
 import { getArticles } from "@/lib/articles";
 import { getJobs } from "@/lib/careers";
+import { LAB_CASE_STUDIES } from "@/lib/lab-case-studies";
 import { getServices } from "@/lib/services";
 import { getSolutions } from "@/lib/solutions";
 import { STORE_PRODUCTS, getProductsByCategory } from "@/lib/store/catalog";
@@ -44,6 +45,10 @@ export async function GET() {
   const storeFaqLines = STORE_FAQS.map(
     (faq) => `**Q: ${faq.q}**\nA: ${faq.a}`
   ).join("\n\n");
+
+  const labCaseStudyLines = LAB_CASE_STUDIES.map(
+    (cs) => `- [${cs.title}](${baseUrl}/lab/case-studies/${cs.slug}) (${cs.category}): ${cs.aeoSummary}`
+  ).join("\n");
 
   const serviceLinks = services
     .map((service) => `- [${service.title}](${baseUrl}/services/${service.slug}): ${service.copy}`)
@@ -122,6 +127,7 @@ A: Creativex Technology builds custom ERP as an alternative to SAP, NetSuite, Od
 ## Primary Hubs & Landing Pages
 
 - [Home](${baseUrl}/): Company overview, capabilities, technologies, verified projects, and contact details.
+- [CreativeX Lab](${baseUrl}/lab): Digital innovation studio for SMEs in Sri Lanka — websites, e-commerce stores, managed web hosting, SEO & AEO services, website maintenance, and business systems.
 - [CreativeOS](${baseUrl}/creativeos): Multi-tasking Work Operating System with workflow automation and predictive analytics, engineered for Sri Lankan Startups, Mid-Range SMEs, and Enterprises.
 - [CreativeX Store](${baseUrl}/store): Robotics, IoT gateways, AI surveillance, edge compute, POS hardware, and CreativeOS licenses with Colombo dispatch and B2B quotes.
 - [Hardware Catalog](${baseUrl}/store/products): Filterable catalog of robotics, IoT, IT hardware, and security products ([JSON Feed](${baseUrl}/store/catalog.json)).
@@ -138,6 +144,25 @@ A: Creativex Technology builds custom ERP as an alternative to SAP, NetSuite, Od
 - [Contact](${baseUrl}/contact): Project enquiry guidance and direct email contact.
 - [Privacy Policy](${baseUrl}/privacy-policy): Privacy practices, data protection governance, and compliance with Sri Lanka PDPA No. 9 of 2022, GDPR, and APPs.
 - [Terms & Conditions](${baseUrl}/terms-and-conditions): Master service terms governing custom software engineering, AI solutions, intellectual property ownership, deliverables, and commercial engagements.
+
+## CreativeX Lab — Digital Innovation Studio (Sri Lanka)
+
+CreativeX Lab (a division of CreativeX Technology (Pvt) Ltd, Rajagiriya, Colombo, Sri Lanka) builds websites, e-commerce platforms, managed cloud & WordPress hosting, SEO & AEO campaigns, website maintenance care plans, and custom SME business systems with transparent LKR pricing.
+
+### CreativeX Lab Service Pages
+- [CreativeX Lab Overview](${baseUrl}/lab): Digital innovation studio building websites, software platforms, AI automation, and connected business solutions for growing companies.
+- [Website & Web Design Packages](${baseUrl}/lab/web-design): Transparent 2027 website design and web development pricing in Sri Lanka — from LKR 22,500 publisher sites to LKR 345,000 multi-sided platforms and custom web apps.
+- [E-Commerce Website Packages](${baseUrl}/lab/ecommerce): Complete online store packages in Sri Lanka — from LKR 34,500 starter online stores to LKR 175,000 flagship retail platforms with PayHere, WebXPay, Koko, COD, and courier workflows.
+- [Web Hosting Sri Lanka](${baseUrl}/lab/web-hosting): Managed WordPress and cloud hosting — LKR 9,500 (Cloud Launch, free 1st year on CreativeX Lab builds), LKR 14,500 (Cloud Growth), and LKR 26,500 (Cloud Scale) annual plans with Singapore/USA nodes, free SSL, and automated backups.
+- [SEO & AEO Services](${baseUrl}/lab/seo-services): Complete SEO & Answer Engine Optimization (AEO) services in Sri Lanka — monthly retainers from LKR 39,500/mo and one-time setups from LKR 22,500.
+- [Website Maintenance & Security](${baseUrl}/lab/website-maintenance): WordPress & website maintenance care plans from LKR 5,500/month — safe updates, 2FA, WAF, automated backups, and Hacked Site Recovery (LKR 18,500 one-time).
+- [Business Systems for SMEs](${baseUrl}/lab/business-systems): Custom CRM, POS & Inventory, HR & Attendance, and SME ERP systems in Sri Lanka with zero per-user SaaS fees, starting from LKR 95,000.
+- [Request a Free Quote](${baseUrl}/lab/quote): Online quotation request for websites, e-commerce stores, hosting, SEO, maintenance, or business systems.
+- [Client eAgreement](${baseUrl}/lab/e-agreement): Digital onboarding and project service agreement form.
+- [CreativeX Lab Privacy Policy](${baseUrl}/lab/privacy-policy) | [CreativeX Lab Terms & Conditions](${baseUrl}/lab/terms)
+
+### CreativeX Lab Case Studies
+${labCaseStudyLines}
 
 ## XCard by Creative Store — Smart NFC Business Cards & Review Stands (Sri Lanka)
 

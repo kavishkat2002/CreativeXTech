@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import { CONTACT_EMAIL, SITE_URL } from "@/lib/seo";
+import { buildLabPageGraph } from "@/lib/lab-seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import { LabLogo } from "@/components/lab/lab-logo";
 
 export const metadata: Metadata = {
@@ -10,6 +12,22 @@ export const metadata: Metadata = {
   description:
     "CreativeX Lab Privacy Policy — how we collect, use, store, process, and protect your personal and business information.",
   alternates: { canonical: `${SITE_URL}/lab/privacy-policy` },
+  openGraph: {
+    title: "Privacy Policy | CreativeX Lab",
+    description:
+      "CreativeX Lab Privacy Policy — how we collect, use, store, process, and protect your personal and business information.",
+    url: `${SITE_URL}/lab/privacy-policy`,
+    type: "website",
+    siteName: "CreativeX Lab",
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "Privacy Policy | CreativeX Lab" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacy Policy | CreativeX Lab",
+    description:
+      "CreativeX Lab Privacy Policy — how we collect, use, store, process, and protect your personal and business information.",
+    images: ["/og.png"],
+  },
 };
 
 const SECTIONS = [
@@ -147,8 +165,21 @@ const SECTIONS = [
 ];
 
 export default function LabPrivacyPolicyPage() {
+  const schema = buildLabPageGraph({
+    path: "/lab/privacy-policy",
+    name: "Privacy Policy | CreativeX Lab",
+    description:
+      "CreativeX Lab Privacy Policy — how we collect, use, store, process, and protect your personal and business information.",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "CreativeX Lab", path: "/lab" },
+      { name: "Privacy Policy", path: "/lab/privacy-policy" },
+    ],
+  });
+
   return (
     <main className="min-h-screen bg-[#FAF9F7] text-[#141413]">
+      <JsonLd id="lab-privacy-schema" data={schema} />
       <header className="sticky top-0 z-40 border-b border-[#E7E5E4] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-[68px] max-w-[960px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-8">
           <LabLogo />

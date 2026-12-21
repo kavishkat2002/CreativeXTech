@@ -20,7 +20,10 @@ import {
 } from "lucide-react";
 
 import { CONTACT_EMAIL, CONTACT_PHONE, SITE_URL } from "@/lib/seo";
+import { buildLabPageGraph } from "@/lib/lab-seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import { LabLogo } from "@/components/lab/lab-logo";
+import { SEO_FAQS } from "@/lib/lab-faqs";
 import { SeoInteractiveClient } from "@/components/lab/seo-interactive-client";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 
@@ -35,6 +38,15 @@ export const metadata: Metadata = {
       "Foundational, technical, content, and authority SEO + AEO built for Sri Lankan companies and online stores — monthly retainers from LKR 39,500/mo and one-time setups from LKR 22,500.",
     url: `${SITE_URL}/lab/seo-services`,
     type: "website",
+    siteName: "CreativeX Lab",
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "SEO & AEO Services in Sri Lanka — CreativeX Lab" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SEO & AEO Services in Sri Lanka — 2027 Search & AI Ranking Packages | CreativeX Lab",
+    description:
+      "Foundational, technical, content, and authority SEO + AEO built for Sri Lankan companies and online stores — monthly retainers from LKR 39,500/mo and one-time setups from LKR 22,500.",
+    images: ["/og.png"],
   },
 };
 
@@ -110,8 +122,29 @@ export default function LabSeoServicesPage() {
     "Hello CreativeX Lab,\nWe would love a free SEO & AEO visibility audit and package recommendation for our website."
   )}`;
 
+  const schema = buildLabPageGraph({
+    path: "/lab/seo-services",
+    name: "SEO & AEO Services in Sri Lanka — 2027 Search & AI Ranking Packages | CreativeX Lab",
+    description:
+      "Complete SEO & AEO (Answer Engine Optimization) services in Sri Lanka by CreativeX Lab — rank on Google Page 1, Google Maps, and AI Answer Engines with transparent mid-scale LKR pricing.",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "CreativeX Lab", path: "/lab" },
+      { name: "SEO & AEO Services", path: "/lab/seo-services" },
+    ],
+    service: {
+      path: "/lab/seo-services",
+      name: "SEO & AEO Services",
+      serviceType: "Search Engine Optimization & Answer Engine Optimization",
+      description:
+        "Complete SEO & AEO (Answer Engine Optimization) services in Sri Lanka by CreativeX Lab — rank on Google Page 1, Google Maps, and AI Answer Engines with transparent mid-scale LKR pricing.",
+    },
+    faqs: SEO_FAQS,
+  });
+
   return (
     <main className="min-h-screen bg-white text-[#141413]">
+      <JsonLd id="lab-seo-services-schema" data={schema} />
       {/* Sticky CreativeX Lab Header */}
       <header className="sticky top-0 z-40 border-b border-[#E7E5E4] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-8">

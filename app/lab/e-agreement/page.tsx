@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import { SITE_URL } from "@/lib/seo";
+import { buildLabPageGraph } from "@/lib/lab-seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import { EAgreementClient } from "@/components/lab/e-agreement-client";
 import { LabLogo } from "@/components/lab/lab-logo";
 
@@ -11,11 +13,40 @@ export const metadata: Metadata = {
   description:
     "Review and digitally execute your CreativeX Lab project service agreement online.",
   alternates: { canonical: `${SITE_URL}/lab/e-agreement` },
+  openGraph: {
+    title: "Client eAgreement Form | CreativeX Lab",
+    description:
+      "Review and digitally execute your CreativeX Lab project service agreement online.",
+    url: `${SITE_URL}/lab/e-agreement`,
+    type: "website",
+    siteName: "CreativeX Lab",
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "Client eAgreement Form | CreativeX Lab" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Client eAgreement Form | CreativeX Lab",
+    description:
+      "Review and digitally execute your CreativeX Lab project service agreement online.",
+    images: ["/og.png"],
+  },
 };
 
 export default function LabEAgreementPage() {
+  const schema = buildLabPageGraph({
+    path: "/lab/e-agreement",
+    name: "Client eAgreement Form | CreativeX Lab",
+    description:
+      "Review and digitally execute your CreativeX Lab project service agreement online.",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "CreativeX Lab", path: "/lab" },
+      { name: "Client eAgreement", path: "/lab/e-agreement" },
+    ],
+  });
+
   return (
     <main className="min-h-screen bg-[#FAF9F7] text-[#141413]">
+      <JsonLd id="lab-e-agreement-schema" data={schema} />
       <header className="sticky top-0 z-40 border-b border-[#E7E5E4] bg-white/95 backdrop-blur-sm print:hidden">
         <div className="mx-auto flex h-[68px] max-w-[1000px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-8">
           <LabLogo />

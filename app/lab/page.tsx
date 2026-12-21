@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 
 import { SITE_URL } from "@/lib/seo";
+import { buildLabHubGraph } from "@/lib/lab-seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import { LabLogo } from "@/components/lab/lab-logo";
 
 export const metadata: Metadata = {
@@ -33,6 +35,15 @@ export const metadata: Metadata = {
       "Websites, software platforms, AI automation and connected business solutions for growing companies.",
     url: `${SITE_URL}/lab`,
     type: "website",
+    siteName: "CreativeX Lab",
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "CreativeX Lab — Digital Innovation Studio, Sri Lanka" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CreativeX Lab — Digital Innovation Studio, Sri Lanka",
+    description:
+      "Websites, software platforms, AI automation and connected business solutions for growing companies.",
+    images: ["/og.png"],
   },
 };
 
@@ -117,6 +128,7 @@ const SECONDARY_WORK = [
 export default function LabPage() {
   return (
     <main className="min-h-screen bg-white text-[#141413]">
+      <JsonLd id="lab-hub-schema" data={buildLabHubGraph()} />
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-[#E7E5E4] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-8">
@@ -154,6 +166,8 @@ export default function LabPage() {
           <img
             src="/images/ems-hq-building.jpg"
             alt=""
+            decoding="async"
+            fetchPriority="low"
             className="h-full w-full object-cover grayscale opacity-35"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#FAF9F7] via-[#FAF9F7]/60 to-transparent" />
@@ -596,6 +610,8 @@ export default function LabPage() {
                 alt="Lakshan Perera, Operations Manager"
                 width={44}
                 height={44}
+                loading="lazy"
+                decoding="async"
                 className="size-11 shrink-0 rounded-full border border-[#E7E5E4] object-cover object-top"
               />
               <span>

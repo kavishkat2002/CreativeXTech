@@ -14,7 +14,10 @@ import {
 } from "lucide-react";
 
 import { CONTACT_EMAIL, CONTACT_PHONE, SITE_URL } from "@/lib/seo";
+import { buildLabPageGraph } from "@/lib/lab-seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import { LabLogo } from "@/components/lab/lab-logo";
+import { MAINTENANCE_FAQS } from "@/lib/lab-faqs";
 import { MaintenanceInteractiveClient } from "@/components/lab/maintenance-interactive-client";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 
@@ -29,6 +32,15 @@ export const metadata: Metadata = {
       "Keep your website fast, secure, and online with CreativeX Lab care plans from LKR 5,500/month.",
     url: `${SITE_URL}/lab/website-maintenance`,
     type: "website",
+    siteName: "CreativeX Lab",
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "Website Maintenance & Security in Sri Lanka — CreativeX Lab" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Website Maintenance & Security in Sri Lanka — 2027 Care Plans | CreativeX Lab",
+    description:
+      "Keep your website fast, secure, and online with CreativeX Lab care plans from LKR 5,500/month.",
+    images: ["/og.png"],
   },
 };
 
@@ -45,8 +57,29 @@ export default function LabWebsiteMaintenancePage() {
     "Hello CreativeX Lab,\nI'd like a free website health & security audit."
   )}`;
 
+  const schema = buildLabPageGraph({
+    path: "/lab/website-maintenance",
+    name: "Website Maintenance & Security in Sri Lanka — 2027 Care Plans | CreativeX Lab",
+    description:
+      "WordPress & website maintenance in Sri Lanka by CreativeX Lab — updates, security hardening, 2FA, WAF, backups, and edits from LKR 5,500/month.",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "CreativeX Lab", path: "/lab" },
+      { name: "Website Maintenance", path: "/lab/website-maintenance" },
+    ],
+    service: {
+      path: "/lab/website-maintenance",
+      name: "Website Maintenance & Security",
+      serviceType: "Website Maintenance & Security Hardening",
+      description:
+        "WordPress & website maintenance in Sri Lanka by CreativeX Lab — updates, security hardening, 2FA, WAF, backups, and edits from LKR 5,500/month.",
+    },
+    faqs: MAINTENANCE_FAQS,
+  });
+
   return (
     <main className="min-h-screen bg-white text-[#141413]">
+      <JsonLd id="lab-maintenance-schema" data={schema} />
       <header className="sticky top-0 z-40 border-b border-[#E7E5E4] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">

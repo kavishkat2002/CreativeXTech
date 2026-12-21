@@ -19,6 +19,9 @@ import {
 } from "lucide-react";
 
 import { CONTACT_EMAIL, CONTACT_PHONE, SITE_URL } from "@/lib/seo";
+import { buildLabPageGraph } from "@/lib/lab-seo";
+import { JsonLd } from "@/components/seo/json-ld";
+import { HOSTING_FAQS } from "@/lib/lab-faqs";
 import { HostingFaqClient } from "@/components/lab/hosting-faq-client";
 import { LabLogo } from "@/components/lab/lab-logo";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
@@ -34,6 +37,15 @@ export const metadata: Metadata = {
       "Fast, secure managed web hosting for Sri Lankan businesses — free 1st-year hosting on CreativeX Lab builds, Singapore & USA cloud servers, free SSL, and 24/7 after-sales support.",
     url: `${SITE_URL}/lab/web-hosting`,
     type: "website",
+    siteName: "CreativeX Lab",
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "Web Hosting Sri Lanka — CreativeX Lab" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Web Hosting Sri Lanka — 2027 Managed Cloud & WordPress Hosting | CreativeX Lab",
+    description:
+      "Fast, secure managed web hosting for Sri Lankan businesses — free 1st-year hosting on CreativeX Lab builds, Singapore & USA cloud servers, free SSL, and 24/7 after-sales support.",
+    images: ["/og.png"],
   },
 };
 
@@ -173,8 +185,29 @@ export default function LabWebHostingPage() {
     "Hello CreativeX Lab,\nI'd like to inquire about your Web Hosting Sri Lanka plans (LKR 9,500 / 14,500 / 26,500)."
   )}`;
 
+  const schema = buildLabPageGraph({
+    path: "/lab/web-hosting",
+    name: "Web Hosting Sri Lanka — 2027 Managed Cloud & WordPress Hosting | CreativeX Lab",
+    description:
+      "Managed WordPress and cloud web hosting in Sri Lanka by CreativeX Lab — LKR 9,500, LKR 14,500, and LKR 26,500 annual plans with Singapore/USA nodes, free SSL, NVMe storage, and automated backups.",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "CreativeX Lab", path: "/lab" },
+      { name: "Web Hosting Sri Lanka", path: "/lab/web-hosting" },
+    ],
+    service: {
+      path: "/lab/web-hosting",
+      name: "Managed Cloud & WordPress Web Hosting",
+      serviceType: "Web Hosting",
+      description:
+        "Managed WordPress and cloud web hosting in Sri Lanka by CreativeX Lab — LKR 9,500, LKR 14,500, and LKR 26,500 annual plans with Singapore/USA nodes, free SSL, NVMe storage, and automated backups.",
+    },
+    faqs: HOSTING_FAQS,
+  });
+
   return (
     <main className="min-h-screen bg-white text-[#141413]">
+      <JsonLd id="lab-web-hosting-schema" data={schema} />
       {/* Sticky CreativeX Lab Header */}
       <header className="sticky top-0 z-40 border-b border-[#E7E5E4] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-8">

@@ -9,7 +9,7 @@ export interface EcommerceFaqItem {
   answer: string;
 }
 
-const ECOMMERCE_FAQS: EcommerceFaqItem[] = [
+export const ECOMMERCE_FAQS: EcommerceFaqItem[] = [
   {
     id: "q1",
     question: "Q1: Can I manage products, inventory, and orders myself?",
@@ -83,11 +83,12 @@ export function EcommerceFaqClient() {
               </span>
             </button>
 
-            {isOpen && (
-              <div className="border-t border-[#F4F3F1] px-5 pt-3.5 pb-5 text-[13.5px] leading-relaxed text-[#57534E] sm:px-6">
-                {item.answer}
-              </div>
-            )}
+            <div
+              hidden={!isOpen}
+              className="border-t border-[#F4F3F1] px-5 pt-3.5 pb-5 text-[13.5px] leading-relaxed text-[#57534E] sm:px-6"
+            >
+              {item.answer}
+            </div>
           </div>
         );
       })}

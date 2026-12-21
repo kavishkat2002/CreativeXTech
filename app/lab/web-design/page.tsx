@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 
 import { CONTACT_EMAIL, CONTACT_PHONE, SITE_URL } from "@/lib/seo";
+import { buildLabPageGraph } from "@/lib/lab-seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import { LabLogo } from "@/components/lab/lab-logo";
 import { WebDesignPackagesClient } from "@/components/lab/web-design-packages-client";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
@@ -31,6 +33,15 @@ export const metadata: Metadata = {
       "Compare upfront 2027 web design packages in Sri Lanka across business sites, e-commerce, marketplaces, directories, academies, and bespoke web apps.",
     url: `${SITE_URL}/lab/web-design`,
     type: "website",
+    siteName: "CreativeX Lab",
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "Website & Web Design Packages in Sri Lanka — CreativeX Lab" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Website & Web Design Packages in Sri Lanka — 2027 Price Guide | CreativeX Lab",
+    description:
+      "Compare upfront 2027 web design packages in Sri Lanka across business sites, e-commerce, marketplaces, directories, academies, and bespoke web apps.",
+    images: ["/og.png"],
   },
 };
 
@@ -63,8 +74,28 @@ export default function LabWebDesignPricingPage() {
     "Hello CreativeX Lab,\nWe have a fixed target budget for a website project and would love to discuss what scope fits best."
   )}`;
 
+  const schema = buildLabPageGraph({
+    path: "/lab/web-design",
+    name: "Website & Web Design Packages in Sri Lanka — 2027 Price Guide | CreativeX Lab",
+    description:
+      "Transparent 2027 website design and web development pricing in Sri Lanka by CreativeX Lab — from LKR 22,500 publisher sites to LKR 345,000 multi-sided platforms and custom web apps.",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "CreativeX Lab", path: "/lab" },
+      { name: "Web Design Packages", path: "/lab/web-design" },
+    ],
+    service: {
+      path: "/lab/web-design",
+      name: "Website Design & Development",
+      serviceType: "Web Design & Web Development",
+      description:
+        "Transparent 2027 website design and web development pricing in Sri Lanka by CreativeX Lab — from LKR 22,500 publisher sites to LKR 345,000 multi-sided platforms and custom web apps.",
+    },
+  });
+
   return (
     <main className="min-h-screen bg-white text-[#141413]">
+      <JsonLd id="lab-web-design-schema" data={schema} />
       {/* Sticky CreativeX Lab Header */}
       <header className="sticky top-0 z-40 border-b border-[#E7E5E4] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-8">

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { getArticles } from "@/lib/articles";
 import { getJobs } from "@/lib/careers";
+import { LAB_CASE_STUDIES } from "@/lib/lab-case-studies";
 import { getProjects, isExplicitlyHiddenProject } from "@/lib/projects";
 import { getServices } from "@/lib/services";
 import { STORE_PRODUCTS } from "@/lib/store/catalog";
@@ -34,6 +35,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/careers", date: CORE_LAST_MODIFIED },
     { path: "/careers/talent-pool", date: CORE_LAST_MODIFIED },
     { path: "/contact", date: CORE_LAST_MODIFIED },
+    { path: "/lab", date: CORE_LAST_MODIFIED },
+    { path: "/lab/web-design", date: CORE_LAST_MODIFIED },
+    { path: "/lab/ecommerce", date: CORE_LAST_MODIFIED },
+    { path: "/lab/web-hosting", date: CORE_LAST_MODIFIED },
+    { path: "/lab/seo-services", date: CORE_LAST_MODIFIED },
+    { path: "/lab/website-maintenance", date: CORE_LAST_MODIFIED },
+    { path: "/lab/business-systems", date: CORE_LAST_MODIFIED },
+    { path: "/lab/quote", date: CORE_LAST_MODIFIED },
+    { path: "/lab/e-agreement", date: CORE_LAST_MODIFIED },
+    { path: "/lab/privacy-policy", date: new Date("2026-09-01T00:00:00.000Z") },
+    { path: "/lab/terms", date: new Date("2026-09-01T00:00:00.000Z") },
     { path: "/privacy-policy", date: new Date("2026-09-01T00:00:00.000Z") },
     { path: "/terms-and-conditions", date: new Date("2026-09-01T00:00:00.000Z") },
   ];
@@ -57,11 +69,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   };
 
-  const highPriorityRoutes = new Set(["/", "/store", "/xcard"]);
+  const highPriorityRoutes = new Set(["/", "/store", "/xcard", "/lab"]);
   const enterpriseStoreRoutes = new Set([
     "/xcard/teams",
     "/xcard/custom-solutions",
     "/store/products",
+    "/lab/web-design",
+    "/lab/ecommerce",
+    "/lab/web-hosting",
+    "/lab/seo-services",
+    "/lab/website-maintenance",
+    "/lab/business-systems",
   ]);
 
   for (const { path, date } of corePaths) {
@@ -78,6 +96,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     addEntry(`${SITE_URL}/store/products/${product.slug}`, CORE_LAST_MODIFIED, {
       changeFrequency: "weekly",
       priority: 0.8,
+    });
+  }
+
+  for (const caseStudy of LAB_CASE_STUDIES) {
+    addEntry(`${SITE_URL}/lab/case-studies/${caseStudy.slug}`, CORE_LAST_MODIFIED, {
+      changeFrequency: "monthly",
+      priority: 0.75,
     });
   }
 

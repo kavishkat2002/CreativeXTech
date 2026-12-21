@@ -434,11 +434,12 @@ export function BusinessSystemsClient() {
                       {open ? <Minus className="size-3.5" strokeWidth={2.4} /> : <Plus className="size-3.5" strokeWidth={2.4} />}
                     </span>
                   </button>
-                  {open && (
-                    <div className="border-t border-[#F4F3F1] px-5 pt-3.5 pb-5 text-[13.5px] leading-relaxed text-[#57534E] sm:px-6">
-                      {f.a}
-                    </div>
-                  )}
+                  <div
+                    hidden={!open}
+                    className="border-t border-[#F4F3F1] px-5 pt-3.5 pb-5 text-[13.5px] leading-relaxed text-[#57534E] sm:px-6"
+                  >
+                    {f.a}
+                  </div>
                 </div>
               );
             })}
