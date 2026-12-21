@@ -6,13 +6,13 @@ import {
   Check,
   FileText,
   Heart,
-  MessageCircle,
   Minus,
   Plus,
   ShieldCheck,
   ShoppingCart,
   Truck,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 import { CONTACT_PHONE } from "@/lib/seo";
 import { formatStorePrice } from "@/lib/store/currency";
 import type { StoreCategory, StoreProduct } from "@/lib/store/types";
@@ -225,7 +225,7 @@ export function ProductDetailClient({
                 rel="noopener noreferrer"
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[#D6D3D1] bg-white px-4 text-xs font-semibold text-[#141413] transition-colors hover:border-[#15803D] hover:text-[#15803D]"
               >
-                <MessageCircle className="size-4 text-[#16A34A]" />
+                <WhatsAppIcon className="size-4 text-[#25D366]" />
                 Order via WhatsApp
               </a>
               <Link

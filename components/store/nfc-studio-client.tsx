@@ -7,7 +7,6 @@ import {
   Check,
   CreditCard,
   Leaf,
-  MessageCircle,
   QrCode,
   RefreshCw,
   ShoppingCart,
@@ -16,6 +15,7 @@ import {
   Star,
   Users,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 import { CONTACT_PHONE } from "@/lib/seo";
 import { getProductById, getProductsByCategory } from "@/lib/store/catalog";
 import { formatStorePrice } from "@/lib/store/currency";
@@ -251,7 +251,7 @@ export function NfcStudioClient() {
                     rel="noopener noreferrer"
                     className="inline-flex h-11 items-center gap-2 rounded-full border border-[#D6D3D1] bg-white px-5 text-xs font-semibold text-[#141413] transition-colors hover:border-[#15803D] hover:text-[#15803D]"
                   >
-                    <MessageCircle className="size-4 text-[#16A34A]" />
+                    <WhatsAppIcon className="size-4 text-[#25D366]" />
                     Send Design via WhatsApp
                   </a>
                 </div>

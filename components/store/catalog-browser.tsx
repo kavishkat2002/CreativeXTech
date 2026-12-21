@@ -1,15 +1,15 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Filter, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
 import {
   getAllBrands,
+  getAllProducts,
   getCategoryBySlug,
   searchAndFilterProducts,
   STORE_CATEGORIES,
-  STORE_PRODUCTS,
   type CatalogSort,
 } from "@/lib/store/catalog";
 import { ProductCard } from "./product-card";
@@ -46,21 +46,35 @@ export function CatalogBrowser({
   const [sort, setSort] = useState<CatalogSort>(initialSort);
   const [inStockOnly, setInStockOnly] = useState(initialInStockOnly);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [catalogTick, setCatalogTick] = useState(0);
 
-  const brands = useMemo(() => getAllBrands(), []);
+  useEffect(() => {
+    setCatalogTick(1);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "cx_admin_store_products_v1") {
+        setCatalogTick((t) => t + 1);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  const brands = useMemo(() => {
+    void catalogTick;
+    return getAllBrands();
+  }, [catalogTick]);
 
   const visibleCategories = useMemo(
     () => STORE_CATEGORIES.filter((cat) => cat.slug !== "nfc-business-cards"),
     []
   );
 
-  const visibleStoreProducts = useMemo(
-    () =>
-      STORE_PRODUCTS.filter(
-        (product) => product.categorySlug !== "nfc-business-cards"
-      ),
-    []
-  );
+  const visibleStoreProducts = useMemo(() => {
+    void catalogTick;
+    return getAllProducts().filter(
+      (product) => product.categorySlug !== "nfc-business-cards"
+    );
+  }, [catalogTick]);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};

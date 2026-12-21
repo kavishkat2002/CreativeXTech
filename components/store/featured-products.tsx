@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getFeaturedProducts } from "@/lib/store/catalog";
@@ -17,6 +17,21 @@ const FILTER_TABS: Array<{ id: FeaturedFilterGroup; label: string }> = [
 
 export function FeaturedProducts() {
   const [activeGroup, setActiveGroup] = useState<FeaturedFilterGroup>("all");
+  const [catalogTick, setCatalogTick] = useState(0);
+
+  useEffect(() => {
+    setCatalogTick(1);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "cx_admin_store_products_v1") {
+        setCatalogTick((t) => t + 1);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  // Re-read live admin-updated products on client mount / storage update
+  void catalogTick;
   const products = getFeaturedProducts(activeGroup);
 
   return (

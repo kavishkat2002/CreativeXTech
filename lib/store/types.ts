@@ -49,6 +49,7 @@ export interface StoreProduct {
   cardSubtitle?: string;
   collectionHighlights?: string[];
   gallery: string[];
+  videoUrl?: string;
   featured: boolean;
 }
 

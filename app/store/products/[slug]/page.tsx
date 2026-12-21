@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { ProductDetailClient } from "@/components/store/product-detail-client";
+import { ClientProductResolver } from "@/components/store/client-product-resolver";
 import {
   buildBreadcrumbJsonLd,
   canonicalUrl,
@@ -61,7 +62,7 @@ export default async function ProductDetailPage({
   const { slug } = await params;
   const product = getProductBySlug(slug);
   if (!product) {
-    notFound();
+    return <ClientProductResolver slug={slug} />;
   }
   if (product.categorySlug === "nfc-business-cards") {
     redirect(

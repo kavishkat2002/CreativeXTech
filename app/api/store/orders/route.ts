@@ -24,6 +24,7 @@ const orderRequestSchema = z.object({
   city: z.string().trim().min(2),
   district: z.string().trim().min(2),
   paymentMethod: z.enum(["cod", "bank_transfer", "corporate_po"]),
+  deliveryMethod: z.enum(["standard", "fast"]).default("standard"),
   currency: z.enum(["LKR", "USD"]).default("LKR"),
   notes: z.string().trim().max(1000).optional(),
   items: z.array(orderItemSchema).min(1).max(50),
@@ -84,10 +85,12 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const totalLkr = resolvedItems.reduce(
+    const subtotalLkr = resolvedItems.reduce(
       (sum, item) => sum + item.lineTotalLkr,
       0
     );
+    const deliveryFeeLkr = data.deliveryMethod === "fast" ? 700 : 400;
+    const totalLkr = subtotalLkr + deliveryFeeLkr;
     const orderRef = generateOrderRef();
 
     // Non-blocking persistence attempt (Phase 3 will add dedicated store_orders table)

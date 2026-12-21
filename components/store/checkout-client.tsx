@@ -9,14 +9,15 @@ import {
   CheckCircle2,
   FileText,
   Loader2,
-  MessageCircle,
   ShoppingBag,
   Truck,
 } from "lucide-react";
 import { toast } from "sonner";
+import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 import { CONTACT_PHONE } from "@/lib/seo";
 import { getProductBySlug } from "@/lib/store/catalog";
 import { formatStorePrice } from "@/lib/store/currency";
+import { isXCardProduct, recordCheckoutOrder } from "@/lib/store/admin-store";
 import type { CheckoutMode, PaymentMethod } from "@/lib/store/types";
 import { useStore } from "./store-provider";
 
@@ -102,6 +103,9 @@ export function CheckoutClient({
   } = useStore();
 
   const [submitting, setSubmitting] = useState(false);
+  const [deliveryMethod, setDeliveryMethod] = useState<"standard" | "fast">(
+    "standard"
+  );
   const [orderSuccess, setOrderSuccess] = useState<OrderSuccessState | null>(
     null
   );
@@ -170,6 +174,9 @@ export function CheckoutClient({
     [effectiveItems, subtotalLkr]
   );
 
+  const deliveryFeeLkr = deliveryMethod === "fast" ? 700 : 400;
+  const finalTotalLkr = effectiveTotalLkr + deliveryFeeLkr;
+
   const onSubmit = async (values: CheckoutFormValues) => {
     if (effectiveItems.length === 0) {
       toast.error("Your cart is empty.");
@@ -184,6 +191,7 @@ export function CheckoutClient({
         body: JSON.stringify({
           ...values,
           currency,
+          deliveryMethod,
           items: effectiveItems.map((entry) => ({
             productId: entry.product.id,
             quantity: entry.quantity,
@@ -203,11 +211,46 @@ export function CheckoutClient({
         return;
       }
 
+      const hasXCardItem = effectiveItems.some((entry) =>
+        isXCardProduct(entry.product)
+      );
+      recordCheckoutOrder({
+        orderRef: data.orderRef,
+        channel: hasXCardItem ? "xcard" : "store",
+        mode: values.mode,
+        status: "pending",
+        fullName: values.fullName,
+        email: values.email,
+        phone: values.phone,
+        companyName: values.companyName,
+        address: values.address,
+        city: values.city,
+        district: values.district,
+        paymentMethod: values.paymentMethod,
+        currency,
+        totalLkr: data.totalLkr ?? finalTotalLkr,
+        notes: [
+          `Delivery: ${deliveryMethod === "fast" ? "Fast (LKR 700)" : "Standard (LKR 400)"}`,
+          values.notes?.trim() || "",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        items: effectiveItems.map((entry) => ({
+          productId: entry.product.id,
+          sku: entry.product.sku,
+          name: entry.product.name,
+          unitPriceLkr: entry.product.priceLkr,
+          quantity: entry.quantity,
+          lineTotalLkr: entry.product.priceLkr * entry.quantity,
+          options: entry.options,
+        })),
+      });
+
       setOrderSuccess({
         orderRef: data.orderRef,
         mode: values.mode,
         paymentMethod: values.paymentMethod,
-        totalLkr: data.totalLkr ?? effectiveTotalLkr,
+        totalLkr: data.totalLkr ?? finalTotalLkr,
         itemsSummary: effectiveItems.map((entry) => ({
           name: entry.product.name,
           sku: entry.product.sku,
@@ -293,7 +336,7 @@ export function CheckoutClient({
               rel="noopener noreferrer"
               className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#16A34A] px-6 text-xs font-semibold text-white transition-colors hover:bg-[#15803D]"
             >
-              <MessageCircle className="size-4" />
+              <WhatsAppIcon className="size-4" />
               Confirm via WhatsApp
             </a>
             <Link
@@ -547,6 +590,83 @@ export function CheckoutClient({
               </div>
             </div>
 
+            {/* Delivery Method */}
+            <div className="rounded-2xl border border-[#E7E5E4] bg-white p-6">
+              <h2 className="text-base font-bold text-[#141413]">
+                Delivery Method
+              </h2>
+              <div className="mt-4 grid grid-cols-1 overflow-hidden rounded-xl border border-[#E7E5E4] sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => setDeliveryMethod("standard")}
+                  className={`flex items-start gap-3.5 p-4 text-left transition-colors sm:border-r sm:border-[#E7E5E4] ${
+                    deliveryMethod === "standard"
+                      ? "bg-[#FFF2EB] ring-1 ring-[#EA580C] ring-inset"
+                      : "bg-[#FAF9F7] hover:bg-white"
+                  }`}
+                >
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#EA580C] shadow-xs">
+                    <Truck className="size-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-[#141413]">
+                        Standard
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs font-medium text-[#44403C]">
+                      5–10 Business Days
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[#78716C]">
+                      (Production within 5 Business Days)
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setDeliveryMethod("fast")}
+                  className={`flex items-start gap-3.5 border-t border-[#E7E5E4] p-4 text-left transition-colors sm:border-t-0 ${
+                    deliveryMethod === "fast"
+                      ? "bg-[#FFF2EB] ring-1 ring-[#EA580C] ring-inset"
+                      : "bg-[#FAF9F7] hover:bg-white"
+                  }`}
+                >
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#EA580C] shadow-xs">
+                    <Truck className="size-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-[#141413]">
+                        Fast
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs font-medium text-[#44403C]">
+                      3–6 Business Days
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[#78716C]">
+                      (Production within 3 Business Days)
+                    </p>
+                  </div>
+                </button>
+              </div>
+
+              <div className="mt-3 space-y-1 text-[11px] leading-relaxed text-[#78716C] italic">
+                <p>
+                  *Delivery times are estimates and may vary due to factors
+                  beyond our control.
+                </p>
+                <p>
+                  All delivery times are in{" "}
+                  <strong className="font-semibold text-[#57534E] not-italic">
+                    business days
+                  </strong>{" "}
+                  and exclude weekends, public holidays, and mercantile holidays
+                  observed in Sri Lanka.
+                </p>
+              </div>
+            </div>
+
             {/* Payment Method */}
             <div className="rounded-2xl border border-[#E7E5E4] bg-white p-6">
               <h2 className="text-base font-bold text-[#141413]">
@@ -679,13 +799,29 @@ export function CheckoutClient({
                 )}
               </ul>
 
-              <div className="mt-4 flex items-baseline justify-between border-t border-[#E7E5E4] pt-4">
-                <span className="text-sm font-semibold text-[#141413]">
-                  Estimated Total
-                </span>
-                <span className="text-xl font-bold text-[#141413]">
-                  {formatStorePrice(effectiveTotalLkr, currency)}
-                </span>
+              <div className="mt-4 space-y-2 border-t border-[#E7E5E4] pt-4 text-xs">
+                <div className="flex items-center justify-between text-[#57534E]">
+                  <span>Subtotal</span>
+                  <span className="font-semibold text-[#141413]">
+                    {formatStorePrice(effectiveTotalLkr, currency)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[#57534E]">
+                  <span>
+                    Delivery ({deliveryMethod === "fast" ? "Fast" : "Standard"})
+                  </span>
+                  <span className="font-semibold text-[#141413]">
+                    {formatStorePrice(deliveryFeeLkr, currency)}
+                  </span>
+                </div>
+                <div className="flex items-baseline justify-between border-t border-[#E7E5E4] pt-3">
+                  <span className="text-sm font-semibold text-[#141413]">
+                    Final Total
+                  </span>
+                  <span className="text-xl font-bold text-[#141413]">
+                    {formatStorePrice(finalTotalLkr, currency)}
+                  </span>
+                </div>
               </div>
 
               <button

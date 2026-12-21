@@ -966,25 +966,39 @@ export const STORE_PRODUCTS: StoreProduct[] = [
 ];
 
 export function getAllProducts(): StoreProduct[] {
+  if (typeof window !== "undefined") {
+    try {
+      const raw = window.localStorage.getItem("cx_admin_store_products_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed as StoreProduct[];
+        }
+      }
+    } catch {
+      // ignore invalid storage
+    }
+  }
   return STORE_PRODUCTS;
 }
 
 export function getFeaturedProducts(
   group: FeaturedFilterGroup = "all"
 ): StoreProduct[] {
-  const featured = STORE_PRODUCTS.filter(
+  const all = getAllProducts();
+  const featured = all.filter(
     (p) => p.featured && p.categorySlug !== "nfc-business-cards"
   );
   if (group === "all") return featured;
-  return STORE_PRODUCTS.filter((p) => p.featuredGroup === group);
+  return all.filter((p) => p.featuredGroup === group);
 }
 
 export function getProductBySlug(slug: string): StoreProduct | undefined {
-  return STORE_PRODUCTS.find((p) => p.slug === slug);
+  return getAllProducts().find((p) => p.slug === slug);
 }
 
 export function getProductById(id: string): StoreProduct | undefined {
-  return STORE_PRODUCTS.find((p) => p.id === id);
+  return getAllProducts().find((p) => p.id === id);
 }
 
 export function getCategoryBySlug(slug: string): StoreCategory | undefined {
@@ -992,15 +1006,15 @@ export function getCategoryBySlug(slug: string): StoreCategory | undefined {
 }
 
 export function getProductsByCategory(categorySlug: string): StoreProduct[] {
-  return STORE_PRODUCTS.filter((p) => p.categorySlug === categorySlug);
+  return getAllProducts().filter((p) => p.categorySlug === categorySlug);
 }
 
 export function getAllBrands(): string[] {
   return Array.from(
     new Set(
-      STORE_PRODUCTS.filter(
-        (p) => p.categorySlug !== "nfc-business-cards"
-      ).map((p) => p.brand)
+      getAllProducts()
+        .filter((p) => p.categorySlug !== "nfc-business-cards")
+        .map((p) => p.brand)
     )
   ).sort();
 }
@@ -1009,16 +1023,17 @@ export function getRelatedProducts(
   product: StoreProduct,
   limit = 4
 ): StoreProduct[] {
-  const sameCategory = STORE_PRODUCTS.filter(
+  const all = getAllProducts();
+  const sameCategory = all.filter(
     (p) => p.id !== product.id && p.categorySlug === product.categorySlug
   );
-  const sameGroup = STORE_PRODUCTS.filter(
+  const sameGroup = all.filter(
     (p) =>
       p.id !== product.id &&
       p.categorySlug !== product.categorySlug &&
       p.featuredGroup === product.featuredGroup
   );
-  const fallback = STORE_PRODUCTS.filter(
+  const fallback = all.filter(
     (p) =>
       p.id !== product.id &&
       p.categorySlug !== product.categorySlug &&
@@ -1047,7 +1062,7 @@ export function searchAndFilterProducts(
   const brand = (params.brand ?? "").trim();
   const badge = (params.badge ?? "").trim().toLowerCase();
 
-  const filtered = STORE_PRODUCTS.filter((product) => {
+  const filtered = getAllProducts().filter((product) => {
     if (!params.includeNfc && product.categorySlug === "nfc-business-cards") {
       return false;
     }

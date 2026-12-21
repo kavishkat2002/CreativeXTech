@@ -254,10 +254,23 @@ export function XCardLandingClient() {
     toast.info("Custom design removed");
   };
 
-  const nfcProducts = useMemo(
-    () => getProductsByCategory("nfc-business-cards"),
-    []
-  );
+  const [catalogTick, setCatalogTick] = useState(0);
+
+  useEffect(() => {
+    setCatalogTick(1);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "cx_admin_store_products_v1") {
+        setCatalogTick((t) => t + 1);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  const nfcProducts = useMemo(() => {
+    void catalogTick;
+    return getProductsByCategory("nfc-business-cards");
+  }, [catalogTick]);
 
   useEffect(() => {
     const slug = new URLSearchParams(window.location.search).get("card");
