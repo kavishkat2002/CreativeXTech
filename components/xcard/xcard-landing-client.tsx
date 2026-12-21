@@ -338,8 +338,9 @@ export function XCardLandingClient() {
               <div className="mt-7 flex flex-wrap items-center gap-3.5">
                 <a
                   href="#customize"
+                  onClick={() => setStudioMode("card")}
                   style={{ color: "#FFFFFF" }}
-                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#EA580C] px-7 text-sm font-semibold !text-white transition-all hover:-translate-y-0.5 hover:bg-[#C2410C]"
+                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#EA580C] px-7 text-sm font-semibold !text-white transition-all hover:-translate-y-0.5 hover:bg-[#C2410C] focus-visible:ring-2 focus-visible:ring-[#EA580C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808] focus-visible:outline-none"
                 >
                   <span>Get Your XCard</span>
                   <ArrowRight className="size-4 text-white" />
@@ -347,45 +348,75 @@ export function XCardLandingClient() {
                 <a
                   href="#how-it-works"
                   style={{ color: "#FFFFFF" }}
-                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-6 text-sm font-semibold !text-white transition-all hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/[0.08]"
+                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-6 text-sm font-semibold !text-white transition-all hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/[0.08] focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808] focus-visible:outline-none"
                 >
                   <PlayCircle className="size-4 text-[#EA580C]" />
                   <span>See How It Works</span>
                 </a>
               </div>
 
-              {/* 3 Clean Feature Highlights with Vertical Dividers */}
-              <div className="mt-10 grid max-w-md grid-cols-3 divide-x divide-white/10">
-                <div className="flex flex-col items-center pr-3 text-center">
-                  <div className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-[#141414] text-[#EA580C]">
+              {/* Subtle Quick-Jump Strip */}
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#A8A29E]">
+                <a
+                  href="#customize"
+                  onClick={() => setStudioMode("stand")}
+                  className="inline-flex items-center gap-1 transition-colors hover:text-[#EA580C]"
+                >
+                  <span>Customize NFC Stand</span>
+                  <ArrowRight className="size-3" />
+                </a>
+                <span aria-hidden="true" className="text-white/20">&middot;</span>
+                <a
+                  href="#lineup"
+                  className="inline-flex items-center gap-1 transition-colors hover:text-[#EA580C]"
+                >
+                  <span>View All Products</span>
+                  <ArrowRight className="size-3" />
+                </a>
+              </div>
+
+              {/* 3 Clean Interactive Feature Highlights with Vertical Dividers */}
+              <div className="mt-8 grid max-w-md grid-cols-3 divide-x divide-white/10">
+                <a
+                  href="#how-it-works"
+                  className="group flex flex-col items-center pr-3 text-center transition-opacity hover:opacity-100"
+                >
+                  <div className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-[#141414] text-[#EA580C] transition-colors group-hover:border-[#EA580C]/50">
                     <Wifi className="size-5" />
                   </div>
-                  <p className="mt-2.5 text-xs leading-snug font-semibold text-[#E7E5E4]">
+                  <p className="mt-2.5 text-xs leading-snug font-semibold text-[#E7E5E4] transition-colors group-hover:text-white">
                     Tap &amp; Share
                     <br />
                     with NFC
                   </p>
-                </div>
-                <div className="flex flex-col items-center px-3 text-center">
-                  <div className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-[#141414] text-[#EA580C]">
+                </a>
+                <a
+                  href="#customize"
+                  onClick={() => setStudioMode("card")}
+                  className="group flex flex-col items-center px-3 text-center transition-opacity hover:opacity-100"
+                >
+                  <div className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-[#141414] text-[#EA580C] transition-colors group-hover:border-[#EA580C]/50">
                     <Pencil className="size-5" />
                   </div>
-                  <p className="mt-2.5 text-xs leading-snug font-semibold text-[#E7E5E4]">
+                  <p className="mt-2.5 text-xs leading-snug font-semibold text-[#E7E5E4] transition-colors group-hover:text-white">
                     Update Anytime
                     <br />
                     in Real-Time
                   </p>
-                </div>
-                <div className="flex flex-col items-center pl-3 text-center">
-                  <div className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-[#141414] text-[#EA580C]">
+                </a>
+                <a
+                  href="#lineup"
+                  className="group flex flex-col items-center pl-3 text-center transition-opacity hover:opacity-100"
+                >
+                  <div className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-[#141414] text-[#EA580C] transition-colors group-hover:border-[#EA580C]/50">
                     <BarChart3 className="size-5" />
                   </div>
-                  <p className="mt-2.5 text-xs leading-snug font-semibold text-[#E7E5E4]">
+                  <p className="mt-2.5 text-xs leading-snug font-semibold text-[#E7E5E4] transition-colors group-hover:text-white">
                     Professional &amp;
                     <br />
                     Modern
                   </p>
-                </div>
+                </a>
               </div>
             </div>
 
@@ -399,6 +430,8 @@ export function XCardLandingClient() {
               <img
                 src="/store/xcard-hero-dark.jpg"
                 alt="XCard Smart NFC Business Card and Digital Profile on iPhone"
+                loading="eager"
+                fetchPriority="high"
                 style={{
                   maskImage:
                     "radial-gradient(ellipse 82% 84% at 50% 50%, #000 58%, transparent 98%)",
