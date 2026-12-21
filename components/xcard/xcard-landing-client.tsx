@@ -237,38 +237,21 @@ export function XCardLandingClient() {
   return (
     <div className="bg-[#080808] text-white">
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-gradient-to-l from-[#F8F9FB] via-[#F2F3F5] to-[#E7E8EA] text-[#111111]">
-        {/* Full-bleed Studio Product Photograph on Desktop Left */}
+      <section className="relative overflow-hidden bg-white text-[#111111]">
+        {/* Subtle warm ambient studio glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 hidden w-[60%] lg:block"
-        >
-          <img
-            src="/store/xcard-hero-studio.jpg"
-            alt=""
-            className="h-full w-full object-cover object-center"
-          />
-          {/* Seamless right fade into hero copy background */}
-          <div className="absolute inset-y-0 right-0 w-44 bg-gradient-to-l from-[#F4F5F7] via-[#F4F5F7]/80 to-transparent" />
-          {/* Subtle bottom fade for trust bar readability */}
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/15 to-transparent" />
-        </div>
+          className="pointer-events-none absolute -top-24 right-[8%] h-[420px] w-[420px] rounded-full bg-[#FB923C]/12 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-12 left-[4%] h-[280px] w-[280px] rounded-full bg-[#FED7AA]/20 blur-3xl"
+        />
 
-        <div className="relative z-10 mx-auto max-w-[1280px] px-5 pt-10 pb-8 lg:pt-16 lg:pb-10">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            {/* Mobile / Tablet Studio Product Image (Top / Left) */}
-            <div className="lg:hidden">
-              <div className="overflow-hidden rounded-3xl border border-black/8 shadow-xl">
-                <img
-                  src="/store/xcard-hero-studio.jpg"
-                  alt="XCard Smart NFC Business Card and Digital Profile on iPhone"
-                  className="h-auto w-full object-cover"
-                />
-              </div>
-            </div>
-
-            {/* Right Copy Column */}
-            <div className="lg:col-span-6 lg:col-start-7">
+        <div className="relative z-10 mx-auto max-w-[1280px] px-5 pt-10 pb-8 lg:pt-14 lg:pb-12">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* Left Copy Column */}
+            <div className="lg:col-span-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#FED7AA] bg-[#FFF1E6] px-4 py-1.5 text-xs font-semibold text-[#171716] shadow-xs">
                 <Wifi className="size-3.5 rotate-90 text-[#EA580C]" />
                 <span>NFC Business Card</span>
@@ -290,7 +273,7 @@ export function XCardLandingClient() {
                 <a
                   href="#customize"
                   style={{ color: "#FFFFFF" }}
-                  className="inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] px-7 text-sm font-semibold !text-white shadow-[0_12px_26px_-8px_rgba(234,88,12,0.65)] transition-all hover:-translate-y-0.5 hover:brightness-105"
+                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] px-7 text-sm font-semibold !text-white shadow-[0_12px_26px_-8px_rgba(234,88,12,0.65)] transition-all hover:-translate-y-0.5 hover:brightness-105"
                 >
                   <span>Get Your XCard</span>
                   <ArrowRight className="size-4 text-white" />
@@ -298,7 +281,7 @@ export function XCardLandingClient() {
                 <a
                   href="#how-it-works"
                   style={{ color: "#111111" }}
-                  className="inline-flex h-12 items-center gap-2 rounded-full border border-[#171716]/25 bg-white/90 px-6 text-sm font-semibold !text-[#111111] shadow-xs backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#171716] hover:bg-white"
+                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-[#171716]/20 bg-white px-6 text-sm font-semibold !text-[#111111] shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#171716]"
                 >
                   <PlayCircle className="size-4 text-[#EA580C]" />
                   <span>See How It Works</span>
@@ -307,7 +290,7 @@ export function XCardLandingClient() {
 
               {/* 3 Feature Highlights */}
               <div className="mt-9 grid max-w-md grid-cols-3 gap-3">
-                <div className="flex flex-col items-center rounded-2xl border border-black/6 bg-white/80 px-2.5 py-3.5 text-center shadow-xs backdrop-blur-sm">
+                <div className="flex flex-col items-center rounded-2xl border border-black/6 bg-[#FAF9F7] px-2.5 py-3.5 text-center transition-transform hover:-translate-y-0.5">
                   <div className="flex size-10 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#EA580C]">
                     <Wifi className="size-5" />
                   </div>
@@ -317,7 +300,7 @@ export function XCardLandingClient() {
                     with NFC
                   </p>
                 </div>
-                <div className="flex flex-col items-center rounded-2xl border border-black/6 bg-white/80 px-2.5 py-3.5 text-center shadow-xs backdrop-blur-sm">
+                <div className="flex flex-col items-center rounded-2xl border border-black/6 bg-[#FAF9F7] px-2.5 py-3.5 text-center transition-transform hover:-translate-y-0.5">
                   <div className="flex size-10 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#EA580C]">
                     <Pencil className="size-5" />
                   </div>
@@ -327,7 +310,7 @@ export function XCardLandingClient() {
                     in Real-Time
                   </p>
                 </div>
-                <div className="flex flex-col items-center rounded-2xl border border-black/6 bg-white/80 px-2.5 py-3.5 text-center shadow-xs backdrop-blur-sm">
+                <div className="flex flex-col items-center rounded-2xl border border-black/6 bg-[#FAF9F7] px-2.5 py-3.5 text-center transition-transform hover:-translate-y-0.5">
                   <div className="flex size-10 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#EA580C]">
                     <BarChart3 className="size-5" />
                   </div>
@@ -339,10 +322,19 @@ export function XCardLandingClient() {
                 </div>
               </div>
             </div>
+
+            {/* Right Clean Isolated Product Cutout (Seamless on White) */}
+            <div className="flex items-center justify-center lg:col-span-6">
+              <img
+                src="/store/xcard-hero-cutout.jpg"
+                alt="XCard Smart NFC Business Card and Digital Profile on iPhone"
+                className="h-auto w-full max-w-[640px] object-contain mix-blend-multiply"
+              />
+            </div>
           </div>
 
-          {/* Bottom Frosted Trust Bar */}
-          <div className="mt-10 rounded-2xl border border-white/60 bg-white/80 px-6 py-3.5 shadow-[0_8px_30px_rgba(0,0,0,0.08)] backdrop-blur-md lg:mt-14 sm:rounded-full">
+          {/* Bottom Trust Bar */}
+          <div className="mt-10 rounded-2xl border border-black/8 bg-[#FAF9F7]/90 px-6 py-3.5 shadow-xs backdrop-blur-md lg:mt-12 sm:rounded-full">
             <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2.5 text-xs font-semibold text-[#171716] sm:text-sm">
               <span className="inline-flex items-center gap-2">
                 <Check className="size-4 text-[#EA580C]" />

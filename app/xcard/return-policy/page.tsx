@@ -46,13 +46,13 @@ export default function XCardReturnPolicyPage() {
   return (
     <div className="bg-[#080808] text-white">
       {/* Header */}
-      <section className="border-b border-white/10 bg-[#0D0E0D] py-12 lg:py-16">
-        <div className="mx-auto max-w-4xl px-5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#EA580C]/30 bg-[#EA580C]/10 px-3.5 py-1 text-[11px] font-bold tracking-[0.16em] text-[#EA580C] uppercase">
+      <section className="border-b border-white/10 bg-[#0D0E0D] py-9 sm:py-12 lg:py-16">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#EA580C]/30 bg-[#EA580C]/10 px-3.5 py-1 text-[10px] font-bold tracking-[0.16em] text-[#EA580C] uppercase sm:text-[11px]">
             <Wifi className="size-3.5 rotate-90" />
             <span>XCard Protection</span>
           </div>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          <h1 className="mt-4 text-2xl leading-tight font-extrabold tracking-tight text-white sm:text-4xl">
             XCard Return &amp; Replacement Policy
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#A8A29E] sm:text-base">
@@ -69,22 +69,22 @@ export default function XCardReturnPolicyPage() {
       </section>
 
       {/* Guarantees */}
-      <section className="mx-auto max-w-4xl px-5 py-10">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="mx-auto max-w-4xl px-4 py-7 sm:px-6 sm:py-10">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {XCARD_GUARANTEES.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.title}
-                className="rounded-2xl border border-white/10 bg-[#121312] p-5"
+                className="rounded-2xl border border-white/10 bg-[#121312] p-4 sm:p-5"
               >
                 <div className="flex size-9 items-center justify-center rounded-xl bg-[#EA580C]/15 text-[#EA580C]">
                   <Icon className="size-4" />
                 </div>
-                <h2 className="mt-3 text-sm font-bold text-white">
+                <h2 className="mt-3 text-xs font-bold text-white sm:text-sm">
                   {item.title}
                 </h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#A8A29E]">
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[#A8A29E] sm:text-xs">
                   {item.desc}
                 </p>
               </div>
@@ -93,7 +93,7 @@ export default function XCardReturnPolicyPage() {
         </div>
 
         {/* Policy Details */}
-        <div className="mt-8 space-y-6 rounded-3xl border border-white/10 bg-[#121312] p-6 sm:p-10">
+        <div className="mt-6 space-y-6 rounded-2xl border border-white/10 bg-[#121312] p-5 sm:mt-8 sm:rounded-3xl sm:p-10">
           <div>
             <h2 className="text-lg font-bold text-white">
               1. Standard (Non-Personalized) XCard Products
@@ -205,24 +205,24 @@ export default function XCardReturnPolicyPage() {
               to our XCard support team. We respond within 1 business day and
               coordinate islandwide pickup or priority replacement dispatch.
             </p>
-            <div className="mt-4 rounded-2xl border border-white/10 bg-[#080808] p-5">
-              <div className="flex flex-wrap gap-4 text-xs font-medium text-[#D6D3D1]">
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="size-3.5 text-[#EA580C]" />
-                  166 / B Perera Mawatha, Rajagiriya, Colombo, Sri Lanka
+            <div className="mt-4 rounded-2xl border border-white/10 bg-[#080808] p-4 sm:p-5">
+              <div className="flex flex-col gap-2.5 text-xs font-medium text-[#D6D3D1] sm:flex-row sm:flex-wrap sm:gap-4">
+                <span className="inline-flex items-start gap-2">
+                  <MapPin className="mt-0.5 size-3.5 shrink-0 text-[#EA580C]" />
+                  <span>166 / B Perera Mawatha, Rajagiriya, Colombo, Sri Lanka</span>
                 </span>
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="inline-flex items-center gap-1.5 hover:text-[#EA580C]"
+                  className="inline-flex items-center gap-2 py-0.5 break-all hover:text-[#EA580C]"
                 >
-                  <Mail className="size-3.5 text-[#EA580C]" />
+                  <Mail className="size-3.5 shrink-0 text-[#EA580C]" />
                   {CONTACT_EMAIL}
                 </a>
                 <a
                   href={`tel:${CONTACT_PHONE}`}
-                  className="inline-flex items-center gap-1.5 hover:text-[#EA580C]"
+                  className="inline-flex items-center gap-2 py-0.5 hover:text-[#EA580C]"
                 >
-                  <Phone className="size-3.5 text-[#EA580C]" />
+                  <Phone className="size-3.5 shrink-0 text-[#EA580C]" />
                   {CONTACT_PHONE}
                 </a>
               </div>

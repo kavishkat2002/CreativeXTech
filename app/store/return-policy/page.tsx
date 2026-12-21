@@ -47,12 +47,12 @@ export default function StoreReturnPolicyPage() {
   return (
     <div className="bg-[#FAF9F7] text-[#141413]">
       {/* Header */}
-      <section className="border-b border-[#E7E5E4] bg-white py-12 lg:py-16">
-        <div className="cx-store-container max-w-4xl">
-          <p className="text-[11px] font-bold tracking-[0.18em] text-[#EA580C] uppercase">
+      <section className="border-b border-[#E7E5E4] bg-white py-9 sm:py-12 lg:py-16">
+        <div className="cx-store-container max-w-4xl px-4 sm:px-6">
+          <p className="text-[10px] font-bold tracking-[0.18em] text-[#EA580C] uppercase sm:text-[11px]">
             CreativeX Store &middot; Customer Protection
           </p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#141413] sm:text-4xl">
+          <h1 className="mt-2 text-2xl leading-tight font-extrabold tracking-tight text-[#141413] sm:text-4xl">
             Return &amp; Refund Policy
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#57534E] sm:text-base">
@@ -69,22 +69,22 @@ export default function StoreReturnPolicyPage() {
       </section>
 
       {/* Key Highlights */}
-      <section className="cx-store-container max-w-4xl py-10">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="cx-store-container max-w-4xl px-4 py-7 sm:px-6 sm:py-10">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {HIGHLIGHTS.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.title}
-                className="rounded-2xl border border-[#E7E5E4] bg-white p-5 shadow-xs"
+                className="rounded-2xl border border-[#E7E5E4] bg-white p-4 shadow-xs sm:p-5"
               >
                 <div className="flex size-9 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#EA580C]">
                   <Icon className="size-4" />
                 </div>
-                <h2 className="mt-3 text-sm font-bold text-[#141413]">
+                <h2 className="mt-3 text-xs font-bold text-[#141413] sm:text-sm">
                   {item.title}
                 </h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#57534E]">
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[#57534E] sm:text-xs">
                   {item.desc}
                 </p>
               </div>
@@ -93,7 +93,7 @@ export default function StoreReturnPolicyPage() {
         </div>
 
         {/* Policy Body */}
-        <div className="mt-8 space-y-6 rounded-3xl border border-[#E7E5E4] bg-white p-6 shadow-xs sm:p-10">
+        <div className="mt-6 space-y-6 rounded-2xl border border-[#E7E5E4] bg-white p-5 shadow-xs sm:mt-8 sm:rounded-3xl sm:p-10">
           <div>
             <h2 className="text-lg font-bold text-[#141413]">
               1. Eligibility for Returns &amp; Exchanges
@@ -285,23 +285,23 @@ export default function StoreReturnPolicyPage() {
               Our Colombo support team is available Monday to Saturday, 9:00 AM
               – 6:00 PM (IST).
             </p>
-            <div className="mt-4 flex flex-wrap gap-4 text-xs font-medium text-[#141413]">
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="size-3.5 text-[#EA580C]" />
-                166 / B Perera Mawatha, Rajagiriya, Colombo, Sri Lanka
+            <div className="mt-4 flex flex-col gap-2.5 text-xs font-medium text-[#141413] sm:flex-row sm:flex-wrap sm:gap-4">
+              <span className="inline-flex items-start gap-2">
+                <MapPin className="mt-0.5 size-3.5 shrink-0 text-[#EA580C]" />
+                <span>166 / B Perera Mawatha, Rajagiriya, Colombo, Sri Lanka</span>
               </span>
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="inline-flex items-center gap-1.5 hover:text-[#EA580C]"
+                className="inline-flex items-center gap-2 py-0.5 break-all hover:text-[#EA580C]"
               >
-                <Mail className="size-3.5 text-[#EA580C]" />
+                <Mail className="size-3.5 shrink-0 text-[#EA580C]" />
                 {CONTACT_EMAIL}
               </a>
               <a
                 href={`tel:${CONTACT_PHONE}`}
-                className="inline-flex items-center gap-1.5 hover:text-[#EA580C]"
+                className="inline-flex items-center gap-2 py-0.5 hover:text-[#EA580C]"
               >
-                <Phone className="size-3.5 text-[#EA580C]" />
+                <Phone className="size-3.5 shrink-0 text-[#EA580C]" />
                 {CONTACT_PHONE}
               </a>
             </div>
