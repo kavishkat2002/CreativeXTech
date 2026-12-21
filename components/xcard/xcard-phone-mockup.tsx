@@ -6,12 +6,12 @@ import {
   Globe,
   Mail,
   MapPin,
-  MessageCircle,
   Phone,
   UserPlus,
   Wifi,
 } from "lucide-react";
 import { toast } from "sonner";
+import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 
 export interface XCardPhoneMockupProps {
   fullName: string;
@@ -104,7 +104,7 @@ export function XCardPhoneMockup({
               onClick={() => toast.info("WhatsApp chat preview opened")}
               className="flex h-10 items-center justify-center gap-1.5 rounded-full border border-[#E7E5E4] bg-white text-[#141413] transition-colors hover:border-[#EA580C]"
             >
-              <MessageCircle className="size-3.5 shrink-0 text-[#16A34A]" />
+              <WhatsAppIcon className="size-3.5 shrink-0 text-[#25D366]" />
               <span className="text-xs font-semibold leading-none">
                 WhatsApp
               </span>

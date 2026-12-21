@@ -12,7 +12,6 @@ import {
   CreditCard,
   Eye,
   LayoutDashboard,
-  MessageCircle,
   Phone,
   QrCode,
   RefreshCw,
@@ -22,6 +21,7 @@ import {
   Users,
   Wifi,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 import { CONTACT_PHONE } from "@/lib/seo";
 import { XCARD_TEAMS_FAQS } from "@/lib/store/xcard-data";
 import {
@@ -262,7 +262,7 @@ export function XCardTeamsClient() {
                 rel="noopener noreferrer"
                 className="inline-flex h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-sm font-semibold text-white transition-colors hover:border-[#16A34A] hover:text-[#4ADE80]"
               >
-                <MessageCircle className="size-4 text-[#22C55E]" />
+                <WhatsAppIcon className="size-4 text-[#25D366]" />
                 WhatsApp Sales
               </a>
             </div>

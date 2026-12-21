@@ -8,12 +8,12 @@ import {
   GraduationCap,
   Hotel,
   Loader2,
-  MessageCircle,
   Send,
   ShoppingBag,
   Stethoscope,
   Ticket,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 import { CONTACT_PHONE } from "@/lib/seo";
 import { XCARD_CUSTOM_SOLUTIONS_FAQS } from "@/lib/store/xcard-data";
 import {
@@ -249,7 +249,7 @@ export function XCardCustomSolutionsClient() {
                 rel="noopener noreferrer"
                 className="inline-flex h-12 items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-6 text-sm font-semibold text-white transition-colors hover:border-[#EA580C]"
               >
-                <MessageCircle className="size-4 text-[#25D366]" />
+                <WhatsAppIcon className="size-4 text-[#25D366]" />
                 <span>Chat on WhatsApp</span>
               </a>
             </div>
@@ -560,7 +560,7 @@ export function XCardCustomSolutionsClient() {
                   rel="noopener noreferrer"
                   className="inline-flex h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-sm font-semibold text-white transition-colors hover:border-[#25D366]"
                 >
-                  <MessageCircle className="size-4 text-[#25D366]" />
+                  <WhatsAppIcon className="size-4 text-[#25D366]" />
                   <span>Or Chat on WhatsApp</span>
                 </a>
               </div>

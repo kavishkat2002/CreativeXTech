@@ -8,7 +8,6 @@ import {
   Check,
   ImagePlus,
   Leaf,
-  MessageCircle,
   Pencil,
   PlayCircle,
   QrCode,
@@ -39,6 +38,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 import { XCardPhoneMockup } from "./xcard-phone-mockup";
 import { XCardOrderModal } from "./xcard-order-modal";
 
@@ -125,11 +125,77 @@ const FINISH_CHOICES: Array<{
     },
   ];
 
+const STAND_FINISHES = [
+  {
+    id: "black" as const,
+    label: "Matte Black",
+    sublabel: "UV Acrylic Stand",
+    swatch: "bg-[#171716]",
+    productId: "cx-nfc-black-stand-custom",
+  },
+  {
+    id: "white" as const,
+    label: "Gloss White",
+    sublabel: "UV Acrylic Stand",
+    swatch: "bg-white border border-[#D6D3D1]",
+    productId: "cx-nfc-white-stand-custom",
+  },
+  {
+    id: "orange" as const,
+    label: "Obsidian Orange",
+    sublabel: "Signature Edition",
+    swatch: "bg-[#EA580C]",
+    productId: "cx-nfc-black-stand-custom",
+  },
+];
+
+const STAND_PURPOSES = [
+  {
+    id: "google-review" as const,
+    label: "Google Reviews",
+    defaultHeadline: "Review us on Google",
+    defaultSubtitle: "Tap your phone or scan QR to leave a 5-star review",
+  },
+  {
+    id: "menu" as const,
+    label: "Digital Menu",
+    defaultHeadline: "Tap for Digital Menu",
+    defaultSubtitle: "Instant contactless menu & ordering — no app needed",
+  },
+  {
+    id: "socials" as const,
+    label: "Follow & Wi-Fi",
+    defaultHeadline: "Connect & Follow Us",
+    defaultSubtitle: "Tap for Instagram, WhatsApp, Website & Guest Wi-Fi",
+  },
+  {
+    id: "custom" as const,
+    label: "Custom CTA",
+    defaultHeadline: "Tap to Connect",
+    defaultSubtitle: "Hold your smartphone near the stand or scan QR",
+  },
+];
+
 // XCARD_FAQS is imported from @/lib/store/xcard-data for RSC compatibility
 
 export function XCardLandingClient() {
   const { currency, addToCart } = useStore();
+  const [studioMode, setStudioMode] = useState<"card" | "stand">("card");
   const [finish, setFinish] = useState<NfcCardFinish>("metal");
+  const [standFinish, setStandFinish] = useState<"black" | "white" | "orange">(
+    "black"
+  );
+  const [standPurpose, setStandPurpose] = useState<
+    "google-review" | "menu" | "socials" | "custom"
+  >("google-review");
+  const [standBusinessName, setStandBusinessName] = useState(
+    "CreativeX Technology"
+  );
+  const [standHeadline, setStandHeadline] = useState("Review us on Google");
+  const [standSubtitle, setStandSubtitle] = useState(
+    "Tap your phone or scan QR to leave a 5-star review"
+  );
+  const [standUrl, setStandUrl] = useState("https://creativextechnology.com");
   const [fullName, setFullName] = useState("Kavishka Perera");
   const [jobTitle, setJobTitle] = useState("Executive Director");
   const [company, setCompany] = useState("CreativeX Technology");
@@ -224,46 +290,46 @@ export function XCardLandingClient() {
   }, [lineupTab, nfcProducts]);
   const finishMeta = getFinishMeta(finish);
   const selectedProduct = getProductById(finishMeta.productId);
+  const selectedStandMeta =
+    STAND_FINISHES.find((s) => s.id === standFinish) ?? STAND_FINISHES[0];
+  const selectedStandProduct =
+    getProductById(selectedStandMeta.productId) ??
+    getProductById("cx-nfc-review-stand");
 
   const whatsappDigits = CONTACT_PHONE.replace(/\D/g, "");
   const whatsappDesignHref = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
-    `Hello CreativeX XCard Team,\nI'd like to order a custom XCard:\n• Finish: ${finishMeta.label}\n• Name: ${fullName}\n• Role: ${jobTitle}\n• Company: ${company}\n• Phone: ${phone}\n• Email: ${email}${
-      customDesignName
-        ? `\n• Custom Design (${customDesignMode === "full" ? "Full Card" : "Logo Only"}): ${customDesignName}`
-        : ""
+    `Hello CreativeX XCard Team,\nI'd like to order a custom XCard:\n• Finish: ${finishMeta.label}\n• Name: ${fullName}\n• Role: ${jobTitle}\n• Company: ${company}\n• Phone: ${phone}\n• Email: ${email}${customDesignName
+      ? `\n• Custom Design (${customDesignMode === "full" ? "Full Card" : "Logo Only"}): ${customDesignName}`
+      : ""
+    }`
+  )}`;
+  const whatsappStandHref = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
+    `Hello CreativeX XCard Team,\nI'd like to order a Custom NFC Stand:\n• Finish: ${selectedStandMeta.label}\n• Purpose: ${standPurpose}\n• Business Name: ${standBusinessName}\n• Headline: ${standHeadline}\n• Subtitle: ${standSubtitle}\n• Link: ${standUrl}${customDesignName
+      ? `\n• Custom Logo/Artwork: ${customDesignName}`
+      : ""
     }`
   )}`;
 
   return (
     <div className="bg-[#080808] text-white">
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-white text-[#111111]">
-        {/* Subtle warm ambient studio glow */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-[8%] h-[420px] w-[420px] rounded-full bg-[#FB923C]/12 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-12 left-[4%] h-[280px] w-[280px] rounded-full bg-[#FED7AA]/20 blur-3xl"
-        />
-
-        <div className="relative z-10 mx-auto max-w-[1280px] px-5 pt-10 pb-8 lg:pt-14 lg:pb-12">
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+      <section className="relative overflow-hidden bg-[#080808] text-white">
+        <div className="relative z-10 mx-auto max-w-[1280px] px-5 pt-10 pb-10 lg:pt-14 lg:pb-12">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
             {/* Left Copy Column */}
             <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#FED7AA] bg-[#FFF1E6] px-4 py-1.5 text-xs font-semibold text-[#171716] shadow-xs">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-4 py-1.5 text-xs font-semibold text-[#E7E5E4]">
                 <Wifi className="size-3.5 rotate-90 text-[#EA580C]" />
-                <span>NFC Business Card</span>
+                <span>NFC Business Solutions</span>
               </div>
 
-              <h1 className="mt-5 text-4xl leading-[1.06] font-extrabold tracking-tight text-[#111111] sm:text-5xl lg:text-[3.5rem]">
+              <h1 className="mt-5 text-4xl leading-[1.06] font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.5rem]">
                 Sri Lanka&apos;s No. 1
                 <br />
                 Smart <span className="text-[#EA580C]">Business Card</span>
               </h1>
 
-              <p className="mt-5 max-w-md text-sm leading-relaxed text-[#44403C] sm:text-[15px]">
+              <p className="mt-5 max-w-md text-sm leading-relaxed text-[#A8A29E] sm:text-[15px]">
                 Share your contact details, social links, portfolio and more
                 with a single tap or scan. No app needed. Update anytime and
                 impress every time with one XCard.
@@ -273,48 +339,48 @@ export function XCardLandingClient() {
                 <a
                   href="#customize"
                   style={{ color: "#FFFFFF" }}
-                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] px-7 text-sm font-semibold !text-white shadow-[0_12px_26px_-8px_rgba(234,88,12,0.65)] transition-all hover:-translate-y-0.5 hover:brightness-105"
+                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#EA580C] px-7 text-sm font-semibold !text-white transition-all hover:-translate-y-0.5 hover:bg-[#C2410C]"
                 >
                   <span>Get Your XCard</span>
                   <ArrowRight className="size-4 text-white" />
                 </a>
                 <a
                   href="#how-it-works"
-                  style={{ color: "#111111" }}
-                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-[#171716]/20 bg-white px-6 text-sm font-semibold !text-[#111111] shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#171716]"
+                  style={{ color: "#FFFFFF" }}
+                  className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-6 text-sm font-semibold !text-white transition-all hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/[0.08]"
                 >
                   <PlayCircle className="size-4 text-[#EA580C]" />
                   <span>See How It Works</span>
                 </a>
               </div>
 
-              {/* 3 Feature Highlights */}
-              <div className="mt-9 grid max-w-md grid-cols-3 gap-3">
-                <div className="flex flex-col items-center rounded-2xl border border-black/6 bg-[#FAF9F7] px-2.5 py-3.5 text-center transition-transform hover:-translate-y-0.5">
-                  <div className="flex size-10 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#EA580C]">
+              {/* 3 Clean Feature Highlights with Vertical Dividers */}
+              <div className="mt-10 grid max-w-md grid-cols-3 divide-x divide-white/10">
+                <div className="flex flex-col items-center pr-3 text-center">
+                  <div className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-[#141414] text-[#EA580C]">
                     <Wifi className="size-5" />
                   </div>
-                  <p className="mt-2.5 text-[11px] leading-snug font-semibold text-[#171716] sm:text-xs">
+                  <p className="mt-2.5 text-xs leading-snug font-semibold text-[#E7E5E4]">
                     Tap &amp; Share
                     <br />
                     with NFC
                   </p>
                 </div>
-                <div className="flex flex-col items-center rounded-2xl border border-black/6 bg-[#FAF9F7] px-2.5 py-3.5 text-center transition-transform hover:-translate-y-0.5">
-                  <div className="flex size-10 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#EA580C]">
+                <div className="flex flex-col items-center px-3 text-center">
+                  <div className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-[#141414] text-[#EA580C]">
                     <Pencil className="size-5" />
                   </div>
-                  <p className="mt-2.5 text-[11px] leading-snug font-semibold text-[#171716] sm:text-xs">
+                  <p className="mt-2.5 text-xs leading-snug font-semibold text-[#E7E5E4]">
                     Update Anytime
                     <br />
                     in Real-Time
                   </p>
                 </div>
-                <div className="flex flex-col items-center rounded-2xl border border-black/6 bg-[#FAF9F7] px-2.5 py-3.5 text-center transition-transform hover:-translate-y-0.5">
-                  <div className="flex size-10 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#EA580C]">
+                <div className="flex flex-col items-center pl-3 text-center">
+                  <div className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-[#141414] text-[#EA580C]">
                     <BarChart3 className="size-5" />
                   </div>
-                  <p className="mt-2.5 text-[11px] leading-snug font-semibold text-[#171716] sm:text-xs">
+                  <p className="mt-2.5 text-xs leading-snug font-semibold text-[#E7E5E4]">
                     Professional &amp;
                     <br />
                     Modern
@@ -323,26 +389,37 @@ export function XCardLandingClient() {
               </div>
             </div>
 
-            {/* Right Clean Isolated Product Cutout (Seamless on White) */}
-            <div className="flex items-center justify-center lg:col-span-6">
+            {/* Right Product Showcase — seamlessly feathered into #080808 hero */}
+            <div className="relative flex items-center justify-center lg:col-span-6">
+              {/* Subtle warm ambient glow behind the products */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute h-[64%] w-[64%] rounded-full bg-[#EA580C]/6 blur-3xl"
+              />
               <img
-                src="/store/xcard-hero-cutout.jpg"
+                src="/store/xcard-hero-dark.jpg"
                 alt="XCard Smart NFC Business Card and Digital Profile on iPhone"
-                className="h-auto w-full max-w-[640px] object-contain mix-blend-multiply"
+                style={{
+                  maskImage:
+                    "radial-gradient(ellipse 82% 84% at 50% 50%, #000 58%, transparent 98%)",
+                  WebkitMaskImage:
+                    "radial-gradient(ellipse 82% 84% at 50% 50%, #000 58%, transparent 98%)",
+                }}
+                className="relative z-10 mx-auto h-auto w-full max-w-[680px] object-contain"
               />
             </div>
           </div>
 
-          {/* Bottom Trust Bar */}
-          <div className="mt-10 rounded-2xl border border-black/8 bg-[#FAF9F7]/90 px-6 py-3.5 shadow-xs backdrop-blur-md lg:mt-12 sm:rounded-full">
-            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2.5 text-xs font-semibold text-[#171716] sm:text-sm">
+          {/* Bottom Clean Trust Bar */}
+          <div className="mt-10 rounded-2xl border border-white/10 bg-[#121312] px-6 py-3.5 lg:mt-12 sm:rounded-full">
+            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2.5 text-xs font-semibold text-[#E7E5E4] sm:text-sm">
               <span className="inline-flex items-center gap-2">
                 <Check className="size-4 text-[#EA580C]" />
                 No App Required
               </span>
               <span
                 aria-hidden="true"
-                className="hidden h-4 w-px bg-black/15 sm:inline-block"
+                className="hidden h-4 w-px bg-white/15 sm:inline-block"
               />
               <span className="inline-flex items-center gap-2">
                 <Check className="size-4 text-[#EA580C]" />
@@ -350,7 +427,7 @@ export function XCardLandingClient() {
               </span>
               <span
                 aria-hidden="true"
-                className="hidden h-4 w-px bg-black/15 sm:inline-block"
+                className="hidden h-4 w-px bg-white/15 sm:inline-block"
               />
               <span className="inline-flex items-center gap-2">
                 <Check className="size-4 text-[#EA580C]" />
@@ -447,276 +524,507 @@ export function XCardLandingClient() {
           <div className="grid grid-cols-1 items-center gap-10 rounded-3xl border border-white/10 bg-[#121312] p-6 sm:p-10 lg:grid-cols-12">
             {/* Left Controls */}
             <div className="lg:col-span-6">
-              <p className="text-[11px] font-bold tracking-[0.16em] text-[#EA580C] uppercase">
-                Live XCard Studio
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-[11px] font-bold tracking-[0.16em] text-[#EA580C] uppercase">
+                  Live XCard Studio
+                </p>
+                <div className="inline-flex rounded-full border border-white/15 bg-[#080808] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setStudioMode("card")}
+                    className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-colors ${studioMode === "card"
+                      ? "bg-[#EA580C] text-white"
+                      : "text-[#A8A29E] hover:text-white"
+                      }`}
+                  >
+                    Smart Card
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStudioMode("stand")}
+                    className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-colors ${studioMode === "stand"
+                      ? "bg-[#EA580C] text-white"
+                      : "text-[#A8A29E] hover:text-white"
+                      }`}
+                  >
+                    Custom NFC Stand
+                  </button>
+                </div>
+              </div>
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Customize Your Smart Card
+                {studioMode === "card"
+                  ? "Customize Your Smart Card"
+                  : "Customize Your NFC Stand"}
               </h2>
               <p className="mt-2 text-xs leading-relaxed text-[#A8A29E] sm:text-sm">
-                Changes preview live on both the physical XCard and the
-                interactive mobile profile above.
+                {studioMode === "card"
+                  ? "Changes preview live on the physical XCard — choose a finish, enter your details, or upload your artwork."
+                  : "Design your countertop NFC + QR stand for Google Reviews, digital menus, Wi-Fi, or social links with live preview."}
               </p>
 
-              {/* Material Picker */}
-              <div className="mt-6">
-                <p className="mb-2.5 text-xs font-semibold text-white">
-                  1. Select Material Finish
-                </p>
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  {FINISH_CHOICES.map((choice) => {
-                    const active = finish === choice.id;
-                    return (
-                      <button
-                        key={choice.id}
-                        type="button"
-                        onClick={() => setFinish(choice.id)}
-                        className={`flex flex-col items-start rounded-xl border p-3 text-left transition-colors ${active
-                          ? "border-[#EA580C] bg-[#EA580C]/15"
-                          : "border-white/10 bg-[#080808] hover:border-white/25"
-                          }`}
-                      >
-                        <span
-                          className={`mb-2 size-4 rounded-full ${choice.swatch}`}
-                        />
-                        <span className="text-xs font-bold text-white">
-                          {choice.label}
-                        </span>
-                        <span className="text-[10px] text-[#A8A29E]">
-                          {choice.sublabel}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              {/* Shared hidden file input for both Card & Stand modes */}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                aria-label="Upload custom card design or business logo"
+                onChange={(e) =>
+                  handleDesignUpload(e.target.files?.[0] ?? null)
+                }
+                className="sr-only"
+              />
 
-              {/* Cardholder Details */}
-              <div className="mt-5">
-                <p className="mb-2.5 text-xs font-semibold text-white">
-                  2. Enter Your Details
-                </p>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <input
-                    type="text"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Full Name"
-                    aria-label="Full Name"
-                    className="h-10 rounded-xl border border-white/15 bg-[#080808] px-3.5 text-xs text-white placeholder:text-[#78716C] focus:border-[#EA580C] focus:outline-none"
-                  />
-                  <input
-                    type="text"
-                    value={jobTitle}
-                    onChange={(e) => setJobTitle(e.target.value)}
-                    placeholder="Role / Designation"
-                    aria-label="Role"
-                    className="h-10 rounded-xl border border-white/15 bg-[#080808] px-3.5 text-xs text-white placeholder:text-[#78716C] focus:border-[#EA580C] focus:outline-none"
-                  />
-                  <input
-                    type="text"
-                    value={company}
-                    onChange={(e) => setCompany(e.target.value)}
-                    placeholder="Company Name"
-                    aria-label="Company"
-                    className="h-10 rounded-xl border border-white/15 bg-[#080808] px-3.5 text-xs text-white placeholder:text-[#78716C] focus:border-[#EA580C] focus:outline-none"
-                  />
-                  <input
-                    type="text"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="Mobile Number"
-                    aria-label="Mobile Number"
-                    className="h-10 rounded-xl border border-white/15 bg-[#080808] px-3.5 text-xs text-white placeholder:text-[#78716C] focus:border-[#EA580C] focus:outline-none"
-                  />
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Work Email"
-                    aria-label="Work Email"
-                    className="h-10 rounded-xl border border-white/15 bg-[#080808] px-3.5 text-xs text-white placeholder:text-[#78716C] focus:border-[#EA580C] focus:outline-none sm:col-span-2"
-                  />
-                </div>
-              </div>
-
-              {/* Custom Artwork / Logo Upload */}
-              <div className="mt-5">
-                <p className="mb-2.5 text-xs font-semibold text-white">
-                  3. Upload Custom Design (Optional)
-                </p>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                  aria-label="Upload custom card design or logo"
-                  onChange={(e) =>
-                    handleDesignUpload(e.target.files?.[0] ?? null)
-                  }
-                  className="sr-only"
-                />
-
-                {!customDesignUrl ? (
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      setIsDragActive(true);
-                    }}
-                    onDragLeave={() => setIsDragActive(false)}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      setIsDragActive(false);
-                      handleDesignUpload(e.dataTransfer.files?.[0] ?? null);
-                    }}
-                    className={`flex w-full items-center gap-3.5 rounded-xl border border-dashed px-4 py-3 text-left transition-colors ${
-                      isDragActive
-                        ? "border-[#EA580C] bg-[#EA580C]/10"
-                        : "border-white/20 bg-[#080808] hover:border-[#EA580C]/70"
-                    }`}
-                  >
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#141518] text-[#EA580C]">
-                      <Upload className="size-4" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-xs font-semibold text-white">
-                        Upload your card design or logo
-                      </span>
-                      <span className="mt-0.5 block text-[10.5px] text-[#A1A1AA]">
-                        PNG, JPG, WebP, SVG &middot; Auto-adapts to{" "}
-                        {finishMeta.label}
-                      </span>
-                    </span>
-                  </button>
-                ) : (
-                  <div className="rounded-xl border border-[#EA580C]/40 bg-[#080808] p-3">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={customDesignUrl}
-                        alt={customDesignName || "Uploaded custom design"}
-                        className="size-11 shrink-0 rounded-lg border border-white/10 bg-[#141518] object-cover"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold text-white">
-                          {customDesignName}
-                        </p>
-                        <p className="text-[10.5px] text-[#EA580C]">
-                          Applied to {finishMeta.label}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => fileInputRef.current?.click()}
-                          aria-label="Replace custom design"
-                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/15 bg-[#141518] px-2.5 text-white transition-colors hover:border-[#EA580C]"
-                        >
-                          <ImagePlus className="size-3.5 shrink-0" />
-                          <span className="text-[10.5px] font-semibold leading-none">
-                            Replace
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleRemoveDesign}
-                          aria-label="Remove custom design"
-                          className="flex size-8 items-center justify-center rounded-lg border border-white/15 bg-[#141518] text-[#A1A1AA] transition-colors hover:border-[#EF4444]/60 hover:text-[#F87171]"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5">
-                      <div className="inline-flex overflow-hidden rounded-lg border border-white/10 bg-[#141518]">
-                        {(
-                          [
-                            { id: "full", label: "Full Card" },
-                            { id: "logo", label: "Logo Only" },
-                          ] as const
-                        ).map((mode, idx) => (
+              {studioMode === "stand" ? (
+                <>
+                  {/* 1. Stand Finish */}
+                  <div className="mt-6">
+                    <p className="mb-2.5 text-xs font-semibold text-white">
+                      1. Select Stand Finish
+                    </p>
+                    <div className="grid grid-cols-3 gap-2.5">
+                      {STAND_FINISHES.map((choice) => {
+                        const active = standFinish === choice.id;
+                        return (
                           <button
-                            key={mode.id}
+                            key={choice.id}
                             type="button"
-                            onClick={() => setCustomDesignMode(mode.id)}
-                            className={`flex h-7 items-center px-2.5 transition-colors ${
-                              idx === 0 ? "border-r border-white/10" : ""
-                            } ${
-                              customDesignMode === mode.id
-                                ? "bg-[#3A3B40] text-white"
-                                : "text-[#A1A1AA] hover:text-white"
-                            }`}
+                            onClick={() => setStandFinish(choice.id)}
+                            className={`flex flex-col items-start rounded-xl border p-3 text-left transition-colors ${active
+                              ? "border-[#EA580C] bg-[#EA580C]/15"
+                              : "border-white/10 bg-[#080808] hover:border-white/25"
+                              }`}
                           >
-                            <span className="text-[10px] leading-none font-bold">
-                              {mode.label}
+                            <span
+                              className={`mb-2 size-4 rounded-full ${choice.swatch}`}
+                            />
+                            <span className="text-xs font-bold text-white">
+                              {choice.label}
+                            </span>
+                            <span className="text-[10px] text-[#A8A29E]">
+                              {choice.sublabel}
                             </span>
                           </button>
-                        ))}
-                      </div>
-
-                      {customDesignMode === "full" && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setShowTextOnCustomDesign((prev) => !prev)
-                          }
-                          className={`inline-flex h-7 items-center rounded-lg border px-2.5 transition-colors ${
-                            showTextOnCustomDesign
-                              ? "border-[#EA580C]/60 bg-[#EA580C]/15 text-white"
-                              : "border-white/10 bg-[#141518] text-[#A1A1AA] hover:text-white"
-                          }`}
-                        >
-                          <span className="text-[10px] leading-none font-semibold">
-                            Overlay Details: {showTextOnCustomDesign ? "On" : "Off"}
-                          </span>
-                        </button>
-                      )}
+                        );
+                      })}
                     </div>
                   </div>
-                )}
-              </div>
 
-              {selectedProduct && (
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      addToCart(
-                        selectedProduct.id,
-                        1,
-                        true,
-                        `${finishMeta.label} · ${fullName.trim() || "Custom"}${
-                          customDesignName
-                            ? ` · Custom ${
-                                customDesignMode === "full" ? "Artwork" : "Logo"
+                  {/* 2. Stand Purpose */}
+                  <div className="mt-5">
+                    <p className="mb-2.5 text-xs font-semibold text-white">
+                      2. Select Stand Purpose
+                    </p>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {STAND_PURPOSES.map((p) => {
+                        const active = standPurpose === p.id;
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => {
+                              setStandPurpose(p.id);
+                              setStandHeadline(p.defaultHeadline);
+                              setStandSubtitle(p.defaultSubtitle);
+                            }}
+                            className={`rounded-xl border px-3 py-2 text-center text-[11px] font-semibold transition-colors ${active
+                              ? "border-[#EA580C] bg-[#EA580C]/15 text-white"
+                              : "border-white/10 bg-[#080808] text-[#A8A29E] hover:border-white/25 hover:text-white"
+                              }`}
+                          >
+                            {p.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* 3. Stand Details */}
+                  <div className="mt-5">
+                    <p className="mb-2.5 text-xs font-semibold text-white">
+                      3. Enter Business Details
+                    </p>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <input
+                        type="text"
+                        value={standBusinessName}
+                        onChange={(e) => setStandBusinessName(e.target.value)}
+                        placeholder="Business / Brand Name"
+                        aria-label="Business Name"
+                        className="h-10 rounded-xl border border-white/15 bg-[#080808] px-3.5 text-xs text-white placeholder:text-[#78716C] focus:border-[#EA580C] focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        value={standHeadline}
+                        onChange={(e) => setStandHeadline(e.target.value)}
+                        placeholder="Stand Headline"
+                        aria-label="Stand Headline"
+                        className="h-10 rounded-xl border border-white/15 bg-[#080808] px-3.5 text-xs text-white placeholder:text-[#78716C] focus:border-[#EA580C] focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        value={standSubtitle}
+                        onChange={(e) => setStandSubtitle(e.target.value)}
+                        placeholder="Short Instruction / Tagline"
+                        aria-label="Stand Subtitle"
+                        className="h-10 rounded-xl border border-white/15 bg-[#080808] px-3.5 text-xs text-white placeholder:text-[#78716C] focus:border-[#EA580C] focus:outline-none sm:col-span-2"
+                      />
+                      <input
+                        type="url"
+                        value={standUrl}
+                        onChange={(e) => setStandUrl(e.target.value)}
+                        placeholder="Google Review / Menu / Website URL"
+                        aria-label="Destination URL"
+                        className="h-10 rounded-xl border border-white/15 bg-[#080808] px-3.5 text-xs text-white placeholder:text-[#78716C] focus:border-[#EA580C] focus:outline-none sm:col-span-2"
+                      />
+                    </div>
+                  </div>
+
+                  {/* 4. Upload Logo */}
+                  <div className="mt-5">
+                    <p className="mb-2.5 text-xs font-semibold text-white">
+                      4. Upload Business Logo (Optional)
+                    </p>
+                    {!customDesignUrl ? (
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="flex w-full items-center gap-3.5 rounded-xl border border-dashed border-white/20 bg-[#080808] px-4 py-3 text-left transition-colors hover:border-[#EA580C]/70"
+                      >
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#141518] text-[#EA580C]">
+                          <Upload className="size-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-xs font-semibold text-white">
+                            Upload your business logo
+                          </span>
+                          <span className="mt-0.5 block text-[10.5px] text-[#A1A1AA]">
+                            PNG, JPG, WebP, SVG &middot; Displays on your stand
+                            header
+                          </span>
+                        </span>
+                      </button>
+                    ) : (
+                      <div className="flex items-center gap-3 rounded-xl border border-[#EA580C]/40 bg-[#080808] p-3">
+                        <img
+                          src={customDesignUrl}
+                          alt={customDesignName || "Uploaded business logo"}
+                          className="size-10 shrink-0 rounded-lg border border-white/10 bg-[#141518] object-contain p-1"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-white">
+                            {customDesignName}
+                          </p>
+                          <p className="text-[10.5px] text-[#EA580C]">
+                            Applied to stand header
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/15 bg-[#141518] px-2.5 text-white transition-colors hover:border-[#EA580C]"
+                          >
+                            <ImagePlus className="size-3.5 shrink-0" />
+                            <span className="text-[10.5px] font-semibold leading-none">
+                              Replace
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleRemoveDesign}
+                            aria-label="Remove uploaded logo"
+                            className="flex size-8 items-center justify-center rounded-lg border border-white/15 bg-[#141518] text-[#A1A1AA] transition-colors hover:border-[#EF4444]/60 hover:text-[#F87171]"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {selectedStandProduct && (
+                    <div className="mt-6 flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          addToCart(
+                            selectedStandProduct.id,
+                            1,
+                            true,
+                            `Custom NFC Stand (${selectedStandMeta.label}) · ${standBusinessName.trim() || "Business"} · ${standHeadline.trim() || standPurpose}`
+                          )
+                        }
+                        className="inline-flex h-11 items-center gap-2 rounded-full bg-[#EA580C] px-6 text-white transition-colors hover:bg-[#C2410C]"
+                      >
+                        <ShoppingCart className="size-4 shrink-0" />
+                        <span className="text-xs font-semibold leading-none">
+                          Add {selectedStandMeta.label} Stand &middot;{" "}
+                          {formatStorePrice(
+                            selectedStandProduct.priceLkr,
+                            currency
+                          )}
+                        </span>
+                      </button>
+                      <a
+                        href={whatsappStandHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-11 items-center gap-2 rounded-full border border-white/20 px-5 text-xs font-semibold text-white transition-colors hover:border-[#16A34A] hover:text-[#4ADE80]"
+                      >
+                        <WhatsAppIcon className="size-4 text-[#25D366]" />
+                        Order Custom Stand via WhatsApp
+                      </a>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+
+                  {/* Material Picker */}
+                  <div className="mt-6">
+                    <p className="mb-2.5 text-xs font-semibold text-white">
+                      1. Select Material Finish
+                    </p>
+                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                      {FINISH_CHOICES.map((choice) => {
+                        const active = finish === choice.id;
+                        return (
+                          <button
+                            key={choice.id}
+                            type="button"
+                            onClick={() => setFinish(choice.id)}
+                            className={`flex flex-col items-start rounded-xl border p-3 text-left transition-colors ${active
+                              ? "border-[#EA580C] bg-[#EA580C]/15"
+                              : "border-white/10 bg-[#080808] hover:border-white/25"
+                              }`}
+                          >
+                            <span
+                              className={`mb-2 size-4 rounded-full ${choice.swatch}`}
+                            />
+                            <span className="text-xs font-bold text-white">
+                              {choice.label}
+                            </span>
+                            <span className="text-[10px] text-[#A8A29E]">
+                              {choice.sublabel}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Cardholder Details */}
+                  <div className="mt-5">
+                    <p className="mb-2.5 text-xs font-semibold text-white">
+                      2. Enter Your Details
+                    </p>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <input
+                        type="text"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        placeholder="Full Name"
+                        aria-label="Full Name"
+                        className="h-10 rounded-xl border border-white/15 bg-[#080808] px-3.5 text-xs text-white placeholder:text-[#78716C] focus:border-[#EA580C] focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        value={jobTitle}
+                        onChange={(e) => setJobTitle(e.target.value)}
+                        placeholder="Role / Designation"
+                        aria-label="Role"
+                        className="h-10 rounded-xl border border-white/15 bg-[#080808] px-3.5 text-xs text-white placeholder:text-[#78716C] focus:border-[#EA580C] focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        value={company}
+                        onChange={(e) => setCompany(e.target.value)}
+                        placeholder="Company Name"
+                        aria-label="Company"
+                        className="h-10 rounded-xl border border-white/15 bg-[#080808] px-3.5 text-xs text-white placeholder:text-[#78716C] focus:border-[#EA580C] focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="Mobile Number"
+                        aria-label="Mobile Number"
+                        className="h-10 rounded-xl border border-white/15 bg-[#080808] px-3.5 text-xs text-white placeholder:text-[#78716C] focus:border-[#EA580C] focus:outline-none"
+                      />
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="Work Email"
+                        aria-label="Work Email"
+                        className="h-10 rounded-xl border border-white/15 bg-[#080808] px-3.5 text-xs text-white placeholder:text-[#78716C] focus:border-[#EA580C] focus:outline-none sm:col-span-2"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Custom Artwork / Logo Upload */}
+                  <div className="mt-5">
+                    <p className="mb-2.5 text-xs font-semibold text-white">
+                      3. Upload Custom Design (Optional)
+                    </p>
+
+                    {!customDesignUrl ? (
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          setIsDragActive(true);
+                        }}
+                        onDragLeave={() => setIsDragActive(false)}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setIsDragActive(false);
+                          handleDesignUpload(e.dataTransfer.files?.[0] ?? null);
+                        }}
+                        className={`flex w-full items-center gap-3.5 rounded-xl border border-dashed px-4 py-3 text-left transition-colors ${isDragActive
+                          ? "border-[#EA580C] bg-[#EA580C]/10"
+                          : "border-white/20 bg-[#080808] hover:border-[#EA580C]/70"
+                          }`}
+                      >
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#141518] text-[#EA580C]">
+                          <Upload className="size-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-semibold text-white">
+                            Upload your card design or logo
+                          </span>
+                          <span className="mt-0.5 block text-[10.5px] text-[#A1A1AA]">
+                            PNG, JPG, WebP, SVG &middot; Auto-adapts to{" "}
+                            {finishMeta.label}
+                          </span>
+                        </span>
+                      </button>
+                    ) : (
+                      <div className="rounded-xl border border-[#EA580C]/40 bg-[#080808] p-3">
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={customDesignUrl}
+                            alt={customDesignName || "Uploaded custom design"}
+                            className="size-11 shrink-0 rounded-lg border border-white/10 bg-[#141518] object-cover"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-semibold text-white">
+                              {customDesignName}
+                            </p>
+                            <p className="text-[10.5px] text-[#EA580C]">
+                              Applied to {finishMeta.label}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => fileInputRef.current?.click()}
+                              aria-label="Replace custom design"
+                              className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/15 bg-[#141518] px-2.5 text-white transition-colors hover:border-[#EA580C]"
+                            >
+                              <ImagePlus className="size-3.5 shrink-0" />
+                              <span className="text-[10.5px] font-semibold leading-none">
+                                Replace
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleRemoveDesign}
+                              aria-label="Remove custom design"
+                              className="flex size-8 items-center justify-center rounded-lg border border-white/15 bg-[#141518] text-[#A1A1AA] transition-colors hover:border-[#EF4444]/60 hover:text-[#F87171]"
+                            >
+                              <Trash2 className="size-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5">
+                          <div className="inline-flex overflow-hidden rounded-lg border border-white/10 bg-[#141518]">
+                            {(
+                              [
+                                { id: "full", label: "Full Card" },
+                                { id: "logo", label: "Logo Only" },
+                              ] as const
+                            ).map((mode, idx) => (
+                              <button
+                                key={mode.id}
+                                type="button"
+                                onClick={() => setCustomDesignMode(mode.id)}
+                                className={`flex h-7 items-center px-2.5 transition-colors ${idx === 0 ? "border-r border-white/10" : ""
+                                  } ${customDesignMode === mode.id
+                                    ? "bg-[#3A3B40] text-white"
+                                    : "text-[#A1A1AA] hover:text-white"
+                                  }`}
+                              >
+                                <span className="text-[10px] leading-none font-bold">
+                                  {mode.label}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+
+                          {customDesignMode === "full" && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setShowTextOnCustomDesign((prev) => !prev)
+                              }
+                              className={`inline-flex h-7 items-center rounded-lg border px-2.5 transition-colors ${showTextOnCustomDesign
+                                ? "border-[#EA580C]/60 bg-[#EA580C]/15 text-white"
+                                : "border-white/10 bg-[#141518] text-[#A1A1AA] hover:text-white"
+                                }`}
+                            >
+                              <span className="text-[10px] leading-none font-semibold">
+                                Overlay Details: {showTextOnCustomDesign ? "On" : "Off"}
+                              </span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {selectedProduct && (
+                    <div className="mt-6 flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          addToCart(
+                            selectedProduct.id,
+                            1,
+                            true,
+                            `${finishMeta.label} · ${fullName.trim() || "Custom"}${customDesignName
+                              ? ` · Custom ${customDesignMode === "full" ? "Artwork" : "Logo"
                               } (${customDesignName})`
-                            : ""
-                        }`
-                      )
-                    }
-                    className="inline-flex h-11 items-center gap-2 rounded-full bg-[#EA580C] px-6 text-white transition-colors hover:bg-[#C2410C]"
-                  >
-                    <ShoppingCart className="size-4 shrink-0" />
-                    <span className="text-xs font-semibold leading-none">
-                      Add {finishMeta.label} &middot;{" "}
-                      {formatStorePrice(selectedProduct.priceLkr, currency)}
-                    </span>
-                  </button>
-                  <a
-                    href={whatsappDesignHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-11 items-center gap-2 rounded-full border border-white/20 px-5 text-xs font-semibold text-white transition-colors hover:border-[#16A34A] hover:text-[#4ADE80]"
-                  >
-                    <MessageCircle className="size-4 text-[#22C55E]" />
-                    Order Custom Design via WhatsApp
-                  </a>
-                </div>
+                              : ""
+                            }`
+                          )
+                        }
+                        className="inline-flex h-11 items-center gap-2 rounded-full bg-[#EA580C] px-6 text-white transition-colors hover:bg-[#C2410C]"
+                      >
+                        <ShoppingCart className="size-4 shrink-0" />
+                        <span className="text-xs font-semibold leading-none">
+                          Add {finishMeta.label} &middot;{" "}
+                          {formatStorePrice(selectedProduct.priceLkr, currency)}
+                        </span>
+                      </button>
+                      <a
+                        href={whatsappDesignHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-11 items-center gap-2 rounded-full border border-white/20 px-5 text-xs font-semibold text-white transition-colors hover:border-[#16A34A] hover:text-[#4ADE80]"
+                      >
+                        <WhatsAppIcon className="size-4 text-[#25D366]" />
+                        Order Custom Design via WhatsApp
+                      </a>
+                    </div>
+                  )}
+                </>
               )}
             </div>
 
-            {/* Right Card Stage */}
+            {/* Right Card / Stand Stage */}
             <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#0A0B0C] p-6 text-white sm:p-8 lg:col-span-6">
               {/* Architectural Dot Matrix Surface */}
               <div
@@ -729,37 +1037,191 @@ export function XCardLandingClient() {
                 }}
               />
 
-              {/* Studio Stage Header */}
-              <div className="relative z-10 mb-5 flex items-center justify-between gap-2 text-[10px] font-semibold tracking-[0.14em] uppercase">
-                <span className="inline-flex items-center gap-2 text-[#D4D4D8]">
-                  <span className="size-2 rounded-full bg-[#EA580C]" />
-                  Live Physical Card
-                </span>
-                <span className="rounded-full border border-white/10 bg-[#141518] px-2.5 py-1 text-[9.5px] font-medium tracking-wider text-[#A1A1AA]">
-                  ISO CR80 &middot; 85.6 &times; 54 mm
-                </span>
-              </div>
+              {studioMode === "stand" ? (
+                <>
+                  {/* Stand Stage Header */}
+                  <div className="relative z-10 flex items-center justify-between gap-2 pb-5">
+                    <span className="inline-flex items-center gap-2 text-[10.5px] font-bold tracking-[0.18em] text-[#A1A1AA] uppercase">
+                      <span className="size-2 rounded-full bg-[#EA580C]" />
+                      Live Physical Stand
+                    </span>
+                    <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[10px] font-semibold tracking-wider text-[#A1A1AA] uppercase">
+                      110 &times; 150 MM ACRYLIC
+                    </span>
+                  </div>
 
-              {/* 3D Interactive Physical Card */}
-              <div className="relative z-10 my-auto py-1">
-                <NfcCardPreview
-                  finish={finish}
-                  fullName={fullName}
-                  jobTitle={jobTitle}
-                  company={company}
-                  flipped={flipped}
-                  onToggleFlip={() => setFlipped((f) => !f)}
-                  theme="dark"
-                  customDesignUrl={customDesignUrl}
-                  customDesignMode={customDesignMode}
-                  showTextOnCustomDesign={showTextOnCustomDesign}
-                />
-              </div>
+                  {/* Live 3D Angled Acrylic Countertop Stand Mockup */}
+                  <div
+                    className="relative z-10 my-auto flex flex-col items-center py-4"
+                    style={{ perspective: "900px" }}
+                  >
+                    {/* 3D Slanted Acrylic Plaque */}
+                    <div
+                      className={`relative flex w-[235px] flex-col items-center justify-between overflow-hidden rounded-t-[20px] rounded-b-[6px] border-t-2 border-r border-l-2 px-5 pt-4 pb-5 text-center transition-all duration-300 sm:w-[255px] ${standFinish === "white"
+                        ? "border-t-white border-r-[#D6D3D1] border-l-white bg-gradient-to-b from-[#FFFFFF] via-[#F8F8F7] to-[#EFEFED] text-[#141413] shadow-[0_24px_45px_-12px_rgba(0,0,0,0.45)]"
+                        : "border-t-white/30 border-r-white/10 border-l-white/25 bg-gradient-to-br from-[#232326] via-[#131315] to-[#09090B] text-white shadow-[0_28px_55px_-12px_rgba(0,0,0,0.8)]"
+                        }`}
+                      style={{
+                        minHeight: "340px",
+                        transform: "rotateX(8deg) rotateY(-4deg)",
+                        transformStyle: "preserve-3d",
+                      }}
+                    >
+                      {/* Glossy acrylic diagonal light reflection */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-16 -left-16 h-56 w-48 rotate-[28deg] bg-gradient-to-r from-white/12 via-white/5 to-transparent"
+                      />
 
-              {/* Bottom Hardware Spec Strip */}
-              <div className="relative z-10 mt-5 flex items-center justify-center border-t border-white/[0.08] pt-3.5 text-center text-[10.5px] font-medium tracking-wide text-[#71717A]">
-                NXP NTAG215 Chip &middot; Waterproof &middot; Tap or Scan Ready
-              </div>
+                      {standFinish === "orange" && (
+                        <div className="absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-[#F97316] to-[#EA580C]" />
+                      )}
+
+                      {/* Top NFC Tap Target + Brand */}
+                      <div className="relative z-10 flex w-full flex-col items-center">
+                        <div className="flex items-center gap-1.5 rounded-full border border-[#EA580C]/35 bg-[#EA580C]/12 px-2.5 py-0.5 text-[9.5px] font-bold tracking-wider text-[#EA580C] uppercase">
+                          <Wifi className="size-3 rotate-90" />
+                          <span>Tap Here</span>
+                        </div>
+
+                        {customDesignUrl ? (
+                          <img
+                            src={customDesignUrl}
+                            alt="Uploaded brand logo"
+                            className="mt-2.5 h-8 max-w-[140px] object-contain"
+                          />
+                        ) : (
+                          <p
+                            className={`mt-2.5 text-[11px] font-extrabold tracking-[0.14em] uppercase ${standFinish === "white"
+                              ? "text-[#171716]"
+                              : "text-white/90"
+                              }`}
+                          >
+                            {standBusinessName.trim() || "YOUR BUSINESS"}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Middle Headline + 5-Star Google Badge */}
+                      <div className="relative z-10 my-2.5">
+                        {standPurpose === "google-review" && (
+                          <div className="mb-1 flex flex-col items-center">
+                            <span className="text-[11px] font-extrabold tracking-tight">
+                              <span className="text-[#4285F4]">G</span>
+                              <span className="text-[#EA4335]">o</span>
+                              <span className="text-[#FBBC05]">o</span>
+                              <span className="text-[#4285F4]">g</span>
+                              <span className="text-[#34A853]">l</span>
+                              <span className="text-[#EA4335]">e</span>
+                            </span>
+                            <div className="flex items-center justify-center gap-0.5 text-sm leading-none text-[#F59E0B]">
+                              <span>★</span>
+                              <span>★</span>
+                              <span>★</span>
+                              <span>★</span>
+                              <span>★</span>
+                            </div>
+                          </div>
+                        )}
+                        <h3 className="text-[15px] leading-tight font-extrabold tracking-tight">
+                          {standHeadline.trim() || "Review us on Google"}
+                        </h3>
+                        <p
+                          className={`mt-1 text-[10px] leading-snug ${standFinish === "white"
+                            ? "text-[#57534E]"
+                            : "text-[#A1A1AA]"
+                            }`}
+                        >
+                          {standSubtitle.trim() || "Tap your phone or scan QR"}
+                        </p>
+                      </div>
+
+                      {/* Large Center QR Code Plaque (Authentic Review Stand Centerpiece) */}
+                      <div className="relative z-10 my-1.5 flex flex-col items-center">
+                        <div className="rounded-xl border border-black/10 bg-white p-2.5 shadow-md">
+                          <QrCode className="size-[76px] text-[#111111]" />
+                        </div>
+                      </div>
+
+                      {/* Bottom Instruction + XCard Mark */}
+                      <div className="relative z-10 mt-2 flex w-full items-center justify-between border-t border-current/10 pt-2.5 text-[9px] font-bold tracking-wider uppercase opacity-80">
+                        <span className="inline-flex items-center gap-1">
+                          <Wifi className="size-3 rotate-90 text-[#EA580C]" />
+                          NFC + QR
+                        </span>
+                        <span>
+                          <span className="text-[#EA580C]">X</span>Card
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 3D Slotted Acrylic Pedestal Base (Realistic Tabletop Foot) */}
+                    <div className="relative -mt-1.5 flex flex-col items-center">
+                      {/* Slot groove where acrylic plaque inserts */}
+                      <div
+                        className={`h-2 w-[238px] rounded-t-sm sm:w-[258px] ${standFinish === "white"
+                          ? "bg-[#D6D3D1]"
+                          : "bg-[#27272A]"
+                          }`}
+                      />
+                      {/* Angled 3D trapezoidal acrylic base */}
+                      <div
+                        className={`h-5 w-[262px] rounded-b-xl border-x border-b shadow-[0_18px_30px_-6px_rgba(0,0,0,0.85)] sm:w-[284px] ${standFinish === "white"
+                          ? "border-[#D6D3D1] bg-gradient-to-b from-[#F5F5F4] to-[#D6D3D1]"
+                          : "border-white/15 bg-gradient-to-b from-[#2E2E32] to-[#141416]"
+                          }`}
+                        style={{
+                          transform: "perspective(300px) rotateX(35deg)",
+                        }}
+                      />
+                      {/* Soft tabletop contact shadow */}
+                      <div
+                        aria-hidden="true"
+                        className="-mt-1 h-3 w-[240px] rounded-full bg-black/75 blur-md sm:w-[260px]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Bottom Hardware Spec Strip */}
+                  <div className="relative z-10 mt-5 flex items-center justify-center border-t border-white/[0.08] pt-3.5 text-center text-[10.5px] font-medium tracking-wide text-[#71717A]">
+                    Dual NXP NTAG215 NFC + QR &middot; UV Printed Acrylic &middot; Countertop Ready
+                  </div>
+                </>
+              ) : (
+                <>
+                  {/* Studio Stage Header */}
+                  <div className="relative z-10 mb-5 flex items-center justify-between gap-2 text-[10px] font-semibold tracking-[0.14em] uppercase">
+                    <span className="inline-flex items-center gap-2 text-[#D4D4D8]">
+                      <span className="size-2 rounded-full bg-[#EA580C]" />
+                      Live Physical Card
+                    </span>
+                    <span className="rounded-full border border-white/10 bg-[#141518] px-2.5 py-1 text-[9.5px] font-medium tracking-wider text-[#A1A1AA]">
+                      ISO CR80 &middot; 85.6 &times; 54 mm
+                    </span>
+                  </div>
+
+                  {/* 3D Interactive Physical Card */}
+                  <div className="relative z-10 my-auto py-1">
+                    <NfcCardPreview
+                      finish={finish}
+                      fullName={fullName}
+                      jobTitle={jobTitle}
+                      company={company}
+                      flipped={flipped}
+                      onToggleFlip={() => setFlipped((f) => !f)}
+                      theme="dark"
+                      customDesignUrl={customDesignUrl}
+                      customDesignMode={customDesignMode}
+                      showTextOnCustomDesign={showTextOnCustomDesign}
+                    />
+                  </div>
+
+                  {/* Bottom Hardware Spec Strip */}
+                  <div className="relative z-10 mt-5 flex items-center justify-center border-t border-white/[0.08] pt-3.5 text-center text-[10.5px] font-medium tracking-wide text-[#71717A]">
+                    NXP NTAG215 Chip &middot; Waterproof &middot; Tap or Scan Ready
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>

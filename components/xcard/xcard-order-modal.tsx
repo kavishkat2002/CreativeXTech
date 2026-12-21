@@ -11,7 +11,6 @@ import {
   Link2,
   Mail,
   MapPin,
-  MessageCircle,
   Minus,
   Phone,
   Plus,
@@ -20,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 import { formatStorePrice } from "@/lib/store/currency";
 import type { StoreProduct } from "@/lib/store/types";
 import { useStore } from "@/components/store/store-provider";
@@ -632,7 +632,7 @@ export function XCardOrderModal({
                                   <div className="mt-1.5 flex flex-wrap gap-1">
                                     {[
                                       Phone,
-                                      MessageCircle,
+                                      WhatsAppIcon,
                                       Mail,
                                       Globe,
                                       Link2,
@@ -839,7 +839,7 @@ export function XCardOrderModal({
                       <div className="absolute right-2 bottom-4 z-10 flex flex-col items-center gap-1.5">
                         {[
                           { Icon: Phone, label: "Call" },
-                          { Icon: MessageCircle, label: "WhatsApp" },
+                          { Icon: WhatsAppIcon, label: "WhatsApp" },
                           { Icon: Mail, label: "Email" },
                           { Icon: Globe, label: "Website" },
                           { Icon: Link2, label: "Profile Link" },
