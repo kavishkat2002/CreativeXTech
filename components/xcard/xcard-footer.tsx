@@ -105,6 +105,11 @@ export function XCardFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/store/track-order" className="hover:text-[#EA580C]">
+                  Track Your Order
+                </Link>
+              </li>
+              <li>
                 <Link
                   href="/store/checkout?mode=quote&product=cx-nfc-team-pack"
                   className="hover:text-[#EA580C]"

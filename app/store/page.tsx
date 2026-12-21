@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Building2, FileText, ShieldCheck, Wrench } from "lucide-react";
 import { HeroCarousel } from "@/components/store/hero-carousel";
+import { PartnerBrandsMarquee } from "@/components/store/partner-brands-marquee";
 import { CategoryStrip } from "@/components/store/category-strip";
 import { FeaturedProducts } from "@/components/store/featured-products";
 import { getCategoryBySlug, getFeaturedProducts } from "@/lib/store/catalog";
@@ -67,6 +68,7 @@ export default function StoreHomePage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <HeroCarousel />
+      <PartnerBrandsMarquee />
       <CategoryStrip />
       <FeaturedProducts />
 

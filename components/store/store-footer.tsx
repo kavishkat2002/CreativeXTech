@@ -131,6 +131,14 @@ export function StoreFooter() {
               </li>
               <li>
                 <Link
+                  href="/store/track-order"
+                  className="transition-colors hover:text-[#EA580C]"
+                >
+                  Track Your Order
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/store/return-policy"
                   className="transition-colors hover:text-[#EA580C]"
                 >
