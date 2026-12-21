@@ -152,6 +152,9 @@ export function XCardFooter() {
             rights reserved.
           </p>
           <div className="flex items-center gap-4">
+            <Link href="/xcard/return-policy" className="hover:text-white">
+              Return Policy
+            </Link>
             <Link href="/privacy-policy" className="hover:text-white">
               Privacy Policy
             </Link>

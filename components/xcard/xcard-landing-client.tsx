@@ -9,6 +9,8 @@ import {
   ImagePlus,
   Leaf,
   MessageCircle,
+  Pencil,
+  PlayCircle,
   QrCode,
   RefreshCw,
   ShoppingCart,
@@ -234,66 +236,135 @@ export function XCardLandingClient() {
 
   return (
     <div className="bg-[#080808] text-white">
-      {/* HERO SECTION (LuxNCard Digital Cards layout in CreativeX Obsidian + Orange) */}
-      <section className="mx-auto max-w-[1280px] px-5 pt-12 pb-16 lg:pt-16 lg:pb-24">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-          {/* Left Copy Column */}
-          <div className="lg:col-span-6">
-            <h1 className="text-4xl leading-[1.1] font-bold tracking-tight text-white sm:text-5xl lg:text-[3.25rem]">
-              XCard &ndash; Sri Lanka&apos;s No. 1 Smart Business Card
-            </h1>
-            <p className="mt-5 text-lg font-semibold text-[#EA580C]">
-              Tap Once. Connect Instantly.
-            </p>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#D6D3D1] sm:text-base">
-              Share your contact details, social links, portfolios and more with
-              a single tap or scan. No app needed. Update anytime and impress
-              every time with one XCard for a lifetime of use. Perfect for
-              professionals, teams, and businesses ready to modernize the way
-              they network.
-            </p>
+      {/* HERO SECTION */}
+      <section className="relative overflow-hidden bg-gradient-to-l from-[#F8F9FB] via-[#F2F3F5] to-[#E7E8EA] text-[#111111]">
+        {/* Full-bleed Studio Product Photograph on Desktop Left */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 hidden w-[60%] lg:block"
+        >
+          <img
+            src="/store/xcard-hero-studio.jpg"
+            alt=""
+            className="h-full w-full object-cover object-center"
+          />
+          {/* Seamless right fade into hero copy background */}
+          <div className="absolute inset-y-0 right-0 w-44 bg-gradient-to-l from-[#F4F5F7] via-[#F4F5F7]/80 to-transparent" />
+          {/* Subtle bottom fade for trust bar readability */}
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/15 to-transparent" />
+        </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <a
-                href="#customize"
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-[#EA580C] px-7 text-sm font-semibold text-white transition-colors hover:bg-[#C2410C]"
-              >
-                Get Your XCard
-                <ArrowRight className="size-4" />
-              </a>
-              <a
-                href="#lineup"
-                className="inline-flex h-12 items-center rounded-full border border-white/20 bg-transparent px-7 text-sm font-semibold text-white transition-colors hover:border-white"
-              >
-                Explore Products
-              </a>
+        <div className="relative z-10 mx-auto max-w-[1280px] px-5 pt-10 pb-8 lg:pt-16 lg:pb-10">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+            {/* Mobile / Tablet Studio Product Image (Top / Left) */}
+            <div className="lg:hidden">
+              <div className="overflow-hidden rounded-3xl border border-black/8 shadow-xl">
+                <img
+                  src="/store/xcard-hero-studio.jpg"
+                  alt="XCard Smart NFC Business Card and Digital Profile on iPhone"
+                  className="h-auto w-full object-cover"
+                />
+              </div>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-6 text-xs font-medium text-[#A8A29E]">
-              <span className="inline-flex items-center gap-2">
-                <Check className="size-3.5 text-[#EA580C]" />
-                No App Required
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <Check className="size-3.5 text-[#EA580C]" />
-                iOS &amp; Android Compatible
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <Check className="size-3.5 text-[#EA580C]" />
-                Islandwide Sri Lanka Delivery
-              </span>
+            {/* Right Copy Column */}
+            <div className="lg:col-span-6 lg:col-start-7">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#FED7AA] bg-[#FFF1E6] px-4 py-1.5 text-xs font-semibold text-[#171716] shadow-xs">
+                <Wifi className="size-3.5 rotate-90 text-[#EA580C]" />
+                <span>NFC Business Card</span>
+              </div>
+
+              <h1 className="mt-5 text-4xl leading-[1.06] font-extrabold tracking-tight text-[#111111] sm:text-5xl lg:text-[3.5rem]">
+                Sri Lanka&apos;s No. 1
+                <br />
+                Smart <span className="text-[#EA580C]">Business Card</span>
+              </h1>
+
+              <p className="mt-5 max-w-md text-sm leading-relaxed text-[#44403C] sm:text-[15px]">
+                Share your contact details, social links, portfolio and more
+                with a single tap or scan. No app needed. Update anytime and
+                impress every time with one XCard.
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3.5">
+                <a
+                  href="#customize"
+                  style={{ color: "#FFFFFF" }}
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#F97316] to-[#EA580C] px-7 text-sm font-semibold !text-white shadow-[0_12px_26px_-8px_rgba(234,88,12,0.65)] transition-all hover:-translate-y-0.5 hover:brightness-105"
+                >
+                  <span>Get Your XCard</span>
+                  <ArrowRight className="size-4 text-white" />
+                </a>
+                <a
+                  href="#how-it-works"
+                  style={{ color: "#111111" }}
+                  className="inline-flex h-12 items-center gap-2 rounded-full border border-[#171716]/25 bg-white/90 px-6 text-sm font-semibold !text-[#111111] shadow-xs backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#171716] hover:bg-white"
+                >
+                  <PlayCircle className="size-4 text-[#EA580C]" />
+                  <span>See How It Works</span>
+                </a>
+              </div>
+
+              {/* 3 Feature Highlights */}
+              <div className="mt-9 grid max-w-md grid-cols-3 gap-3">
+                <div className="flex flex-col items-center rounded-2xl border border-black/6 bg-white/80 px-2.5 py-3.5 text-center shadow-xs backdrop-blur-sm">
+                  <div className="flex size-10 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#EA580C]">
+                    <Wifi className="size-5" />
+                  </div>
+                  <p className="mt-2.5 text-[11px] leading-snug font-semibold text-[#171716] sm:text-xs">
+                    Tap &amp; Share
+                    <br />
+                    with NFC
+                  </p>
+                </div>
+                <div className="flex flex-col items-center rounded-2xl border border-black/6 bg-white/80 px-2.5 py-3.5 text-center shadow-xs backdrop-blur-sm">
+                  <div className="flex size-10 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#EA580C]">
+                    <Pencil className="size-5" />
+                  </div>
+                  <p className="mt-2.5 text-[11px] leading-snug font-semibold text-[#171716] sm:text-xs">
+                    Update Anytime
+                    <br />
+                    in Real-Time
+                  </p>
+                </div>
+                <div className="flex flex-col items-center rounded-2xl border border-black/6 bg-white/80 px-2.5 py-3.5 text-center shadow-xs backdrop-blur-sm">
+                  <div className="flex size-10 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#EA580C]">
+                    <BarChart3 className="size-5" />
+                  </div>
+                  <p className="mt-2.5 text-[11px] leading-snug font-semibold text-[#171716] sm:text-xs">
+                    Professional &amp;
+                    <br />
+                    Modern
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Right Interactive Phone Mockup */}
-          <div className="lg:col-span-6">
-            <XCardPhoneMockup
-              fullName={fullName}
-              jobTitle={jobTitle}
-              company={company}
-              phone={phone}
-              email={email}
-            />
+          {/* Bottom Frosted Trust Bar */}
+          <div className="mt-10 rounded-2xl border border-white/60 bg-white/80 px-6 py-3.5 shadow-[0_8px_30px_rgba(0,0,0,0.08)] backdrop-blur-md lg:mt-14 sm:rounded-full">
+            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2.5 text-xs font-semibold text-[#171716] sm:text-sm">
+              <span className="inline-flex items-center gap-2">
+                <Check className="size-4 text-[#EA580C]" />
+                No App Required
+              </span>
+              <span
+                aria-hidden="true"
+                className="hidden h-4 w-px bg-black/15 sm:inline-block"
+              />
+              <span className="inline-flex items-center gap-2">
+                <Check className="size-4 text-[#EA580C]" />
+                iOS &amp; Android Compatible
+              </span>
+              <span
+                aria-hidden="true"
+                className="hidden h-4 w-px bg-black/15 sm:inline-block"
+              />
+              <span className="inline-flex items-center gap-2">
+                <Check className="size-4 text-[#EA580C]" />
+                Islandwide Sri Lanka Delivery
+              </span>
+            </div>
           </div>
         </div>
       </section>
@@ -335,7 +406,10 @@ export function XCardLandingClient() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="border-t border-white/10 bg-[#080808] py-16">
+      <section
+        id="how-it-works"
+        className="border-t border-white/10 bg-[#080808] py-16"
+      >
         <div className="mx-auto max-w-[1280px] px-5">
           <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>

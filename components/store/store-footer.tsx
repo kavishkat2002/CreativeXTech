@@ -111,6 +111,14 @@ export function StoreFooter() {
               </li>
               <li>
                 <Link
+                  href="/store/return-policy"
+                  className="transition-colors hover:text-[#EA580C]"
+                >
+                  Return &amp; Refund Policy
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/contact?subject=CreativeX+Store+Support"
                   className="transition-colors hover:text-[#EA580C]"
                 >
@@ -169,6 +177,9 @@ export function StoreFooter() {
             rights reserved.
           </p>
           <div className="flex items-center gap-4">
+            <Link href="/store/return-policy" className="hover:text-[#141413]">
+              Return Policy
+            </Link>
             <Link href="/privacy-policy" className="hover:text-[#141413]">
               Privacy Policy
             </Link>
