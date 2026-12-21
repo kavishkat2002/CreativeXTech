@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#FFFFFF"/>
+  <ellipse cx="200" cy="318" rx="115" ry="14" fill="#141413" fill-opacity="0.08"/>
+  <!-- Main printer chassis -->
+  <rect x="86" y="156" width="228" height="148" rx="16" fill="#262624"/>
+  <rect x="94" y="164" width="212" height="58" rx="10" fill="#323230"/>
+  <!-- Top ADF scanner lid -->
+  <rect x="96" y="108" width="208" height="42" rx="10" fill="#1C1C1B"/>
+  <rect x="116" y="96" width="168" height="14" rx="4" fill="#3F3F3C"/>
+  <!-- Paper in ADF tray -->
+  <path d="M132 82H268L260 100H140L132 82Z" fill="#F4F3F1" stroke="#D6D3D1" stroke-width="2"/>
+  <!-- Output tray & printed page -->
+  <rect x="118" y="210" width="164" height="22" rx="4" fill="#141413"/>
+  <path d="M136 218H264L272 252H128L136 218Z" fill="#FAF9F7" stroke="#E7E5E4" stroke-width="2"/>
+  <rect x="150" y="227" width="76" height="4" rx="2" fill="#D6D3D1"/>
+  <rect x="150" y="236" width="52" height="4" rx="2" fill="#E7E5E4"/>
+  <!-- Lower paper cassette -->
+  <rect x="110" y="256" width="180" height="36" rx="6" fill="#1C1C1B"/>
+  <rect x="176" y="269" width="48" height="6" rx="3" fill="#57534E"/>
+  <!-- Control panel & accent -->
+  <rect x="242" y="174" width="52" height="24" rx="5" fill="#141413"/>
+  <circle cx="254" cy="186" r="4" fill="#EA580C"/>
+  <rect x="265" y="183" width="20" height="6" rx="2" fill="#57534E"/>
+</svg>

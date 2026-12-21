@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#FFFFFF"/>
+  <ellipse cx="200" cy="306" rx="135" ry="13" fill="#141413" fill-opacity="0.09"/>
+  <g transform="translate(56 108)">
+    <rect width="288" height="182" rx="16" fill="#D4B48C" stroke="#B89368" stroke-width="2"/>
+    <!-- Subtle wood grain lines -->
+    <path d="M16 34c70-6 180 8 256-2M12 78c90 5 170-6 264 3M18 134c80-4 160 6 254-3" stroke="#B89368" stroke-width="1.2" stroke-opacity="0.55" stroke-linecap="round"/>
+    <!-- Engraved NFC mark -->
+    <path d="M242 36c6 6 6 16 0 22M250 30c10 10 10 24 0 34M258 24c14 14 14 32 0 46" stroke="#29211B" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="28" y="110" fill="#29211B" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.4">CreativeX</text>
+    <text x="28" y="132" fill="#4A3B30" font-family="Helvetica Neue, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="2">LASER-ENGRAVED BAMBOO</text>
+    <rect x="28" y="148" width="44" height="3" rx="1.5" fill="#29211B"/>
+  </g>
+</svg>
