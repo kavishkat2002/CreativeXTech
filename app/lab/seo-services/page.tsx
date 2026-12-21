@@ -28,24 +28,26 @@ import { SeoInteractiveClient } from "@/components/lab/seo-interactive-client";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 
 export const metadata: Metadata = {
-  title: "SEO & AEO Services in Sri Lanka — 2027 Search & AI Ranking Packages | CreativeX Lab",
+  title: {
+    absolute: "SEO & AEO Services in Sri Lanka | CreativeX Lab",
+  },
   description:
-    "Complete SEO & AEO (Answer Engine Optimization) services in Sri Lanka by CreativeX Lab — rank on Google Page 1, Google Maps, and AI Answer Engines with transparent mid-scale LKR pricing.",
+    "SEO and Answer Engine Optimization (AEO) in Sri Lanka to rank on Google, Maps, and AI search — monthly plans from LKR 39,500/mo, setups from LKR 22,500.",
   alternates: { canonical: `${SITE_URL}/lab/seo-services` },
   openGraph: {
-    title: "SEO & AEO Services in Sri Lanka — 2027 Search & AI Ranking Packages | CreativeX Lab",
+    title: "SEO & AEO Services in Sri Lanka | CreativeX Lab",
     description:
-      "Foundational, technical, content, and authority SEO + AEO built for Sri Lankan companies and online stores — monthly retainers from LKR 39,500/mo and one-time setups from LKR 22,500.",
+      "SEO and Answer Engine Optimization (AEO) in Sri Lanka to rank on Google, Maps, and AI search — monthly plans from LKR 39,500/mo, setups from LKR 22,500.",
     url: `${SITE_URL}/lab/seo-services`,
     type: "website",
     siteName: "CreativeX Lab",
-    images: [{ url: "/og.png", width: 1730, height: 909, alt: "SEO & AEO Services in Sri Lanka — CreativeX Lab" }],
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "SEO & AEO Services in Sri Lanka | CreativeX Lab" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "SEO & AEO Services in Sri Lanka — 2027 Search & AI Ranking Packages | CreativeX Lab",
+    title: "SEO & AEO Services in Sri Lanka | CreativeX Lab",
     description:
-      "Foundational, technical, content, and authority SEO + AEO built for Sri Lankan companies and online stores — monthly retainers from LKR 39,500/mo and one-time setups from LKR 22,500.",
+      "SEO and Answer Engine Optimization (AEO) in Sri Lanka to rank on Google, Maps, and AI search — monthly plans from LKR 39,500/mo, setups from LKR 22,500.",
     images: ["/og.png"],
   },
 };

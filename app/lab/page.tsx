@@ -25,24 +25,26 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { LabLogo } from "@/components/lab/lab-logo";
 
 export const metadata: Metadata = {
-  title: "CreativeX Lab — Digital Innovation Studio, Sri Lanka",
+  title: {
+    absolute: "Web Design & Software Company in Sri Lanka | CreativeX Lab",
+  },
   description:
-    "CreativeX Lab is a digital innovation studio building websites, software platforms, AI automation and connected business solutions for growing companies.",
+    "CreativeX Lab is a Sri Lankan digital innovation studio building websites, e-commerce stores, hosting, SEO & AEO, maintenance, and business systems.",
   alternates: { canonical: `${SITE_URL}/lab` },
   openGraph: {
-    title: "CreativeX Lab — Digital Innovation Studio, Sri Lanka",
+    title: "Web Design & Software Company in Sri Lanka | CreativeX Lab",
     description:
-      "Websites, software platforms, AI automation and connected business solutions for growing companies.",
+      "CreativeX Lab is a Sri Lankan digital innovation studio building websites, e-commerce stores, hosting, SEO & AEO, maintenance, and business systems.",
     url: `${SITE_URL}/lab`,
     type: "website",
     siteName: "CreativeX Lab",
-    images: [{ url: "/og.png", width: 1730, height: 909, alt: "CreativeX Lab — Digital Innovation Studio, Sri Lanka" }],
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "Web Design & Software Company in Sri Lanka | CreativeX Lab" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "CreativeX Lab — Digital Innovation Studio, Sri Lanka",
+    title: "Web Design & Software Company in Sri Lanka | CreativeX Lab",
     description:
-      "Websites, software platforms, AI automation and connected business solutions for growing companies.",
+      "CreativeX Lab is a Sri Lankan digital innovation studio building websites, e-commerce stores, hosting, SEO & AEO, maintenance, and business systems.",
     images: ["/og.png"],
   },
 };

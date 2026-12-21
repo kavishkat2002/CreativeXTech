@@ -23,24 +23,26 @@ import { WebDesignPackagesClient } from "@/components/lab/web-design-packages-cl
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 
 export const metadata: Metadata = {
-  title: "Website & Web Design Packages in Sri Lanka — 2027 Price Guide | CreativeX Lab",
+  title: {
+    absolute: "Web Design Packages in Sri Lanka (LKR) | CreativeX Lab",
+  },
   description:
-    "Transparent 2027 website design and web development pricing in Sri Lanka by CreativeX Lab — from LKR 22,500 publisher sites to LKR 345,000 multi-sided platforms and custom web apps.",
+    "Transparent Sri Lanka web design packages from LKR 22,500 to LKR 345,000 for business sites, e-commerce, marketplaces, directories, and web apps.",
   alternates: { canonical: `${SITE_URL}/lab/web-design` },
   openGraph: {
-    title: "Website & Web Design Packages in Sri Lanka — 2027 Price Guide | CreativeX Lab",
+    title: "Web Design Packages in Sri Lanka (LKR) | CreativeX Lab",
     description:
-      "Compare upfront 2027 web design packages in Sri Lanka across business sites, e-commerce, marketplaces, directories, academies, and bespoke web apps.",
+      "Transparent Sri Lanka web design packages from LKR 22,500 to LKR 345,000 for business sites, e-commerce, marketplaces, directories, and web apps.",
     url: `${SITE_URL}/lab/web-design`,
     type: "website",
     siteName: "CreativeX Lab",
-    images: [{ url: "/og.png", width: 1730, height: 909, alt: "Website & Web Design Packages in Sri Lanka — CreativeX Lab" }],
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "Web Design Packages in Sri Lanka (LKR) | CreativeX Lab" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Website & Web Design Packages in Sri Lanka — 2027 Price Guide | CreativeX Lab",
+    title: "Web Design Packages in Sri Lanka (LKR) | CreativeX Lab",
     description:
-      "Compare upfront 2027 web design packages in Sri Lanka across business sites, e-commerce, marketplaces, directories, academies, and bespoke web apps.",
+      "Transparent Sri Lanka web design packages from LKR 22,500 to LKR 345,000 for business sites, e-commerce, marketplaces, directories, and web apps.",
     images: ["/og.png"],
   },
 };

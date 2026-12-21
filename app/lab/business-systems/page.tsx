@@ -22,24 +22,26 @@ import { LabLogo } from "@/components/lab/lab-logo";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 
 export const metadata: Metadata = {
-  title: "Business Systems for Sri Lankan SMEs — CRM, POS, HR & ERP | CreativeX Lab",
+  title: {
+    absolute: "Business Systems: CRM, POS, HR & ERP | CreativeX Lab",
+  },
   description:
-    "Custom CRM, POS & Inventory, HR & Attendance, and SME ERP systems in Sri Lanka by CreativeX Lab — zero per-user SaaS fees, mid-scale LKR pricing from LKR 95,000.",
+    "Custom CRM, POS & inventory, HR & attendance, and SME ERP systems in Sri Lanka from LKR 95,000 with zero per-user SaaS fees and full data ownership.",
   alternates: { canonical: `${SITE_URL}/lab/business-systems` },
   openGraph: {
-    title: "Business Systems for Sri Lankan SMEs — CRM, POS, HR & ERP | CreativeX Lab",
+    title: "Business Systems: CRM, POS, HR & ERP | CreativeX Lab",
     description:
-      "Replace spreadsheets with connected CRM, inventory, HR, and operations portals built for Sri Lankan SMEs.",
+      "Custom CRM, POS & inventory, HR & attendance, and SME ERP systems in Sri Lanka from LKR 95,000 with zero per-user SaaS fees and full data ownership.",
     url: `${SITE_URL}/lab/business-systems`,
     type: "website",
     siteName: "CreativeX Lab",
-    images: [{ url: "/og.png", width: 1730, height: 909, alt: "Business Systems for Sri Lankan SMEs — CreativeX Lab" }],
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "Business Systems: CRM, POS, HR & ERP | CreativeX Lab" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Business Systems for Sri Lankan SMEs — CRM, POS, HR & ERP | CreativeX Lab",
+    title: "Business Systems: CRM, POS, HR & ERP | CreativeX Lab",
     description:
-      "Replace spreadsheets with connected CRM, inventory, HR, and operations portals built for Sri Lankan SMEs.",
+      "Custom CRM, POS & inventory, HR & attendance, and SME ERP systems in Sri Lanka from LKR 95,000 with zero per-user SaaS fees and full data ownership.",
     images: ["/og.png"],
   },
 };

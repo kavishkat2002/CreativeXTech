@@ -155,15 +155,15 @@ export function buildLabHubGraph() {
         "@type": "WebPage",
         "@id": `${LAB_URL}#webpage`,
         url: LAB_URL,
-        name: "CreativeX Lab — Digital Innovation Studio, Sri Lanka",
+        name: "Web Design & Software Company in Sri Lanka | CreativeX Lab",
         description:
-          "CreativeX Lab is a digital innovation studio building websites, software platforms, AI automation and connected business solutions for growing companies.",
+          "CreativeX Lab is a Sri Lankan digital innovation studio building websites, e-commerce stores, hosting, SEO & AEO, maintenance, and business systems.",
         isPartOf: { "@id": WEBSITE_ID },
         about: { "@id": LAB_ORG_ID },
         inLanguage: "en",
       },
       {
-        "@type": "Organization",
+        "@type": "ProfessionalService",
         "@id": LAB_ORG_ID,
         name: "CreativeX Lab",
         url: LAB_URL,

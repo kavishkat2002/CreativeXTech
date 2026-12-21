@@ -26,24 +26,26 @@ import { LabLogo } from "@/components/lab/lab-logo";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 
 export const metadata: Metadata = {
-  title: "E-Commerce Website Packages in Sri Lanka — 2027 Store Pricing | CreativeX Lab",
+  title: {
+    absolute: "E-Commerce Website Packages Sri Lanka | CreativeX Lab",
+  },
   description:
-    "Compare CreativeX Lab 2027 e-commerce website packages in Sri Lanka — from LKR 34,500 starter online stores to LKR 175,000 flagship retail platforms with PayHere, Koko, COD & courier workflows.",
+    "E-commerce website packages in Sri Lanka from LKR 34,500 to LKR 175,000 with PayHere, Koko, COD, inventory management, and 1st-year managed hosting.",
   alternates: { canonical: `${SITE_URL}/lab/ecommerce` },
   openGraph: {
-    title: "E-Commerce Website Packages in Sri Lanka — 2027 Store Pricing | CreativeX Lab",
+    title: "E-Commerce Website Packages Sri Lanka | CreativeX Lab",
     description:
-      "Complete online store packages engineered for Sri Lankan brands — local card payments, BNPL, inventory management, automated invoices, and 1st-year managed cloud hosting.",
+      "E-commerce website packages in Sri Lanka from LKR 34,500 to LKR 175,000 with PayHere, Koko, COD, inventory management, and 1st-year managed hosting.",
     url: `${SITE_URL}/lab/ecommerce`,
     type: "website",
     siteName: "CreativeX Lab",
-    images: [{ url: "/og.png", width: 1730, height: 909, alt: "E-Commerce Website Packages in Sri Lanka — CreativeX Lab" }],
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "E-Commerce Website Packages Sri Lanka | CreativeX Lab" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "E-Commerce Website Packages in Sri Lanka — 2027 Store Pricing | CreativeX Lab",
+    title: "E-Commerce Website Packages Sri Lanka | CreativeX Lab",
     description:
-      "Complete online store packages engineered for Sri Lankan brands — local card payments, BNPL, inventory management, automated invoices, and 1st-year managed cloud hosting.",
+      "E-commerce website packages in Sri Lanka from LKR 34,500 to LKR 175,000 with PayHere, Koko, COD, inventory management, and 1st-year managed hosting.",
     images: ["/og.png"],
   },
 };

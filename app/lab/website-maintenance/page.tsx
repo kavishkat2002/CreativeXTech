@@ -22,24 +22,26 @@ import { MaintenanceInteractiveClient } from "@/components/lab/maintenance-inter
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 
 export const metadata: Metadata = {
-  title: "Website Maintenance & Security in Sri Lanka — 2027 Care Plans | CreativeX Lab",
+  title: {
+    absolute: "Website Maintenance & Security Sri Lanka | CreativeX Lab",
+  },
   description:
-    "WordPress & website maintenance in Sri Lanka by CreativeX Lab — updates, security hardening, 2FA, WAF, backups, and edits from LKR 5,500/month.",
+    "WordPress and website maintenance in Sri Lanka from LKR 5,500/month — safe updates, 2FA, WAF security hardening, automated backups, and speed checks.",
   alternates: { canonical: `${SITE_URL}/lab/website-maintenance` },
   openGraph: {
-    title: "Website Maintenance & Security in Sri Lanka — 2027 Care Plans | CreativeX Lab",
+    title: "Website Maintenance & Security Sri Lanka | CreativeX Lab",
     description:
-      "Keep your website fast, secure, and online with CreativeX Lab care plans from LKR 5,500/month.",
+      "WordPress and website maintenance in Sri Lanka from LKR 5,500/month — safe updates, 2FA, WAF security hardening, automated backups, and speed checks.",
     url: `${SITE_URL}/lab/website-maintenance`,
     type: "website",
     siteName: "CreativeX Lab",
-    images: [{ url: "/og.png", width: 1730, height: 909, alt: "Website Maintenance & Security in Sri Lanka — CreativeX Lab" }],
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "Website Maintenance & Security Sri Lanka | CreativeX Lab" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Website Maintenance & Security in Sri Lanka — 2027 Care Plans | CreativeX Lab",
+    title: "Website Maintenance & Security Sri Lanka | CreativeX Lab",
     description:
-      "Keep your website fast, secure, and online with CreativeX Lab care plans from LKR 5,500/month.",
+      "WordPress and website maintenance in Sri Lanka from LKR 5,500/month — safe updates, 2FA, WAF security hardening, automated backups, and speed checks.",
     images: ["/og.png"],
   },
 };

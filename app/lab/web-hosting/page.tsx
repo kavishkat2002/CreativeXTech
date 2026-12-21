@@ -27,24 +27,26 @@ import { LabLogo } from "@/components/lab/lab-logo";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 
 export const metadata: Metadata = {
-  title: "Web Hosting Sri Lanka — 2027 Managed Cloud & WordPress Hosting | CreativeX Lab",
+  title: {
+    absolute: "Managed Web Hosting in Sri Lanka | CreativeX Lab",
+  },
   description:
-    "Managed WordPress and cloud web hosting in Sri Lanka by CreativeX Lab — LKR 9,500, LKR 14,500, and LKR 26,500 annual plans with Singapore/USA nodes, free SSL, NVMe storage, and automated backups.",
+    "Managed WordPress and cloud hosting in Sri Lanka at LKR 9,500, LKR 14,500, and LKR 26,500/year with Singapore/USA nodes, free SSL, and backups.",
   alternates: { canonical: `${SITE_URL}/lab/web-hosting` },
   openGraph: {
-    title: "Web Hosting Sri Lanka — 2027 Managed Cloud & WordPress Hosting | CreativeX Lab",
+    title: "Managed Web Hosting in Sri Lanka | CreativeX Lab",
     description:
-      "Fast, secure managed web hosting for Sri Lankan businesses — free 1st-year hosting on CreativeX Lab builds, Singapore & USA cloud servers, free SSL, and 24/7 after-sales support.",
+      "Managed WordPress and cloud hosting in Sri Lanka at LKR 9,500, LKR 14,500, and LKR 26,500/year with Singapore/USA nodes, free SSL, and backups.",
     url: `${SITE_URL}/lab/web-hosting`,
     type: "website",
     siteName: "CreativeX Lab",
-    images: [{ url: "/og.png", width: 1730, height: 909, alt: "Web Hosting Sri Lanka — CreativeX Lab" }],
+    images: [{ url: "/og.png", width: 1730, height: 909, alt: "Managed Web Hosting in Sri Lanka | CreativeX Lab" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Web Hosting Sri Lanka — 2027 Managed Cloud & WordPress Hosting | CreativeX Lab",
+    title: "Managed Web Hosting in Sri Lanka | CreativeX Lab",
     description:
-      "Fast, secure managed web hosting for Sri Lankan businesses — free 1st-year hosting on CreativeX Lab builds, Singapore & USA cloud servers, free SSL, and 24/7 after-sales support.",
+      "Managed WordPress and cloud hosting in Sri Lanka at LKR 9,500, LKR 14,500, and LKR 26,500/year with Singapore/USA nodes, free SSL, and backups.",
     images: ["/og.png"],
   },
 };

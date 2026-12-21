@@ -376,7 +376,6 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <head>
         <meta name="google-site-verification" content="GVZZ1telPd2vPJ5mQlTB7Up1pyeP94YYIVAL0UfYwqc" />
-        <meta name="codex-preview" content="development" />
         <meta name="format-detection" content="telephone=no" />
         {/* Core Web Vitals — resource hints */}
         <link rel="preconnect" href="https://www.googletagmanager.com" />
