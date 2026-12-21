@@ -7,6 +7,22 @@ import type {
 
 export const HERO_SLIDES: HeroSlide[] = [
   {
+    id: "xcard-nfc-solutions",
+    kicker: "NFC BUSINESS SOLUTIONS",
+    titleStart: "XCard Smart NFC Cards & Stands for",
+    titleAccent: "Modern Networking",
+    subtitle:
+      "Share your contact details, digital profile, and Google Review links with a single tap or scan. No app required.",
+    primaryCtaLabel: "Customize Your XCard",
+    primaryCtaHref: "/xcard#customize",
+    secondaryCtaLabel: "Explore XCard",
+    secondaryCtaHref: "/xcard",
+    image: "/store/xcard-hero-studio.jpg",
+    peekTitle: "XCard NFC Solutions",
+    peekSubtitle: "Smart business cards, review stands & corporate team packs.",
+    peekTone: "slate",
+  },
+  {
     id: "robotics-automation",
     kicker: "CREATIVEX STORE",
     titleStart: "Robotics & Automation Solutions for",
@@ -141,6 +157,46 @@ export const STORE_CATEGORIES: StoreCategory[] = [
 ];
 
 export const STORE_PRODUCTS: StoreProduct[] = [
+  {
+    id: "cx-sec-ezviz-h9c-3k",
+    slug: "ezviz-h9c-3k-dual-lens-pan-tilt-4g-wifi-camera",
+    sku: "EZVIZ-H9C-3K-4G",
+    name: "EZVIZ H9c 3K Dual-Lens Pan & Tilt 4G & Wi-Fi Camera",
+    brand: "EZVIZ",
+    categorySlug: "security-surveillance",
+    featuredGroup: "iot",
+    badge: "Hot",
+    priceLkr: 26100,
+    compareAtPriceLkr: 31840,
+    stockStatus: "in_stock",
+    warranty: "1 Year Official Sri Lanka Warranty",
+    deliveryEstimate: "1–3 Business Days (Islandwide)",
+    shortDescription:
+      "Dual 3K+3K outdoor smart security camera with 360° pan & tilt, co-detection auto-tracking, color night vision, and 4G + Wi-Fi connectivity.",
+    description:
+      "Protect large outdoor spaces with the EZVIZ H9c 3K Dual-Lens Pan & Tilt 4G & Wi-Fi Camera. Engineered with two synchronized 3K lenses — a wide-angle fixed top lens and a 360° motorized bottom pan-and-tilt lens — it monitors two directions simultaneously and automatically locks onto moving people or vehicles. Built with weatherproof outdoor housing, full-color night vision, active siren & strobe defense, two-way audio, and up to 512 GB microSD storage for reliable 24/7 surveillance across homes, warehouses, and commercial premises in Sri Lanka.",
+    highlights: [
+      "Dual 3K + 3K Lenses: Fixed wide-angle upper lens + 360° motorized pan & tilt lower lens",
+      "Smart Co-Detection & Auto-Tracking: AI-powered human and vehicle shape detection",
+      "Color Night Vision up to 40m with built-in spotlights and IR mode",
+      "Active Defense: Loud siren and flashing dual spotlights deter intruders",
+      "Weatherproof Outdoor Design with Dual High-Gain Antennas (4G & Wi-Fi)",
+      "Two-Way Talk & Flexible Storage: Supports microSD up to 512 GB & EZVIZ CloudPlay",
+    ],
+    specs: [
+      { label: "Resolution", value: "Dual 3K + 3K (2880 × 1620)" },
+      { label: "Lens System", value: "2.8mm Fixed Top Lens + 6mm Pan & Tilt Bottom Lens" },
+      { label: "Connectivity", value: "4G LTE & 2.4 GHz Dual-Antenna Wi-Fi + RJ45" },
+      { label: "Night Vision", value: "Color Night Vision & IR up to 40m" },
+      { label: "AI Detection", value: "Human & Vehicle Shape Detection + Auto-Tracking" },
+      { label: "Audio", value: "Built-in Mic & Speaker (Two-Way Talk)" },
+      { label: "Storage", value: "MicroSD Card (up to 512 GB) & EZVIZ CloudPlay" },
+      { label: "Weather Rating", value: "Weatherproof Outdoor Enclosure" },
+    ],
+    image: "/store/prod-ezviz-h9c-3k.png",
+    gallery: ["/store/prod-ezviz-h9c-3k.png"],
+    featured: true,
+  },
   {
     id: "aerox-inspect-m4",
     slug: "aerox-inspect-m4",
@@ -965,21 +1021,25 @@ export const STORE_PRODUCTS: StoreProduct[] = [
   },
 ];
 
-export function getAllProducts(): StoreProduct[] {
+export function getAllProducts(includeHidden = false): StoreProduct[] {
+  let list: StoreProduct[] = STORE_PRODUCTS;
   if (typeof window !== "undefined") {
     try {
       const raw = window.localStorage.getItem("cx_admin_store_products_v1");
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed as StoreProduct[];
+          const stored = parsed as StoreProduct[];
+          const storedIds = new Set(stored.map((p) => p.id));
+          const missingStatic = STORE_PRODUCTS.filter((p) => !storedIds.has(p.id));
+          list = [...missingStatic, ...stored];
         }
       }
     } catch {
       // ignore invalid storage
     }
   }
-  return STORE_PRODUCTS;
+  return includeHidden ? list : list.filter((p) => !p.hidden);
 }
 
 export function getFeaturedProducts(
@@ -1001,8 +1061,26 @@ export function getProductById(id: string): StoreProduct | undefined {
   return getAllProducts().find((p) => p.id === id);
 }
 
+export function getAllCategories(includeHidden = false): StoreCategory[] {
+  let list: StoreCategory[] = STORE_CATEGORIES;
+  if (typeof window !== "undefined") {
+    try {
+      const raw = window.localStorage.getItem("cx_admin_store_categories_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          list = parsed as StoreCategory[];
+        }
+      }
+    } catch {
+      // ignore invalid storage
+    }
+  }
+  return includeHidden ? list : list.filter((c) => !c.hidden);
+}
+
 export function getCategoryBySlug(slug: string): StoreCategory | undefined {
-  return STORE_CATEGORIES.find((c) => c.slug === slug);
+  return getAllCategories(true).find((c) => c.slug === slug);
 }
 
 export function getProductsByCategory(categorySlug: string): StoreProduct[] {

@@ -1,8 +1,27 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { STORE_CATEGORIES } from "@/lib/store/catalog";
+import { getAllCategories } from "@/lib/store/catalog";
 
 export function CategoryStrip() {
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    setTick(1);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "cx_admin_store_categories_v1") {
+        setTick((t) => t + 1);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  void tick;
+  const categories = getAllCategories();
+
   return (
     <section
       className="cx-store-container mt-10"
@@ -25,7 +44,7 @@ export function CategoryStrip() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9">
-        {STORE_CATEGORIES.map((category, index) => {
+        {categories.map((category, index) => {
           const isPrimaryTile = index === 0;
           const isNfc = category.slug === "nfc-business-cards";
           const href = isNfc

@@ -6,10 +6,10 @@ import { useRouter } from "next/navigation";
 import { Filter, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
 import {
   getAllBrands,
+  getAllCategories,
   getAllProducts,
   getCategoryBySlug,
   searchAndFilterProducts,
-  STORE_CATEGORIES,
   type CatalogSort,
 } from "@/lib/store/catalog";
 import { ProductCard } from "./product-card";
@@ -51,7 +51,10 @@ export function CatalogBrowser({
   useEffect(() => {
     setCatalogTick(1);
     const onStorage = (e: StorageEvent) => {
-      if (e.key === "cx_admin_store_products_v1") {
+      if (
+        e.key === "cx_admin_store_products_v1" ||
+        e.key === "cx_admin_store_categories_v1"
+      ) {
         setCatalogTick((t) => t + 1);
       }
     };
@@ -64,10 +67,12 @@ export function CatalogBrowser({
     return getAllBrands();
   }, [catalogTick]);
 
-  const visibleCategories = useMemo(
-    () => STORE_CATEGORIES.filter((cat) => cat.slug !== "nfc-business-cards"),
-    []
-  );
+  const visibleCategories = useMemo(() => {
+    void catalogTick;
+    return getAllCategories().filter(
+      (cat) => cat.slug !== "nfc-business-cards"
+    );
+  }, [catalogTick]);
 
   const visibleStoreProducts = useMemo(() => {
     void catalogTick;

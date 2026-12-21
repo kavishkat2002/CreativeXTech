@@ -50,7 +50,15 @@ interface StoreContextValue {
   isWishlisted: (productId: string) => boolean;
 }
 
-const StoreContext = createContext<StoreContextValue | null>(null);
+const globalForStore = globalThis as unknown as {
+  __cxStoreContext?: React.Context<StoreContextValue | null>;
+};
+
+const StoreContext =
+  globalForStore.__cxStoreContext ??
+  (globalForStore.__cxStoreContext = createContext<StoreContextValue | null>(
+    null
+  ));
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);

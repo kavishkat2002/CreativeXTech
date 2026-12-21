@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Check,
@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 import { CONTACT_PHONE } from "@/lib/seo";
+import { getRelatedProducts } from "@/lib/store/catalog";
 import { formatStorePrice } from "@/lib/store/currency";
 import type { StoreCategory, StoreProduct } from "@/lib/store/types";
 import { useStore } from "./store-provider";
@@ -35,6 +36,22 @@ export function ProductDetailClient({
 
   const [selectedImage, setSelectedImage] = useState(product.image);
   const [quantity, setQuantity] = useState(1);
+  const [liveRelatedProducts, setLiveRelatedProducts] =
+    useState<StoreProduct[]>(relatedProducts);
+
+  useEffect(() => {
+    const refreshRelated = () => {
+      setLiveRelatedProducts(getRelatedProducts(product, 4));
+    };
+    refreshRelated();
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "cx_admin_store_products_v1") {
+        refreshRelated();
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [product]);
 
   const wishlisted = hydrated ? isWishlisted(product.id) : false;
   const whatsappDigits = CONTACT_PHONE.replace(/\D/g, "");
@@ -136,15 +153,27 @@ export function ProductDetailClient({
 
             {/* Price & Stock */}
             <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-y border-[#E7E5E4] py-4">
-              <div className="flex items-baseline gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <span className="text-2xl font-bold text-[#141413] sm:text-3xl">
                   {formatStorePrice(product.priceLkr, currency)}
                 </span>
-                {product.compareAtPriceLkr && (
-                  <span className="text-sm text-[#78716C] line-through">
-                    {formatStorePrice(product.compareAtPriceLkr, currency)}
-                  </span>
-                )}
+                {product.compareAtPriceLkr &&
+                  product.compareAtPriceLkr > product.priceLkr && (
+                    <>
+                      <span className="text-sm font-semibold text-[#EF4444] line-through">
+                        {formatStorePrice(product.compareAtPriceLkr, currency)}
+                      </span>
+                      <span className="rounded-md bg-[#EF4444] px-2 py-0.5 text-xs font-bold text-white">
+                        -
+                        {Math.round(
+                          ((product.compareAtPriceLkr - product.priceLkr) /
+                            product.compareAtPriceLkr) *
+                            100
+                        )}
+                        %
+                      </span>
+                    </>
+                  )}
               </div>
 
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-semibold text-[#15803D]">
@@ -289,13 +318,13 @@ export function ProductDetailClient({
       </section>
 
       {/* Related Products */}
-      {relatedProducts.length > 0 && (
+      {liveRelatedProducts.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-5 text-xl font-bold text-[#141413]">
             Related Hardware &amp; Systems
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {relatedProducts.map((rel) => (
+            {liveRelatedProducts.map((rel) => (
               <ProductCard key={rel.id} product={rel} />
             ))}
           </div>

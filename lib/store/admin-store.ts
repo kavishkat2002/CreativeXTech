@@ -1,10 +1,12 @@
-import { STORE_PRODUCTS } from "./catalog";
+import { STORE_CATEGORIES, STORE_PRODUCTS } from "./catalog";
 import type {
   CheckoutMode,
   CurrencyCode,
+  FeaturedFilterGroup,
   PaymentMethod,
   ProductBadge,
   StockStatus,
+  StoreCategory,
   StoreProduct,
 } from "./types";
 
@@ -280,5 +282,232 @@ export function createEmptyProduct(channel: OrderChannel): StoreProduct {
     image: isXCard ? "/store/xcard-classic-black.png" : "/store/prod-edge-pc.png",
     gallery: [],
     featured: true,
+  };
+}
+
+// ─── Promotion Codes ──────────────────────────────────────────────────────────
+
+export type PromoType = "percentage" | "fixed_amount" | "delivery_discount";
+
+export interface PromoCode {
+  id: string;
+  code: string;
+  type: PromoType;
+  value: number;
+  minOrderLkr: number;
+  maxUses: number;
+  usedCount: number;
+  startsAt: string;
+  expiresAt: string;
+  active: boolean;
+}
+
+const PROMOS_STORAGE_KEY = "cx_admin_store_promos_v1";
+
+const SEED_PROMOS: PromoCode[] = [
+  {
+    id: "promo-seed-1",
+    code: "CREATIVEX10",
+    type: "percentage",
+    value: 10,
+    minOrderLkr: 5000,
+    maxUses: 100,
+    usedCount: 3,
+    startsAt: "2026-01-01",
+    expiresAt: "2027-12-31",
+    active: true,
+  },
+  {
+    id: "promo-seed-2",
+    code: "FREEDEL",
+    type: "delivery_discount",
+    value: 400,
+    minOrderLkr: 3000,
+    maxUses: 50,
+    usedCount: 1,
+    startsAt: "2026-01-01",
+    expiresAt: "2027-12-31",
+    active: true,
+  },
+];
+
+export function loadAdminPromos(): PromoCode[] {
+  if (typeof window === "undefined") return SEED_PROMOS;
+  try {
+    const raw = window.localStorage.getItem(PROMOS_STORAGE_KEY);
+    if (!raw) {
+      window.localStorage.setItem(PROMOS_STORAGE_KEY, JSON.stringify(SEED_PROMOS));
+      return SEED_PROMOS;
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : SEED_PROMOS;
+  } catch {
+    return SEED_PROMOS;
+  }
+}
+
+export function saveAdminPromos(promos: PromoCode[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(PROMOS_STORAGE_KEY, JSON.stringify(promos));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function validateAndCalculatePromo(
+  rawCode: string,
+  subtotalLkr: number,
+  deliveryFeeLkr: number
+): {
+  valid: boolean;
+  promo?: PromoCode;
+  orderDiscountLkr: number;
+  deliveryDiscountLkr: number;
+  totalDiscountLkr: number;
+  error?: string;
+} {
+  const code = rawCode.trim().toUpperCase();
+  if (!code) {
+    return {
+      valid: false,
+      orderDiscountLkr: 0,
+      deliveryDiscountLkr: 0,
+      totalDiscountLkr: 0,
+      error: "Please enter a promotion code.",
+    };
+  }
+
+  const promos = loadAdminPromos();
+  const promo = promos.find((p) => p.code.toUpperCase() === code);
+  if (!promo || !promo.active) {
+    return {
+      valid: false,
+      orderDiscountLkr: 0,
+      deliveryDiscountLkr: 0,
+      totalDiscountLkr: 0,
+      error: "Invalid or inactive promotion code.",
+    };
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  if (promo.startsAt && today < promo.startsAt) {
+    return {
+      valid: false,
+      orderDiscountLkr: 0,
+      deliveryDiscountLkr: 0,
+      totalDiscountLkr: 0,
+      error: `This promotion starts on ${promo.startsAt}.`,
+    };
+  }
+  if (promo.expiresAt && today > promo.expiresAt) {
+    return {
+      valid: false,
+      orderDiscountLkr: 0,
+      deliveryDiscountLkr: 0,
+      totalDiscountLkr: 0,
+      error: "This promotion code has expired.",
+    };
+  }
+  if (promo.maxUses > 0 && promo.usedCount >= promo.maxUses) {
+    return {
+      valid: false,
+      orderDiscountLkr: 0,
+      deliveryDiscountLkr: 0,
+      totalDiscountLkr: 0,
+      error: "This promotion code has reached its usage limit.",
+    };
+  }
+  if (promo.minOrderLkr > 0 && subtotalLkr < promo.minOrderLkr) {
+    return {
+      valid: false,
+      orderDiscountLkr: 0,
+      deliveryDiscountLkr: 0,
+      totalDiscountLkr: 0,
+      error: `Minimum order of LKR ${promo.minOrderLkr.toLocaleString()} required.`,
+    };
+  }
+
+  let orderDiscountLkr = 0;
+  let deliveryDiscountLkr = 0;
+
+  if (promo.type === "percentage") {
+    orderDiscountLkr = Math.min(
+      subtotalLkr,
+      Math.round((subtotalLkr * Math.min(100, Math.max(0, promo.value))) / 100)
+    );
+  } else if (promo.type === "fixed_amount") {
+    orderDiscountLkr = Math.min(subtotalLkr, Math.max(0, promo.value));
+  } else if (promo.type === "delivery_discount") {
+    deliveryDiscountLkr = Math.min(deliveryFeeLkr, Math.max(0, promo.value));
+  }
+
+  const totalDiscountLkr = orderDiscountLkr + deliveryDiscountLkr;
+
+  return {
+    valid: true,
+    promo,
+    orderDiscountLkr,
+    deliveryDiscountLkr,
+    totalDiscountLkr,
+  };
+}
+
+export function incrementPromoUsage(rawCode: string): void {
+  const code = rawCode.trim().toUpperCase();
+  if (!code) return;
+  const promos = loadAdminPromos();
+  const next = promos.map((p) =>
+    p.code.toUpperCase() === code ? { ...p, usedCount: p.usedCount + 1 } : p
+  );
+  saveAdminPromos(next);
+}
+
+// ─── Categories ───────────────────────────────────────────────────────────────
+
+const CATEGORIES_STORAGE_KEY = "cx_admin_store_categories_v1";
+
+export function loadAdminCategories(): StoreCategory[] {
+  if (typeof window === "undefined") return STORE_CATEGORIES;
+  try {
+    const raw = window.localStorage.getItem(CATEGORIES_STORAGE_KEY);
+    if (!raw) return STORE_CATEGORIES;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : STORE_CATEGORIES;
+  } catch {
+    return STORE_CATEGORIES;
+  }
+}
+
+export function saveAdminCategories(categories: StoreCategory[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(categories));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function resetAdminCategories(): StoreCategory[] {
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem(CATEGORIES_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+  }
+  return STORE_CATEGORIES;
+}
+
+export function createEmptyCategory(): StoreCategory {
+  const ts = Date.now().toString().slice(-4);
+  return {
+    slug: `category-${ts}`,
+    name: "New Category",
+    shortName: "New",
+    description: "Explore curated hardware and smart devices in this category.",
+    image: "/store/cat-iot.png",
+    featuredGroup: "iot" as Exclude<FeaturedFilterGroup, "all">,
+    hidden: false,
   };
 }

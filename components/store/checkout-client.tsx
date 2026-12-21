@@ -18,7 +18,13 @@ import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 import { CONTACT_PHONE } from "@/lib/seo";
 import { getProductBySlug } from "@/lib/store/catalog";
 import { formatStorePrice } from "@/lib/store/currency";
-import { isXCardProduct, recordCheckoutOrder } from "@/lib/store/admin-store";
+import {
+  incrementPromoUsage,
+  isXCardProduct,
+  recordCheckoutOrder,
+  validateAndCalculatePromo,
+  type PromoCode,
+} from "@/lib/store/admin-store";
 import type { CheckoutMode, PaymentMethod } from "@/lib/store/types";
 import { useStore } from "./store-provider";
 
@@ -108,6 +114,9 @@ export function CheckoutClient({
   const [deliveryMethod, setDeliveryMethod] = useState<"standard" | "fast">(
     "standard"
   );
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<PromoCode | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
   const [orderSuccess, setOrderSuccess] = useState<OrderSuccessState | null>(
     null
   );
@@ -177,7 +186,40 @@ export function CheckoutClient({
   );
 
   const deliveryFeeLkr = deliveryMethod === "fast" ? 700 : 400;
-  const finalTotalLkr = effectiveTotalLkr + deliveryFeeLkr;
+  const promoCalc = useMemo(() => {
+    if (!appliedPromo) {
+      return { orderDiscountLkr: 0, deliveryDiscountLkr: 0, totalDiscountLkr: 0 };
+    }
+    const res = validateAndCalculatePromo(
+      appliedPromo.code,
+      effectiveTotalLkr,
+      deliveryFeeLkr
+    );
+    return res.valid
+      ? res
+      : { orderDiscountLkr: 0, deliveryDiscountLkr: 0, totalDiscountLkr: 0 };
+  }, [appliedPromo, effectiveTotalLkr, deliveryFeeLkr]);
+
+  const finalTotalLkr = Math.max(
+    0,
+    effectiveTotalLkr + deliveryFeeLkr - promoCalc.totalDiscountLkr
+  );
+
+  const handleApplyPromo = () => {
+    setPromoError(null);
+    const res = validateAndCalculatePromo(
+      promoInput,
+      effectiveTotalLkr,
+      deliveryFeeLkr
+    );
+    if (!res.valid || !res.promo) {
+      setAppliedPromo(null);
+      setPromoError(res.error || "Invalid promotion code.");
+      return;
+    }
+    setAppliedPromo(res.promo);
+    toast.success(`Promotion ${res.promo.code} applied!`);
+  };
 
   const onSubmit = async (values: CheckoutFormValues) => {
     if (effectiveItems.length === 0) {
@@ -235,9 +277,12 @@ export function CheckoutClient({
           ? new Date(Date.now() + 10 * 60 * 1000).toISOString()
           : undefined,
         currency,
-        totalLkr: data.totalLkr ?? finalTotalLkr,
+        totalLkr: finalTotalLkr,
         notes: [
           `Delivery: ${deliveryMethod === "fast" ? "Fast (LKR 700)" : "Standard (LKR 400)"}`,
+          appliedPromo
+            ? `Promo: ${appliedPromo.code} (-LKR ${promoCalc.totalDiscountLkr.toLocaleString()})`
+            : "",
           values.notes?.trim() || "",
         ]
           .filter(Boolean)
@@ -252,6 +297,10 @@ export function CheckoutClient({
           options: entry.options,
         })),
       });
+
+      if (appliedPromo) {
+        incrementPromoUsage(appliedPromo.code);
+      }
 
       if (isBankTransfer) {
         clearCart();
@@ -877,6 +926,64 @@ export function CheckoutClient({
                 )}
               </ul>
 
+              {/* Promotion Code Section */}
+              <div className="mt-4 border-t border-[#E7E5E4] pt-4">
+                <p className="mb-2 text-xs font-bold text-[#141413]">
+                  Promotion
+                </p>
+                {appliedPromo ? (
+                  <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs">
+                    <div>
+                      <span className="font-mono font-bold text-emerald-800">
+                        {appliedPromo.code}
+                      </span>
+                      <span className="ml-1.5 text-emerald-700">
+                        (-{formatStorePrice(promoCalc.totalDiscountLkr, currency)})
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAppliedPromo(null);
+                        setPromoInput("");
+                        setPromoError(null);
+                      }}
+                      className="text-[11px] font-semibold text-red-600 hover:underline"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={promoInput}
+                        onChange={(e) => {
+                          setPromoInput(e.target.value.toUpperCase());
+                          if (promoError) setPromoError(null);
+                        }}
+                        placeholder="Enter Promotion Code"
+                        aria-label="Enter Promotion Code"
+                        className="h-10 min-w-0 flex-1 rounded-lg border border-[#D6D3D1] bg-[#FAF9F7] px-3 text-xs font-medium text-[#141413] uppercase placeholder:normal-case focus:border-[#EA580C] focus:bg-white focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleApplyPromo}
+                        className="h-10 shrink-0 rounded-lg bg-[#0EA5E9] px-4 text-xs font-bold tracking-wide text-white transition-colors hover:bg-[#0284C7]"
+                      >
+                        APPLY
+                      </button>
+                    </div>
+                    {promoError && (
+                      <p className="mt-1.5 text-[11px] font-medium text-[#DC2626]">
+                        {promoError}
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+
               <div className="mt-4 space-y-2 border-t border-[#E7E5E4] pt-4 text-xs">
                 <div className="flex items-center justify-between text-[#57534E]">
                   <span>Subtotal</span>
@@ -892,6 +999,14 @@ export function CheckoutClient({
                     {formatStorePrice(deliveryFeeLkr, currency)}
                   </span>
                 </div>
+                {promoCalc.totalDiscountLkr > 0 && (
+                  <div className="flex items-center justify-between text-[#15803D]">
+                    <span>Promotion ({appliedPromo?.code})</span>
+                    <span className="font-bold">
+                      -{formatStorePrice(promoCalc.totalDiscountLkr, currency)}
+                    </span>
+                  </div>
+                )}
                 <div className="flex items-baseline justify-between border-t border-[#E7E5E4] pt-3">
                   <span className="text-sm font-semibold text-[#141413]">
                     Final Total

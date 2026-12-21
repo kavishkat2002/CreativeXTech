@@ -19,6 +19,7 @@ export interface StoreCategory {
   description: string;
   image: string;
   featuredGroup: Exclude<FeaturedFilterGroup, "all">;
+  hidden?: boolean;
 }
 
 export interface ProductSpec {
@@ -51,6 +52,7 @@ export interface StoreProduct {
   gallery: string[];
   videoUrl?: string;
   featured: boolean;
+  hidden?: boolean;
 }
 
 export interface HeroSlide {

@@ -85,15 +85,27 @@ export function ProductCard({ product }: { product: StoreProduct }) {
         </p>
 
         <div className="mt-auto pt-4">
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-base font-bold text-[#141413]">
               {formatStorePrice(product.priceLkr, currency)}
             </span>
-            {product.compareAtPriceLkr && (
-              <span className="text-xs text-[#78716C] line-through">
-                {formatStorePrice(product.compareAtPriceLkr, currency)}
-              </span>
-            )}
+            {product.compareAtPriceLkr &&
+              product.compareAtPriceLkr > product.priceLkr && (
+                <>
+                  <span className="text-xs font-semibold text-[#EF4444] line-through">
+                    {formatStorePrice(product.compareAtPriceLkr, currency)}
+                  </span>
+                  <span className="rounded-md bg-[#EF4444] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    -
+                    {Math.round(
+                      ((product.compareAtPriceLkr - product.priceLkr) /
+                        product.compareAtPriceLkr) *
+                        100
+                    )}
+                    %
+                  </span>
+                </>
+              )}
           </div>
 
           <button

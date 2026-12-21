@@ -6,31 +6,49 @@ import {
   CreditCard,
   Edit3,
   ExternalLink,
+  Eye,
+  EyeOff,
   Film,
   ImagePlus,
+  Layers,
   Package,
   Plus,
   RefreshCw,
   Search,
   ShoppingBag,
+  Tag,
   Trash2,
   X,
 } from "lucide-react";
 import {
+  createEmptyCategory,
   createEmptyProduct,
   isXCardProduct,
+  loadAdminCategories,
   loadAdminOrders,
   loadAdminProducts,
+  loadAdminPromos,
+  resetAdminCategories,
   resetAdminProducts,
+  saveAdminCategories,
   saveAdminOrders,
   saveAdminProducts,
+  saveAdminPromos,
   type OrderChannel,
   type OrderStatus,
+  type PromoCode,
+  type PromoType,
   type StoreOrder,
 } from "@/lib/store/admin-store";
 import { STORE_CATEGORIES } from "@/lib/store/catalog";
 import { formatStorePrice } from "@/lib/store/currency";
-import type { ProductBadge, StockStatus, StoreProduct } from "@/lib/store/types";
+import type {
+  FeaturedFilterGroup,
+  ProductBadge,
+  StockStatus,
+  StoreCategory,
+  StoreProduct,
+} from "@/lib/store/types";
 
 const ORDER_STATUS_OPTIONS: Array<{
   value: OrderStatus;
@@ -47,9 +65,19 @@ const ORDER_STATUS_OPTIONS: Array<{
 ];
 
 export default function AdminStorePage() {
-  const [activeTab, setActiveTab] = useState<"orders" | "products">("orders");
+  const [activeTab, setActiveTab] = useState<
+    "orders" | "products" | "categories" | "promos"
+  >("orders");
   const [orders, setOrders] = useState<StoreOrder[]>([]);
   const [products, setProducts] = useState<StoreProduct[]>([]);
+  const [categories, setCategories] = useState<StoreCategory[]>([]);
+  const [promos, setPromos] = useState<PromoCode[]>([]);
+  const [editingCategory, setEditingCategory] = useState<StoreCategory | null>(
+    null
+  );
+  const [isNewCategory, setIsNewCategory] = useState(false);
+  const [editingPromo, setEditingPromo] = useState<PromoCode | null>(null);
+  const [isNewPromo, setIsNewPromo] = useState(false);
   const [channelFilter, setChannelFilter] = useState<"all" | OrderChannel>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | OrderStatus>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -61,6 +89,8 @@ export default function AdminStorePage() {
   useEffect(() => {
     setOrders(loadAdminOrders());
     setProducts(loadAdminProducts());
+    setCategories(loadAdminCategories());
+    setPromos(loadAdminPromos());
   }, []);
 
   const showToast = (msg: string) => {
@@ -161,11 +191,105 @@ export default function AdminStorePage() {
     showToast("Product removed");
   };
 
+  const handleToggleProductHidden = (productId: string) => {
+    const target = products.find((p) => p.id === productId);
+    const nextHidden = !target?.hidden;
+    const updated = products.map((p) =>
+      p.id === productId ? { ...p, hidden: nextHidden } : p
+    );
+    setProducts(updated);
+    saveAdminProducts(updated);
+    showToast(
+      nextHidden
+        ? "Product hidden from Store & XCard"
+        : "Product visible on Store & XCard"
+    );
+  };
+
   const handleResetCatalog = () => {
     if (!window.confirm("Reset all product edits back to the default catalog?")) return;
     const defaults = resetAdminProducts();
     setProducts(defaults);
     showToast("Catalog reset to defaults");
+  };
+
+  // Category Actions
+  const handleSaveCategory = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingCategory) return;
+    const cleanSlug = editingCategory.slug
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, "-");
+    const normalized: StoreCategory = { ...editingCategory, slug: cleanSlug };
+    const updated = isNewCategory
+      ? [normalized, ...categories]
+      : categories.map((c) => (c.slug === normalized.slug ? normalized : c));
+    setCategories(updated);
+    saveAdminCategories(updated);
+    setEditingCategory(null);
+    setIsNewCategory(false);
+    showToast(isNewCategory ? "Category added" : "Category updated");
+  };
+
+  const handleToggleCategoryHidden = (slug: string) => {
+    const target = categories.find((c) => c.slug === slug);
+    const nextHidden = !target?.hidden;
+    const updated = categories.map((c) =>
+      c.slug === slug ? { ...c, hidden: nextHidden } : c
+    );
+    setCategories(updated);
+    saveAdminCategories(updated);
+    showToast(nextHidden ? "Category hidden from Store" : "Category visible on Store");
+  };
+
+  const handleDeleteCategory = (slug: string) => {
+    if (!window.confirm("Delete this category from the Store?")) return;
+    const updated = categories.filter((c) => c.slug !== slug);
+    setCategories(updated);
+    saveAdminCategories(updated);
+    showToast("Category deleted");
+  };
+
+  const handleResetCategories = () => {
+    if (!window.confirm("Reset categories back to default?")) return;
+    const defaults = resetAdminCategories();
+    setCategories(defaults);
+    showToast("Categories reset to defaults");
+  };
+
+  // Promo Actions
+  const handleSavePromo = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPromo) return;
+    const normalized: PromoCode = {
+      ...editingPromo,
+      code: editingPromo.code.trim().toUpperCase(),
+    };
+    const updated = isNewPromo
+      ? [normalized, ...promos]
+      : promos.map((p) => (p.id === normalized.id ? normalized : p));
+    setPromos(updated);
+    saveAdminPromos(updated);
+    setEditingPromo(null);
+    setIsNewPromo(false);
+    showToast(isNewPromo ? "Promotion code created" : "Promotion code updated");
+  };
+
+  const handleTogglePromoActive = (promoId: string) => {
+    const updated = promos.map((p) =>
+      p.id === promoId ? { ...p, active: !p.active } : p
+    );
+    setPromos(updated);
+    saveAdminPromos(updated);
+  };
+
+  const handleDeletePromo = (promoId: string) => {
+    if (!window.confirm("Delete this promotion code?")) return;
+    const updated = promos.filter((p) => p.id !== promoId);
+    setPromos(updated);
+    saveAdminPromos(updated);
+    showToast("Promotion code deleted");
   };
 
   // Product Media Helpers (up to 5 images + 1 short video)
@@ -324,6 +448,91 @@ export default function AdminStorePage() {
           >
             View XCard <ExternalLink size={14} />
           </a>
+          {activeTab === "categories" && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsNewCategory(true);
+                  setEditingCategory(createEmptyCategory());
+                }}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "8px 14px",
+                  borderRadius: "8px",
+                  border: "none",
+                  background: "#EA580C",
+                  color: "#fff",
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                <Plus size={15} />
+                Add Category
+              </button>
+              <button
+                type="button"
+                onClick={handleResetCategories}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "8px 12px",
+                  borderRadius: "8px",
+                  border: "1px solid #ddd",
+                  background: "#fff",
+                  color: "#555",
+                  fontSize: "13px",
+                  cursor: "pointer",
+                }}
+              >
+                <RefreshCw size={14} />
+                Reset
+              </button>
+            </>
+          )}
+
+          {activeTab === "promos" && (
+            <button
+              type="button"
+              onClick={() => {
+                setIsNewPromo(true);
+                setEditingPromo({
+                  id: `promo-${Date.now()}`,
+                  code: "",
+                  type: "percentage",
+                  value: 10,
+                  minOrderLkr: 0,
+                  maxUses: 100,
+                  usedCount: 0,
+                  startsAt: new Date().toISOString().slice(0, 10),
+                  expiresAt: new Date(Date.now() + 30 * 86400000)
+                    .toISOString()
+                    .slice(0, 10),
+                  active: true,
+                });
+              }}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "8px 14px",
+                borderRadius: "8px",
+                border: "none",
+                background: "#EA580C",
+                color: "#fff",
+                fontSize: "13px",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              <Plus size={15} />
+              Add Promo Code
+            </button>
+          )}
         </div>
       </div>
 
@@ -407,6 +616,91 @@ export default function AdminStorePage() {
           <span style={{ fontSize: "12px", color: "#666" }}>
             Smart Cards, Stands &amp; Team Packs
           </span>
+          {activeTab === "categories" && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsNewCategory(true);
+                  setEditingCategory(createEmptyCategory());
+                }}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "8px 14px",
+                  borderRadius: "8px",
+                  border: "none",
+                  background: "#EA580C",
+                  color: "#fff",
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                <Plus size={15} />
+                Add Category
+              </button>
+              <button
+                type="button"
+                onClick={handleResetCategories}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "8px 12px",
+                  borderRadius: "8px",
+                  border: "1px solid #ddd",
+                  background: "#fff",
+                  color: "#555",
+                  fontSize: "13px",
+                  cursor: "pointer",
+                }}
+              >
+                <RefreshCw size={14} />
+                Reset
+              </button>
+            </>
+          )}
+
+          {activeTab === "promos" && (
+            <button
+              type="button"
+              onClick={() => {
+                setIsNewPromo(true);
+                setEditingPromo({
+                  id: `promo-${Date.now()}`,
+                  code: "",
+                  type: "percentage",
+                  value: 10,
+                  minOrderLkr: 0,
+                  maxUses: 100,
+                  usedCount: 0,
+                  startsAt: new Date().toISOString().slice(0, 10),
+                  expiresAt: new Date(Date.now() + 30 * 86400000)
+                    .toISOString()
+                    .slice(0, 10),
+                  active: true,
+                });
+              }}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "8px 14px",
+                borderRadius: "8px",
+                border: "none",
+                background: "#EA580C",
+                color: "#fff",
+                fontSize: "13px",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              <Plus size={15} />
+              Add Promo Code
+            </button>
+          )}
         </div>
       </div>
 
@@ -473,6 +767,50 @@ export default function AdminStorePage() {
           >
             <Package size={16} />
             Products ({products.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("categories")}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "9px 16px",
+              borderRadius: "8px",
+              border: "none",
+              cursor: "pointer",
+              fontSize: "13px",
+              fontWeight: 600,
+              background: activeTab === "categories" ? "#fff" : "transparent",
+              color: activeTab === "categories" ? "#111" : "#555",
+              boxShadow:
+                activeTab === "categories" ? "0 1px 4px rgba(0,0,0,0.08)" : "none",
+            }}
+          >
+            <Layers size={16} />
+            Categories ({categories.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("promos")}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "9px 16px",
+              borderRadius: "8px",
+              border: "none",
+              cursor: "pointer",
+              fontSize: "13px",
+              fontWeight: 600,
+              background: activeTab === "promos" ? "#fff" : "transparent",
+              color: activeTab === "promos" ? "#111" : "#555",
+              boxShadow:
+                activeTab === "promos" ? "0 1px 4px rgba(0,0,0,0.08)" : "none",
+            }}
+          >
+            <Tag size={16} />
+            Promotions ({promos.length})
           </button>
         </div>
 
@@ -594,6 +932,91 @@ export default function AdminStorePage() {
                 Reset
               </button>
             </>
+          )}
+          {activeTab === "categories" && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsNewCategory(true);
+                  setEditingCategory(createEmptyCategory());
+                }}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "8px 14px",
+                  borderRadius: "8px",
+                  border: "none",
+                  background: "#EA580C",
+                  color: "#fff",
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                <Plus size={15} />
+                Add Category
+              </button>
+              <button
+                type="button"
+                onClick={handleResetCategories}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "8px 12px",
+                  borderRadius: "8px",
+                  border: "1px solid #ddd",
+                  background: "#fff",
+                  color: "#555",
+                  fontSize: "13px",
+                  cursor: "pointer",
+                }}
+              >
+                <RefreshCw size={14} />
+                Reset
+              </button>
+            </>
+          )}
+
+          {activeTab === "promos" && (
+            <button
+              type="button"
+              onClick={() => {
+                setIsNewPromo(true);
+                setEditingPromo({
+                  id: `promo-${Date.now()}`,
+                  code: "",
+                  type: "percentage",
+                  value: 10,
+                  minOrderLkr: 0,
+                  maxUses: 100,
+                  usedCount: 0,
+                  startsAt: new Date().toISOString().slice(0, 10),
+                  expiresAt: new Date(Date.now() + 30 * 86400000)
+                    .toISOString()
+                    .slice(0, 10),
+                  active: true,
+                });
+              }}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "8px 14px",
+                borderRadius: "8px",
+                border: "none",
+                background: "#EA580C",
+                color: "#fff",
+                fontSize: "13px",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              <Plus size={15} />
+              Add Promo Code
+            </button>
           )}
         </div>
       </div>
@@ -817,7 +1240,11 @@ export default function AdminStorePage() {
                 return (
                   <tr
                     key={prod.id}
-                    style={{ borderBottom: "1px solid #f0f0f0" }}
+                    style={{
+                      borderBottom: "1px solid #f0f0f0",
+                      opacity: prod.hidden ? 0.55 : 1,
+                      background: prod.hidden ? "#fafafa" : "#fff",
+                    }}
                   >
                     <td style={{ padding: "12px 16px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -860,7 +1287,47 @@ export default function AdminStorePage() {
                       {prod.sku}
                     </td>
                     <td style={{ padding: "12px 16px", fontWeight: 700 }}>
-                      {formatStorePrice(prod.priceLkr, "LKR")}
+                      <div>{formatStorePrice(prod.priceLkr, "LKR")}</div>
+                      {prod.compareAtPriceLkr &&
+                        prod.compareAtPriceLkr > prod.priceLkr && (
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "6px",
+                              marginTop: "2px",
+                            }}
+                          >
+                            <span
+                              style={{
+                                fontSize: "11px",
+                                color: "#999",
+                                textDecoration: "line-through",
+                                fontWeight: 500,
+                              }}
+                            >
+                              {formatStorePrice(prod.compareAtPriceLkr, "LKR")}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: "10px",
+                                fontWeight: 700,
+                                padding: "1px 5px",
+                                borderRadius: "4px",
+                                background: "#FEE2E2",
+                                color: "#DC2626",
+                              }}
+                            >
+                              -
+                              {Math.round(
+                                ((prod.compareAtPriceLkr - prod.priceLkr) /
+                                  prod.compareAtPriceLkr) *
+                                  100
+                              )}
+                              %
+                            </span>
+                          </div>
+                        )}
                     </td>
                     <td style={{ padding: "12px 16px" }}>
                       <span
@@ -893,6 +1360,28 @@ export default function AdminStorePage() {
                         whiteSpace: "nowrap",
                       }}
                     >
+                      <button
+                        type="button"
+                        onClick={() => handleToggleProductHidden(prod.id)}
+                        title={prod.hidden ? "Show product on Store & XCard" : "Hide product from Store & XCard"}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "5px",
+                          padding: "6px 10px",
+                          borderRadius: "6px",
+                          border: prod.hidden ? "1px solid #EA580C" : "1px solid #ddd",
+                          background: prod.hidden ? "#FFF7ED" : "#fff",
+                          color: prod.hidden ? "#EA580C" : "#555",
+                          fontSize: "12px",
+                          fontWeight: 600,
+                          cursor: "pointer",
+                          marginRight: "6px",
+                        }}
+                      >
+                        {prod.hidden ? <Eye size={13} /> : <EyeOff size={13} />}
+                        {prod.hidden ? "Unhide" : "Hide"}
+                      </button>
                       <button
                         type="button"
                         onClick={() => {
@@ -937,6 +1426,560 @@ export default function AdminStorePage() {
               })}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* CATEGORIES TABLE */}
+      {activeTab === "categories" && (
+        <div
+          style={{
+            background: "#fff",
+            border: "1px solid #eaeaea",
+            borderRadius: "12px",
+            overflowX: "auto",
+          }}
+        >
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
+            <thead>
+              <tr
+                style={{
+                  borderBottom: "1px solid #eaeaea",
+                  background: "#fafafa",
+                  textAlign: "left",
+                  color: "#555",
+                }}
+              >
+                <th style={{ padding: "12px 16px" }}>Category</th>
+                <th style={{ padding: "12px 16px" }}>Slug</th>
+                <th style={{ padding: "12px 16px" }}>Group</th>
+                <th style={{ padding: "12px 16px" }}>Visibility</th>
+                <th style={{ padding: "12px 16px", textAlign: "right" }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {categories.map((cat) => (
+                <tr
+                  key={cat.slug}
+                  style={{
+                    borderBottom: "1px solid #f0f0f0",
+                    opacity: cat.hidden ? 0.55 : 1,
+                    background: cat.hidden ? "#fafafa" : "#fff",
+                  }}
+                >
+                  <td style={{ padding: "12px 16px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                      <img
+                        src={cat.image}
+                        alt={cat.name}
+                        style={{
+                          width: "38px",
+                          height: "38px",
+                          borderRadius: "8px",
+                          objectFit: "cover",
+                          border: "1px solid #eee",
+                        }}
+                      />
+                      <div>
+                        <div style={{ fontWeight: 600 }}>{cat.name}</div>
+                        <div style={{ fontSize: "11px", color: "#888" }}>
+                          {cat.shortName}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "#555" }}>
+                    {cat.slug}
+                  </td>
+                  <td style={{ padding: "12px 16px", textTransform: "capitalize" }}>
+                    {cat.featuredGroup}
+                  </td>
+                  <td style={{ padding: "12px 16px" }}>
+                    <span
+                      style={{
+                        padding: "3px 8px",
+                        borderRadius: "999px",
+                        fontSize: "11px",
+                        fontWeight: 700,
+                        background: cat.hidden ? "#F3F4F6" : "#DCFCE7",
+                        color: cat.hidden ? "#6B7280" : "#166534",
+                      }}
+                    >
+                      {cat.hidden ? "Hidden" : "Visible"}
+                    </span>
+                  </td>
+                  <td style={{ padding: "12px 16px", textAlign: "right", whiteSpace: "nowrap" }}>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleCategoryHidden(cat.slug)}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "5px",
+                        padding: "6px 10px",
+                        borderRadius: "6px",
+                        border: cat.hidden ? "1px solid #EA580C" : "1px solid #ddd",
+                        background: cat.hidden ? "#FFF7ED" : "#fff",
+                        color: cat.hidden ? "#EA580C" : "#555",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        marginRight: "6px",
+                      }}
+                    >
+                      {cat.hidden ? <Eye size={13} /> : <EyeOff size={13} />}
+                      {cat.hidden ? "Unhide" : "Hide"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsNewCategory(false);
+                        setEditingCategory({ ...cat });
+                      }}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "5px",
+                        padding: "6px 10px",
+                        borderRadius: "6px",
+                        border: "1px solid #ddd",
+                        background: "#fff",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        marginRight: "6px",
+                      }}
+                    >
+                      <Edit3 size={13} />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteCategory(cat.slug)}
+                      aria-label="Delete category"
+                      style={{
+                        padding: "6px 8px",
+                        borderRadius: "6px",
+                        border: "1px solid #fee2e2",
+                        background: "#fff",
+                        color: "#dc2626",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* CATEGORY ADD / EDIT MODAL */}
+      {editingCategory && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            background: "rgba(0,0,0,0.45)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "20px",
+          }}
+        >
+          <form
+            onSubmit={handleSaveCategory}
+            style={{
+              background: "#fff",
+              borderRadius: "16px",
+              maxWidth: "500px",
+              width: "100%",
+              padding: "24px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "14px",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <h2 style={{ margin: 0, fontSize: "18px", fontWeight: 700 }}>
+                {isNewCategory ? "Add Category" : `Edit ${editingCategory.name}`}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditingCategory(null)}
+                style={{ border: "none", background: "#f3f3f3", borderRadius: "8px", padding: "6px", cursor: "pointer" }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+              <div>
+                <label style={{ fontSize: "12px", fontWeight: 600 }}>Category Name</label>
+                <input
+                  required
+                  value={editingCategory.name}
+                  onChange={(e) =>
+                    setEditingCategory({ ...editingCategory, name: e.target.value })
+                  }
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "8px", border: "1px solid #ddd", marginTop: "4px", fontSize: "13px" }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: "12px", fontWeight: 600 }}>Short Label</label>
+                <input
+                  required
+                  value={editingCategory.shortName}
+                  onChange={(e) =>
+                    setEditingCategory({ ...editingCategory, shortName: e.target.value })
+                  }
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "8px", border: "1px solid #ddd", marginTop: "4px", fontSize: "13px" }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: "12px", fontWeight: 600 }}>Slug</label>
+                <input
+                  required
+                  disabled={!isNewCategory}
+                  value={editingCategory.slug}
+                  onChange={(e) =>
+                    setEditingCategory({ ...editingCategory, slug: e.target.value })
+                  }
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "8px", border: "1px solid #ddd", marginTop: "4px", fontSize: "13px", background: isNewCategory ? "#fff" : "#f5f5f5" }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: "12px", fontWeight: 600 }}>Filter Group</label>
+                <select
+                  value={editingCategory.featuredGroup}
+                  onChange={(e) =>
+                    setEditingCategory({
+                      ...editingCategory,
+                      featuredGroup: e.target.value as Exclude<FeaturedFilterGroup, "all">,
+                    })
+                  }
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "8px", border: "1px solid #ddd", marginTop: "4px", fontSize: "13px", background: "#fff" }}
+                >
+                  <option value="robotics">Robotics</option>
+                  <option value="iot">IoT</option>
+                  <option value="it-hardware">IT Hardware</option>
+                  <option value="nfc">NFC / XCard</option>
+                  <option value="accessories">Accessories</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label style={{ fontSize: "12px", fontWeight: 600 }}>Image URL</label>
+              <input
+                value={editingCategory.image}
+                onChange={(e) =>
+                  setEditingCategory({ ...editingCategory, image: e.target.value })
+                }
+                style={{ width: "100%", padding: "8px 10px", borderRadius: "8px", border: "1px solid #ddd", marginTop: "4px", fontSize: "13px" }}
+              />
+            </div>
+
+            <div>
+              <label style={{ fontSize: "12px", fontWeight: 600 }}>Description</label>
+              <textarea
+                rows={2}
+                value={editingCategory.description}
+                onChange={(e) =>
+                  setEditingCategory({ ...editingCategory, description: e.target.value })
+                }
+                style={{ width: "100%", padding: "8px 10px", borderRadius: "8px", border: "1px solid #ddd", marginTop: "4px", fontSize: "13px" }}
+              />
+            </div>
+
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "6px" }}>
+              <button
+                type="button"
+                onClick={() => setEditingCategory(null)}
+                style={{ padding: "9px 16px", borderRadius: "8px", border: "1px solid #ddd", background: "#fff", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                style={{ padding: "9px 18px", borderRadius: "8px", border: "none", background: "#EA580C", color: "#fff", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}
+              >
+                {isNewCategory ? "Create Category" : "Save Category"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* PROMOTIONS TABLE */}
+      {activeTab === "promos" && (
+        <div
+          style={{
+            background: "#fff",
+            border: "1px solid #eaeaea",
+            borderRadius: "12px",
+            overflowX: "auto",
+          }}
+        >
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
+            <thead>
+              <tr
+                style={{
+                  borderBottom: "1px solid #eaeaea",
+                  background: "#fafafa",
+                  textAlign: "left",
+                  color: "#555",
+                }}
+              >
+                <th style={{ padding: "12px 16px" }}>Code</th>
+                <th style={{ padding: "12px 16px" }}>Type &amp; Value</th>
+                <th style={{ padding: "12px 16px" }}>Duration</th>
+                <th style={{ padding: "12px 16px" }}>Valid Orders</th>
+                <th style={{ padding: "12px 16px" }}>Min Order</th>
+                <th style={{ padding: "12px 16px" }}>Status</th>
+                <th style={{ padding: "12px 16px", textAlign: "right" }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {promos.map((promo) => (
+                <tr key={promo.id} style={{ borderBottom: "1px solid #f0f0f0" }}>
+                  <td style={{ padding: "14px 16px", fontFamily: "monospace", fontWeight: 700 }}>
+                    {promo.code}
+                  </td>
+                  <td style={{ padding: "14px 16px" }}>
+                    {promo.type === "percentage"
+                      ? `${promo.value}% Off Order`
+                      : promo.type === "fixed_amount"
+                        ? `LKR ${promo.value.toLocaleString()} Off Order`
+                        : `LKR ${promo.value.toLocaleString()} Off Delivery`}
+                  </td>
+                  <td style={{ padding: "14px 16px", fontSize: "12px", color: "#555" }}>
+                    {promo.startsAt} &rarr; {promo.expiresAt}
+                  </td>
+                  <td style={{ padding: "14px 16px", fontWeight: 600 }}>
+                    {promo.usedCount} / {promo.maxUses}
+                  </td>
+                  <td style={{ padding: "14px 16px" }}>
+                    {promo.minOrderLkr > 0
+                      ? `LKR ${promo.minOrderLkr.toLocaleString()}`
+                      : "None"}
+                  </td>
+                  <td style={{ padding: "14px 16px" }}>
+                    <button
+                      type="button"
+                      onClick={() => handleTogglePromoActive(promo.id)}
+                      style={{
+                        padding: "4px 10px",
+                        borderRadius: "999px",
+                        border: "none",
+                        fontSize: "11px",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        background: promo.active ? "#DCFCE7" : "#F3F4F6",
+                        color: promo.active ? "#166534" : "#6B7280",
+                      }}
+                    >
+                      {promo.active ? "Active" : "Paused"}
+                    </button>
+                  </td>
+                  <td style={{ padding: "14px 16px", textAlign: "right", whiteSpace: "nowrap" }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsNewPromo(false);
+                        setEditingPromo({ ...promo });
+                      }}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "5px",
+                        padding: "6px 10px",
+                        borderRadius: "6px",
+                        border: "1px solid #ddd",
+                        background: "#fff",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        marginRight: "6px",
+                      }}
+                    >
+                      <Edit3 size={13} />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePromo(promo.id)}
+                      aria-label="Delete promo"
+                      style={{
+                        padding: "6px 8px",
+                        borderRadius: "6px",
+                        border: "1px solid #fee2e2",
+                        background: "#fff",
+                        color: "#dc2626",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* PROMO EDIT / ADD MODAL */}
+      {editingPromo && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            background: "rgba(0,0,0,0.45)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "20px",
+          }}
+        >
+          <form
+            onSubmit={handleSavePromo}
+            style={{
+              background: "#fff",
+              borderRadius: "16px",
+              maxWidth: "520px",
+              width: "100%",
+              padding: "24px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "14px",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <h2 style={{ margin: 0, fontSize: "18px", fontWeight: 700 }}>
+                {isNewPromo ? "Add Promotion Code" : `Edit ${editingPromo.code}`}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditingPromo(null)}
+                style={{ border: "none", background: "#f3f3f3", borderRadius: "8px", padding: "6px", cursor: "pointer" }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+              <div>
+                <label style={{ fontSize: "12px", fontWeight: 600 }}>Promo Code</label>
+                <input
+                  required
+                  value={editingPromo.code}
+                  onChange={(e) =>
+                    setEditingPromo({ ...editingPromo, code: e.target.value.toUpperCase() })
+                  }
+                  placeholder="e.g. CREATIVEX15"
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "8px", border: "1px solid #ddd", marginTop: "4px", fontSize: "13px", textTransform: "uppercase" }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: "12px", fontWeight: 600 }}>Promotion Type</label>
+                <select
+                  value={editingPromo.type}
+                  onChange={(e) =>
+                    setEditingPromo({ ...editingPromo, type: e.target.value as PromoType })
+                  }
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "8px", border: "1px solid #ddd", marginTop: "4px", fontSize: "13px", background: "#fff" }}
+                >
+                  <option value="percentage">Percentage Off Order (%)</option>
+                  <option value="fixed_amount">Fixed Amount Off Order (LKR)</option>
+                  <option value="delivery_discount">Delivery Promotion Amount (LKR)</option>
+                </select>
+              </div>
+              <div>
+                <label style={{ fontSize: "12px", fontWeight: 600 }}>
+                  {editingPromo.type === "percentage" ? "Discount (%)" : "Discount Amount (LKR)"}
+                </label>
+                <input
+                  type="number"
+                  required
+                  min={1}
+                  value={editingPromo.value}
+                  onChange={(e) =>
+                    setEditingPromo({ ...editingPromo, value: Number(e.target.value) || 0 })
+                  }
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "8px", border: "1px solid #ddd", marginTop: "4px", fontSize: "13px" }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: "12px", fontWeight: 600 }}>Valid Order Count (Max Uses)</label>
+                <input
+                  type="number"
+                  required
+                  min={1}
+                  value={editingPromo.maxUses}
+                  onChange={(e) =>
+                    setEditingPromo({ ...editingPromo, maxUses: Number(e.target.value) || 1 })
+                  }
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "8px", border: "1px solid #ddd", marginTop: "4px", fontSize: "13px" }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: "12px", fontWeight: 600 }}>Start Date</label>
+                <input
+                  type="date"
+                  required
+                  value={editingPromo.startsAt}
+                  onChange={(e) =>
+                    setEditingPromo({ ...editingPromo, startsAt: e.target.value })
+                  }
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "8px", border: "1px solid #ddd", marginTop: "4px", fontSize: "13px" }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: "12px", fontWeight: 600 }}>Expiry Date</label>
+                <input
+                  type="date"
+                  required
+                  value={editingPromo.expiresAt}
+                  onChange={(e) =>
+                    setEditingPromo({ ...editingPromo, expiresAt: e.target.value })
+                  }
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "8px", border: "1px solid #ddd", marginTop: "4px", fontSize: "13px" }}
+                />
+              </div>
+              <div style={{ gridColumn: "1 / -1" }}>
+                <label style={{ fontSize: "12px", fontWeight: 600 }}>Minimum Order Amount (LKR)</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={editingPromo.minOrderLkr}
+                  onChange={(e) =>
+                    setEditingPromo({ ...editingPromo, minOrderLkr: Number(e.target.value) || 0 })
+                  }
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: "8px", border: "1px solid #ddd", marginTop: "4px", fontSize: "13px" }}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "6px" }}>
+              <button
+                type="button"
+                onClick={() => setEditingPromo(null)}
+                style={{ padding: "9px 16px", borderRadius: "8px", border: "1px solid #ddd", background: "#fff", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                style={{ padding: "9px 18px", borderRadius: "8px", border: "none", background: "#EA580C", color: "#fff", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}
+              >
+                {isNewPromo ? "Create Promo" : "Save Promo"}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
@@ -1267,7 +2310,9 @@ export default function AdminStorePage() {
                 />
               </div>
               <div>
-                <label style={{ fontSize: "12px", fontWeight: 600 }}>Price (LKR)</label>
+                <label style={{ fontSize: "12px", fontWeight: 600 }}>
+                  Selling Price (LKR)
+                </label>
                 <input
                   type="number"
                   required
@@ -1288,6 +2333,53 @@ export default function AdminStorePage() {
                     fontSize: "13px",
                   }}
                 />
+              </div>
+              <div>
+                <label style={{ fontSize: "12px", fontWeight: 600 }}>
+                  Original / Compare-At Price (LKR)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={editingProduct.compareAtPriceLkr ?? ""}
+                  onChange={(e) => {
+                    const val = Number(e.target.value);
+                    setEditingProduct({
+                      ...editingProduct,
+                      compareAtPriceLkr: val > 0 ? val : undefined,
+                    });
+                  }}
+                  placeholder="Optional (shows strikethrough & % off)"
+                  style={{
+                    width: "100%",
+                    padding: "8px 10px",
+                    borderRadius: "8px",
+                    border: "1px solid #ddd",
+                    marginTop: "4px",
+                    fontSize: "13px",
+                  }}
+                />
+                {editingProduct.compareAtPriceLkr &&
+                  editingProduct.compareAtPriceLkr > editingProduct.priceLkr && (
+                    <span
+                      style={{
+                        display: "inline-block",
+                        marginTop: "4px",
+                        fontSize: "11px",
+                        fontWeight: 700,
+                        color: "#DC2626",
+                      }}
+                    >
+                      Discount preview: -
+                      {Math.round(
+                        ((editingProduct.compareAtPriceLkr -
+                          editingProduct.priceLkr) /
+                          editingProduct.compareAtPriceLkr) *
+                          100
+                      )}
+                      % OFF
+                    </span>
+                  )}
               </div>
               <div>
                 <label style={{ fontSize: "12px", fontWeight: 600 }}>Stock Status</label>
