@@ -6,11 +6,11 @@ import { CategoryStrip } from "@/components/store/category-strip";
 import { FeaturedProducts } from "@/components/store/featured-products";
 import { getCategoryBySlug, getFeaturedProducts } from "@/lib/store/catalog";
 import { buildProductSchema, STORE_FAQS } from "@/lib/store/seo-data";
+import { JsonLd } from "@/components/seo/json-ld";
 import {
   buildBreadcrumbJsonLd,
   canonicalUrl,
   ORG_ID,
-  serializeJsonLd,
   SITE_URL,
 } from "@/lib/seo";
 
@@ -22,10 +22,10 @@ export default function StoreHomePage() {
       {
         "@type": "OnlineStore",
         "@id": `${canonicalUrl("/store")}#store`,
-        name: "CreativeX Store",
+        name: "Creative Store by CreativeX Technology (Pvt) Ltd",
         url: canonicalUrl("/store"),
         description:
-          "Sri Lanka's B2B & retail hardware storefront for robotics, IoT gateways, AI surveillance cameras, edge compute, POS terminals, and CreativeOS licenses.",
+          "Creative Store by CreativeX Technology (Pvt) Ltd — Sri Lanka's B2B & retail storefront for XCard NFC business cards, robotics, IoT gateways, AI surveillance cameras, edge compute, POS terminals, and CreativeOS licenses.",
         parentOrganization: { "@id": ORG_ID },
         areaServed: ["Sri Lanka", "Worldwide"],
         logo: `${SITE_URL}/brand/creativex-wordmark.webp`,
@@ -63,10 +63,7 @@ export default function StoreHomePage() {
 
   return (
     <div className="pb-6">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} id="creative-store-jsonld" />
       <HeroCarousel />
       <PartnerBrandsMarquee />
       <CategoryStrip />

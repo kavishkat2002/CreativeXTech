@@ -4,6 +4,7 @@ import { SiteLoader } from "@/components/site-loader";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { ChristmasAmbiance } from "@/components/christmas-ambiance";
 import { Toaster } from "@/components/ui/sonner";
+import { JsonLd } from "@/components/seo/json-ld";
 import {
   BRAND_NAME,
   CONTACT_EMAIL,
@@ -15,7 +16,6 @@ import {
   SITE_URL,
   SOCIAL_PROFILES,
   WEBSITE_ID,
-  serializeJsonLd,
 } from "@/lib/seo";
 import "./globals.css";
 
@@ -117,6 +117,7 @@ export default function RootLayout({
           "CreativeX Tech",
           "CreativeX Technology (Pvt) Ltd",
           "CreativeX AI Solutions",
+          "XCard by Creative Store",
         ],
         url: `${SITE_URL}/`,
         logo: {
@@ -406,10 +407,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <SiteLoader />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationJsonLd) }}
-        />
+        <JsonLd data={organizationJsonLd} id="organization-jsonld" />
         {children}
         <Toaster position="top-center" />
         <WhatsAppButton />

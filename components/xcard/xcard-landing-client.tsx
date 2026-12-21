@@ -1698,22 +1698,27 @@ export function XCardLandingClient() {
             </h2>
           </div>
 
-          <Accordion type="single" collapsible className="mt-8 space-y-3">
-            {XCARD_FAQS.map((item, idx) => (
-              <AccordionItem
+          <div className="mt-8 space-y-3">
+            {XCARD_FAQS.map((item) => (
+              <details
                 key={item.q}
-                value={`faq-${idx}`}
-                className="rounded-2xl border border-white/10 bg-[#121312] px-5"
+                className="group rounded-2xl border border-white/10 bg-[#121312] px-5"
               >
-                <AccordionTrigger className="py-4 text-left text-sm font-semibold text-white hover:text-[#EA580C] hover:no-underline">
-                  {item.q}
-                </AccordionTrigger>
-                <AccordionContent className="pb-4 text-xs leading-relaxed text-[#A8A29E] sm:text-sm">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-left text-sm font-semibold text-white transition-colors hover:text-[#EA580C] [&::-webkit-details-marker]:hidden">
+                  <span>{item.q}</span>
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 text-base leading-none text-zinc-400 transition-transform duration-200 group-open:rotate-45 group-open:text-[#EA580C]"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="pb-4 text-xs leading-relaxed text-[#A8A29E] sm:text-sm">
                   {item.a}
-                </AccordionContent>
-              </AccordionItem>
+                </p>
+              </details>
             ))}
-          </Accordion>
+          </div>
         </div>
       </section>
 

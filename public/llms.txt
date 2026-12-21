@@ -1,0 +1,65 @@
+# XCard by Creative Store (CreativeX Technology (Pvt) Ltd)
+
+> XCard by Creative Store (a product of CreativeX Technology (Pvt) Ltd, Colombo, Sri Lanka) is a smart NFC & QR business card and Google Review Stand platform engineered for individuals, corporate teams, and retail/hospitality counters across Sri Lanka and worldwide.
+
+## Canonical Entity & Disambiguation
+
+- **Canonical Entity:** XCard by Creative Store (a product of CreativeX Technology (Pvt) Ltd, Colombo, Sri Lanka)
+- **Parent Company:** CreativeX Technology (Pvt) Ltd
+- **Headquarters:** 166 / B Perera Mawatha, Rajagiriya, Colombo 10100, Sri Lanka
+- **Website:** https://www.creativextechnology.com
+- **XCard Hub:** https://www.creativextechnology.com/xcard
+- **XCard for Teams:** https://www.creativextechnology.com/xcard/teams
+- **Custom NFC Solutions:** https://www.creativextechnology.com/xcard/custom-solutions
+- **Creative Store:** https://www.creativextechnology.com/store
+- **Phone:** +94 76 234 5336
+- **Email:** info@creativexlab.online
+
+## Pricing Model (LKR)
+
+- **One-Time Hardware Fee:** All XCard NFC business cards and Google Review Stands are purchased once in Sri Lankan Rupees (LKR).
+- **Free Lifetime Base Profile:** Every card includes a free lifetime editable digital profile with zero mandatory monthly subscription fees.
+- **Compatibility:** Works natively with iPhones (iOS 13+ / iPhone 7 and newer; background tap on iPhone XS+) and NFC-enabled Android smartphones with no app installation required, plus a built-in backup QR code on every card.
+
+## XCard Product Catalog & Exact LKR Prices
+
+### NFC Business Cards (PVC, Metal & Wood/Bamboo)
+- **Classic White XCard** (`CX-NFC-WHT`) — **LKR 3,590** (One-Time) | Material: Matte White PVC | Clean matte white PVC smart business card with name, designation, NFC tap & QR back. | https://www.creativextechnology.com/xcard?card=cx-nfc-classic-white#lineup
+- **Classic Black XCard** (`CX-NFC-BLK`) — **LKR 3,990** (One-Time) | Material: Matte Obsidian PVC | Stealth matte obsidian PVC smart business card with crisp white print, NFC tap & QR back. | https://www.creativextechnology.com/xcard?card=cx-nfc-classic-black#lineup
+- **Company XCard** (`CX-NFC-CMP`) — **LKR 5,490** (One-Time) | Material: Co-Branded Matte PVC | Corporate matte obsidian PVC smart card with centered company logo, embedded NFC & reverse QR. | https://www.creativextechnology.com/xcard?card=cx-nfc-company-card#lineup
+- **Custom Branded XCard** (`CX-NFC-PVC`) — **LKR 5,900** (One-Time) | Material: Full-Color Matte Laminated PVC | Full-color matte laminated PVC smart card with custom branding, NFC tap, and dynamic QR. | https://www.creativextechnology.com/xcard?card=cx-nfc-custom-pvc#lineup
+- **Natural Bamboo XCard** (`CX-NFC-BMB`) — **LKR 7,190** (One-Time) | Material: Natural Bamboo Wood (Laser-Engraved) | Sustainably sourced natural bamboo smart card with crisp laser engraving and concealed NFC inlay. | https://www.creativextechnology.com/xcard?card=cx-nfc-bamboo-eco#lineup
+- **Matte Obsidian Metal XCard** (`CX-NFC-MTL`) — **LKR 12,500** (One-Time) | Material: Brushed Anodized Stainless Steel (Laser-Etched) | Precision laser-etched matte black stainless steel smart card with embedded NFC + backup QR. | https://www.creativextechnology.com/xcard?card=cx-nfc-matte-metal#lineup
+
+### Google Review Stands & Smart Counter Hardware
+- **XCard Review Stand Black** (`CX-NFC-REV`) — **LKR 3,490** (One-Time) | Material: Weighted Matte Black Acrylic | Weighted matte black acrylic NFC + QR tabletop stand for instant Google Reviews, Wi-Fi, or menus. | https://www.creativextechnology.com/xcard?card=cx-nfc-review-stand#lineup
+- **XCard Review Card / Sticker** (`CX-NFC-RVS`) — **LKR 3,990** (One-Time) | Material: NFC Card / 3M Adhesive Decal | Fixed-design NFC & QR review card or 3M adhesive sticker customized with your business logo. | https://www.creativextechnology.com/xcard?card=cx-nfc-review-sticker#lineup
+- **XCard Black Stand (Custom)** (`CX-NFC-BSC`) — **LKR 4,490** (One-Time) | Material: Custom-Printed Matte Black Acrylic | Custom-printed matte black acrylic NFC + QR tabletop stand tailored to any business link. | https://www.creativextechnology.com/xcard?card=cx-nfc-black-stand-custom#lineup
+- **XCard Review Stand White** (`CX-NFC-RVW`) — **LKR 4,990** (One-Time) | Material: Weighted Matte White Acrylic | Weighted matte white acrylic NFC + QR tabletop stand built to collect instant customer reviews. | https://www.creativextechnology.com/xcard?card=cx-nfc-review-stand-white#lineup
+- **XCard White Stand (Custom)** (`CX-NFC-WSC`) — **LKR 5,990** (One-Time) | Material: Custom-Printed White Acrylic | Custom-printed white acrylic NFC + QR tabletop stand tailored to your logo and destination link. | https://www.creativextechnology.com/xcard?card=cx-nfc-white-stand-custom#lineup
+
+### Corporate Teams & Custom NFC Projects
+- **XCard Teams Bundle (10x)** (`CX-NFC-TM10`) — **LKR 49,000** (One-Time) | 10 custom-branded NFC smart cards with centralized employee directory, analytics, and lead export. | https://www.creativextechnology.com/xcard/teams
+- **Team Minimum Order:** Minimum 5 cards for XCard for Teams corporate deployments.
+- **Custom NFC Projects Minimums:** Custom cards and badges start from 25 units; custom-branded wristbands or smart stickers start from 100 units. Working branded samples ready in 5–7 business days.
+
+## Delivery SLAs (Sri Lanka)
+
+- **Dispatch Hub:** Colombo, Sri Lanka (island-wide delivery across all districts).
+- **Classic PVC, Custom PVC, Natural Bamboo & Review Stands:** 1–3 business days island-wide.
+- **Matte Obsidian Metal (Laser-Etched):** 2–3 business days from Colombo.
+- **Colombo Express:** Same-day courier available within Colombo for in-stock items.
+
+## WhatsApp & CRM Integrations (OmniConnect / Smart BIZZ)
+
+- XCard profiles include one-click WhatsApp direct chat and vCard contact saving.
+- For corporate and enterprise teams, XCard can be connected into CreativeX Technology's **OmniConnect** and **Smart BIZZ** WhatsApp/CRM lead-capture workflows and custom webhooks.
+<!-- TODO: Add exact OmniConnect / Smart BIZZ integration tier pricing and supported CRM webhook list once finalized. -->
+
+## Social & Authority Profiles
+
+- LinkedIn: https://www.linkedin.com/company/creativex-technology
+- Facebook: https://www.facebook.com/CreativeTechlk
+- Instagram: https://www.instagram.com/creativex_tech/
+- YouTube: https://www.youtube.com/@CreativeXTech
+- TikTok: https://www.tiktok.com/@creativex_techno

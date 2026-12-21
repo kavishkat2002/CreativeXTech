@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { XCardCustomSolutionsClient } from "@/components/xcard/xcard-custom-solutions-client";
 import { XCARD_CUSTOM_SOLUTIONS_FAQS } from "@/lib/store/xcard-data";
+import { JsonLd } from "@/components/seo/json-ld";
 import {
   buildBreadcrumbJsonLd,
   canonicalUrl,
   ORG_ID,
-  serializeJsonLd,
 } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Custom NFC Projects & Solutions",
+  title: "Custom NFC Solutions & Projects Sri Lanka",
   description:
-    "Tailored NFC hardware and software solutions by CreativeX for education, hospitality, events, retail smart packaging, healthcare, and enterprise access.",
+    "Custom NFC cards, wristbands, VIP passes, and smart stands by XCard (Creative Store) for Sri Lankan hospitality, events, education, and retail.",
   keywords: [
     "custom NFC wristbands Sri Lanka",
     "NFC event VIP passes Colombo",
@@ -79,10 +79,7 @@ export default function XCardCustomSolutionsPage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} id="xcard-custom-solutions-jsonld" />
       <XCardCustomSolutionsClient />
     </>
   );

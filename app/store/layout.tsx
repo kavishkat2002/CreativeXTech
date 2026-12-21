@@ -8,13 +8,15 @@ import "./store.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "CreativeX Store | Robotics, IoT & Enterprise Hardware in Sri Lanka",
-    template: "%s | CreativeX Store",
+    default: "Creative Store by CreativeX Technology | Sri Lanka",
+    template: "%s | Creative Store by CreativeX Technology",
   },
   description:
-    "Shop industrial robotics, IoT gateways, AI surveillance cameras, fanless edge compute, POS terminals, and CreativeOS enterprise licenses with islandwide Sri Lanka delivery.",
+    "Creative Store by CreativeX Technology (Pvt) Ltd: XCard NFC business cards, robotics, IoT gateways, edge AI, and POS hardware with island-wide Sri Lanka delivery.",
   keywords: [
-    "CreativeX Store",
+    "Creative Store",
+    "Creative Store by CreativeX Technology",
+    "XCard NFC business card Sri Lanka",
     "buy industrial robotics Sri Lanka",
     "IoT gateways Colombo",
     "AI surveillance cameras Sri Lanka",
@@ -26,9 +28,9 @@ export const metadata: Metadata = {
     canonical: canonicalUrl("/store"),
   },
   openGraph: {
-    title: "CreativeX Store | Robotics, IoT & Enterprise Hardware",
+    title: "Creative Store by CreativeX Technology (Pvt) Ltd",
     description:
-      "Industrial robots, IoT smart devices, edge compute hardware, and business automation systems — backed by CreativeX Technology.",
+      "XCard NFC business cards, industrial robots, IoT smart devices, edge compute hardware, and business automation — Creative Store by CreativeX Technology (Pvt) Ltd.",
     url: canonicalUrl("/store"),
     type: "website",
     images: [
@@ -36,15 +38,15 @@ export const metadata: Metadata = {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "CreativeX Store — Robotics, IoT & Enterprise Hardware",
+        alt: "Creative Store by CreativeX Technology (Pvt) Ltd",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "CreativeX Store | Robotics, IoT & Enterprise Hardware",
+    title: "Creative Store by CreativeX Technology (Pvt) Ltd",
     description:
-      "Industrial robotics, IoT gateways, edge AI hardware & B2B procurement with islandwide Sri Lanka delivery.",
+      "XCard NFC business cards, robotics, IoT gateways & B2B hardware with island-wide Sri Lanka delivery.",
     images: ["/og.png"],
   },
 };

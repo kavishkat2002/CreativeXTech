@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ProductDetailClient } from "@/components/store/product-detail-client";
 import { ClientProductResolver } from "@/components/store/client-product-resolver";
+import { JsonLd } from "@/components/seo/json-ld";
 import {
   buildBreadcrumbJsonLd,
   canonicalUrl,
-  serializeJsonLd,
 } from "@/lib/seo";
-import { buildProductSchema } from "@/lib/store/seo-data";
+import { STORE_FAQS, buildProductSchema } from "@/lib/store/seo-data";
 import {
   getCategoryBySlug,
   getProductBySlug,
@@ -80,6 +80,17 @@ export default async function ProductDetailPage({
     "@context": "https://schema.org",
     "@graph": [
       buildProductSchema(product, category),
+      {
+        "@type": "FAQPage",
+        mainEntity: STORE_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.q,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.a,
+          },
+        })),
+      },
       buildBreadcrumbJsonLd(
         isNfcProduct
           ? [
@@ -105,10 +116,7 @@ export default async function ProductDetailPage({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} id="store-product-jsonld" />
       <ProductDetailClient
         product={product}
         category={category}

@@ -1,23 +1,30 @@
 import type { Metadata } from "next";
 import { XCardLandingClient } from "@/components/xcard/xcard-landing-client";
+import {
+  XCARD_ANSWER_CAPSULES,
+  XCardAnswerCapsules,
+} from "@/components/xcard/xcard-answer-capsules";
+import { JsonLd } from "@/components/seo/json-ld";
 import { XCARD_FAQS } from "@/lib/store/xcard-data";
 import { buildProductSchema } from "@/lib/store/seo-data";
 import {
   buildBreadcrumbJsonLd,
   canonicalUrl,
-  serializeJsonLd,
 } from "@/lib/seo";
 import { getCategoryBySlug, getProductsByCategory } from "@/lib/store/catalog";
 
 export const metadata: Metadata = {
-  title: "XCard — Smart NFC Business Cards & Review Stands in Sri Lanka",
+  title: {
+    absolute: "XCard NFC Business Cards & Review Stands Sri Lanka",
+  },
   description:
-    "Order smart NFC & QR business cards (Matte Obsidian Metal, Custom Branded PVC, Bamboo, Classic) and Google Review Stands with zero monthly fees and 1–3 day delivery across Sri Lanka.",
+    "XCard by Creative Store (Colombo, Sri Lanka): PVC, Metal & Bamboo NFC visiting cards from LKR 3,590 + free lifetime profile & island-wide delivery.",
   keywords: [
     "NFC business card Sri Lanka",
+    "NFC visiting card",
     "best NFC business card Sri Lanka",
-    "XCard CreativeX",
-    "Google review NFC stand Sri Lanka",
+    "XCard by Creative Store",
+    "Google review stand Sri Lanka",
     "metal NFC business card",
     "bamboo smart business card",
     "digital business card Colombo",
@@ -92,14 +99,24 @@ export default function XCardPage() {
       },
       {
         "@type": "FAQPage",
-        mainEntity: XCARD_FAQS.map((faq) => ({
-          "@type": "Question",
-          name: faq.q,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.a,
-          },
-        })),
+        mainEntity: [
+          ...XCARD_ANSWER_CAPSULES.map((item) => ({
+            "@type": "Question",
+            name: item.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: item.answer,
+            },
+          })),
+          ...XCARD_FAQS.map((faq) => ({
+            "@type": "Question",
+            name: faq.q,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: faq.a,
+            },
+          })),
+        ],
       },
       buildBreadcrumbJsonLd([
         { name: "Home", path: "/" },
@@ -110,11 +127,9 @@ export default function XCardPage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} id="xcard-jsonld" />
       <XCardLandingClient />
+      <XCardAnswerCapsules />
     </>
   );
 }

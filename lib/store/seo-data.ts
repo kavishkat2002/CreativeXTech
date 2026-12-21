@@ -130,8 +130,17 @@ export function buildProductSchema(
     ...(category ? { category: category.name } : {}),
     brand: {
       "@type": "Brand",
-      name: product.brand,
+      name: isNfc ? "XCard by Creative Store" : product.brand,
     },
+    ...(isNfc
+      ? {
+          manufacturer: {
+            "@type": "Organization",
+            "@id": ORG_ID,
+            name: "CreativeX Technology (Pvt) Ltd",
+          },
+        }
+      : {}),
     ...(product.specs.length > 0
       ? {
           additionalProperty: product.specs.map((spec) => ({
@@ -152,6 +161,10 @@ export function buildProductSchema(
         product.stockStatus === "pre_order"
           ? "https://schema.org/PreOrder"
           : "https://schema.org/InStock",
+      areaServed: {
+        "@type": "Country",
+        name: "Sri Lanka",
+      },
       seller: { "@id": ORG_ID },
       shippingDetails: {
         "@type": "OfferShippingDetails",

@@ -1,0 +1,113 @@
+# Robots.txt for CreativeX Technology / XCard by Creative Store
+# Explicitly permits major search engines and AI/LLM crawlers on all public catalog and guide routes.
+
+User-agent: Googlebot
+Allow: /
+Allow: /xcard
+Allow: /store
+Allow: /llms.txt
+Allow: /sitemap.xml
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /employee
+Disallow: /employee/
+Disallow: /_env
+Disallow: /store/cart
+Disallow: /store/checkout
+Disallow: /store/wishlist
+
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /xcard
+Allow: /store
+Allow: /llms.txt
+Allow: /sitemap.xml
+Allow: /store/catalog.json
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /employee
+Disallow: /employee/
+Disallow: /store/cart
+Disallow: /store/checkout
+Disallow: /store/wishlist
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /xcard
+Allow: /store
+Allow: /llms.txt
+Allow: /sitemap.xml
+Allow: /store/catalog.json
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /employee
+Disallow: /employee/
+Disallow: /store/cart
+Disallow: /store/checkout
+Disallow: /store/wishlist
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /xcard
+Allow: /store
+Allow: /llms.txt
+Allow: /sitemap.xml
+Allow: /store/catalog.json
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /employee
+Disallow: /employee/
+Disallow: /store/cart
+Disallow: /store/checkout
+Disallow: /store/wishlist
+
+User-agent: Google-Extended
+Allow: /
+Allow: /xcard
+Allow: /store
+Allow: /llms.txt
+Allow: /sitemap.xml
+Allow: /store/catalog.json
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /employee
+Disallow: /employee/
+Disallow: /store/cart
+Disallow: /store/checkout
+Disallow: /store/wishlist
+
+User-agent: GPTBot
+Allow: /
+Allow: /xcard
+Allow: /store
+Allow: /llms.txt
+Allow: /sitemap.xml
+Allow: /store/catalog.json
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /employee
+Disallow: /employee/
+Disallow: /store/cart
+Disallow: /store/checkout
+Disallow: /store/wishlist
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /employee
+Disallow: /employee/
+Disallow: /_env
+Disallow: /store/cart
+Disallow: /store/checkout
+Disallow: /store/wishlist
+
+Sitemap: https://www.creativextechnology.com/sitemap.xml
+Host: https://www.creativextechnology.com

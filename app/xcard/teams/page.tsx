@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { XCardTeamsClient } from "@/components/xcard/xcard-teams-client";
 import { XCARD_TEAMS_FAQS } from "@/lib/store/xcard-data";
+import { JsonLd } from "@/components/seo/json-ld";
 import {
   buildBreadcrumbJsonLd,
   canonicalUrl,
   ORG_ID,
-  serializeJsonLd,
 } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "XCard for Teams",
+  title: "XCard for Teams — Corporate NFC Cards Sri Lanka",
   description:
-    "Manage your team's smart NFC business cards from a centralized real-time dashboard. Zero reprints, role-based access, instant analytics, and reusable corporate cards.",
+    "Manage team NFC business cards from one dashboard. Zero reprints, role-based access, analytics, and reusable cards in Sri Lanka (min. 5 cards).",
   keywords: [
     "NFC business cards for teams",
     "corporate smart business card Sri Lanka",
@@ -81,10 +81,7 @@ export default function XCardTeamsPage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} id="xcard-teams-jsonld" />
       <XCardTeamsClient />
     </>
   );
