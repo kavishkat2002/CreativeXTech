@@ -28,6 +28,12 @@ export interface StoreOrderItem {
   options?: string;
 }
 
+export type PaymentStatus =
+  | "awaiting_slip"
+  | "slip_uploaded"
+  | "verified"
+  | "expired";
+
 export interface StoreOrder {
   id: string;
   orderRef: string;
@@ -42,6 +48,11 @@ export interface StoreOrder {
   city: string;
   district: string;
   paymentMethod: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  paymentExpiresAt?: string;
+  paymentSlipUrl?: string;
+  paymentSlipName?: string;
+  paymentSlipUploadedAt?: string;
   currency: CurrencyCode;
   totalLkr: number;
   items: StoreOrderItem[];
@@ -163,6 +174,52 @@ export function recordCheckoutOrder(order: Omit<StoreOrder, "id" | "createdAt">)
   const existing = loadAdminOrders();
   saveAdminOrders([created, ...existing]);
   return created;
+}
+
+export function getAdminOrderByRef(orderRef: string): StoreOrder | undefined {
+  return loadAdminOrders().find((o) => o.orderRef === orderRef);
+}
+
+export function uploadOrderPaymentSlip(
+  orderRef: string,
+  slipUrl: string,
+  slipName: string
+): StoreOrder | undefined {
+  const orders = loadAdminOrders();
+  let updatedOrder: StoreOrder | undefined;
+  const next = orders.map((o) => {
+    if (o.orderRef !== orderRef) return o;
+    updatedOrder = {
+      ...o,
+      paymentSlipUrl: slipUrl,
+      paymentSlipName: slipName,
+      paymentSlipUploadedAt: new Date().toISOString(),
+      paymentStatus: "slip_uploaded",
+    };
+    return updatedOrder;
+  });
+  saveAdminOrders(next);
+  return updatedOrder;
+}
+
+export function expireOrderIfUnpaid(orderRef: string): StoreOrder | undefined {
+  const orders = loadAdminOrders();
+  let updatedOrder: StoreOrder | undefined;
+  const next = orders.map((o) => {
+    if (o.orderRef !== orderRef) return o;
+    if (o.paymentSlipUrl || o.status === "confirmed" || o.status === "delivered") {
+      updatedOrder = o;
+      return o;
+    }
+    updatedOrder = {
+      ...o,
+      status: "cancelled",
+      paymentStatus: "expired",
+    };
+    return updatedOrder;
+  });
+  saveAdminOrders(next);
+  return updatedOrder;
 }
 
 export function loadAdminProducts(): StoreProduct[] {

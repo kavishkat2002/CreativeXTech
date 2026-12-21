@@ -1381,10 +1381,21 @@ export function XCardLandingClient() {
                       </div>
                     )}
 
-                    <p className="mt-2 text-xs text-[#A1A1AA]">
-                      or 3 &times; {formatStorePrice(installmentLkr, currency)}{" "}
-                      <span className="text-[#71717A]">
-                        &middot; COD / Bank Transfer
+                    <p className="mt-2 inline-flex flex-wrap items-center justify-center gap-1.5 text-xs text-[#A1A1AA]">
+                      <span>
+                        or 3 &times;{" "}
+                        {formatStorePrice(installmentLkr, currency)} with
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded bg-white px-1.5 py-0.5 text-[10.5px] font-extrabold tracking-wide text-[#0F172A]">
+                        <img
+                          src="/store/koko-icon.png"
+                          alt="Koko"
+                          className="h-4 w-auto object-contain"
+                        />
+                        <span>KOKO</span>
+                      </span>
+                      <span className="text-[10px] text-[#71717A]">
+                        (0% Interest)
                       </span>
                     </p>
                   </div>

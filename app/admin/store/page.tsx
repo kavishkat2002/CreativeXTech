@@ -653,6 +653,22 @@ export default function AdminStorePage() {
                           {new Date(ord.createdAt).toLocaleDateString()} &middot;{" "}
                           {ord.mode.toUpperCase()}
                         </div>
+                        {ord.paymentSlipUrl && (
+                          <span
+                            style={{
+                              display: "inline-block",
+                              marginTop: "4px",
+                              padding: "2px 7px",
+                              borderRadius: "999px",
+                              fontSize: "10px",
+                              fontWeight: 700,
+                              background: "#DCFCE7",
+                              color: "#166534",
+                            }}
+                          >
+                            Slip Uploaded
+                          </span>
+                        )}
                       </td>
                       <td style={{ padding: "14px 16px" }}>
                         <span
@@ -1016,6 +1032,78 @@ export default function AdminStorePage() {
                 </div>
               )}
             </div>
+
+            {/* Uploaded Bank Transfer Slip */}
+            {selectedOrder.paymentSlipUrl && (
+              <div
+                style={{
+                  border: "1px solid #BBF7D0",
+                  background: "#F0FDF4",
+                  borderRadius: "10px",
+                  padding: "14px",
+                  marginBottom: "16px",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "8px",
+                    marginBottom: "10px",
+                  }}
+                >
+                  <strong style={{ fontSize: "13px", color: "#166534" }}>
+                    Bank / QR Payment Slip ({selectedOrder.paymentSlipName})
+                  </strong>
+                  {selectedOrder.status !== "confirmed" && (
+                    <button
+                      type="button"
+                      onClick={() => handleStatusChange(selectedOrder.id, "confirmed")}
+                      style={{
+                        padding: "5px 10px",
+                        borderRadius: "6px",
+                        border: "none",
+                        background: "#16A34A",
+                        color: "#fff",
+                        fontSize: "11px",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Approve Slip &amp; Confirm
+                    </button>
+                  )}
+                </div>
+                {selectedOrder.paymentSlipUrl.startsWith("data:image/") ? (
+                  <img
+                    src={selectedOrder.paymentSlipUrl}
+                    alt="Customer payment slip"
+                    style={{
+                      width: "100%",
+                      maxHeight: "240px",
+                      objectFit: "contain",
+                      borderRadius: "8px",
+                      background: "#fff",
+                      border: "1px solid #ddd",
+                    }}
+                  />
+                ) : (
+                  <a
+                    href={selectedOrder.paymentSlipUrl}
+                    download={selectedOrder.paymentSlipName || "payment-slip.pdf"}
+                    style={{
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      color: "#EA580C",
+                      textDecoration: "underline",
+                    }}
+                  >
+                    Download Uploaded Slip ({selectedOrder.paymentSlipName})
+                  </a>
+                )}
+              </div>
+            )}
 
             <div style={{ marginBottom: "16px" }}>
               <strong style={{ fontSize: "13px", display: "block", marginBottom: "8px" }}>

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -59,7 +60,7 @@ const checkoutSchema = z
     address: z.string().trim().min(5, "Delivery address is required"),
     city: z.string().trim().min(2, "City is required"),
     district: z.string().trim().min(2, "District is required"),
-    paymentMethod: z.enum(["cod", "bank_transfer", "corporate_po"]),
+    paymentMethod: z.enum(["cod", "bank_transfer", "corporate_po", "payhere", "koko"]),
     notes: z.string().trim().max(1000).optional(),
   })
   .superRefine((data, ctx) => {
@@ -102,6 +103,7 @@ export function CheckoutClient({
     hydrated,
   } = useStore();
 
+  const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [deliveryMethod, setDeliveryMethod] = useState<"standard" | "fast">(
     "standard"
@@ -214,6 +216,7 @@ export function CheckoutClient({
       const hasXCardItem = effectiveItems.some((entry) =>
         isXCardProduct(entry.product)
       );
+      const isBankTransfer = values.paymentMethod === "bank_transfer";
       recordCheckoutOrder({
         orderRef: data.orderRef,
         channel: hasXCardItem ? "xcard" : "store",
@@ -227,6 +230,10 @@ export function CheckoutClient({
         city: values.city,
         district: values.district,
         paymentMethod: values.paymentMethod,
+        paymentStatus: isBankTransfer ? "awaiting_slip" : undefined,
+        paymentExpiresAt: isBankTransfer
+          ? new Date(Date.now() + 10 * 60 * 1000).toISOString()
+          : undefined,
         currency,
         totalLkr: data.totalLkr ?? finalTotalLkr,
         notes: [
@@ -245,6 +252,15 @@ export function CheckoutClient({
           options: entry.options,
         })),
       });
+
+      if (isBankTransfer) {
+        clearCart();
+        toast.success("Order placed! Redirecting to bank transfer & slip upload...");
+        router.push(
+          `/store/checkout/bank-transfer?ref=${encodeURIComponent(data.orderRef)}`
+        );
+        return;
+      }
 
       setOrderSuccess({
         orderRef: data.orderRef,
@@ -695,20 +711,24 @@ export function CheckoutClient({
                 </label>
 
                 <label
-                  className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3.5 text-xs ${
-                    activePayment === "cod"
-                      ? "border-[#EA580C] bg-[#FFF2EB]"
-                      : "border-[#E7E5E4] bg-[#FAF9F7]"
-                  }`}
+                  aria-disabled="true"
+                  className="flex cursor-not-allowed items-start gap-2.5 rounded-xl border border-[#E7E5E4] bg-[#F5F5F4] p-3.5 text-xs opacity-65 select-none"
                 >
                   <input
                     type="radio"
                     value="cod"
-                    {...register("paymentMethod")}
+                    disabled
                     className="mt-0.5 accent-[#EA580C]"
                   />
                   <div>
-                    <p className="font-bold text-[#141413]">Cash on Delivery</p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <p className="font-bold text-[#141413]">
+                        Cash on Delivery
+                      </p>
+                      <span className="rounded bg-[#141413]/10 px-1.5 py-0.5 text-[9.5px] font-bold tracking-wide text-[#57534E] uppercase">
+                        Coming Soon
+                      </span>
+                    </div>
                     <p className="mt-0.5 text-[11px] text-[#57534E]">
                       Available for Western Province &amp; eligible items.
                     </p>
@@ -732,6 +752,64 @@ export function CheckoutClient({
                     <p className="font-bold text-[#141413]">Corporate PO</p>
                     <p className="mt-0.5 text-[11px] text-[#57534E]">
                       Proforma invoice &amp; Purchase Order billing.
+                    </p>
+                  </div>
+                </label>
+
+                <label
+                  aria-disabled="true"
+                  className="flex cursor-not-allowed items-start gap-2.5 rounded-xl border border-[#E7E5E4] bg-[#F5F5F4] p-3.5 text-xs opacity-65 select-none"
+                >
+                  <input
+                    type="radio"
+                    value="payhere"
+                    disabled
+                    className="mt-1 accent-[#EA580C]"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {/* PayHere Brand Badge */}
+                      <span className="inline-flex items-center gap-1 rounded-md bg-[#1D4ED8] px-2 py-0.5 text-[11px] font-extrabold tracking-tight text-white">
+                        <span>Pay</span>
+                        <span className="text-[#FACC15]">Here</span>
+                      </span>
+                      <span className="rounded bg-[#141413]/10 px-1.5 py-0.5 text-[9.5px] font-bold tracking-wide text-[#57534E] uppercase">
+                        Coming Soon
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-[#57534E]">
+                      Visa, Mastercard, Amex, LankaQR, Frimi &amp; Genie.
+                    </p>
+                  </div>
+                </label>
+
+                <label
+                  aria-disabled="true"
+                  className="flex cursor-not-allowed items-start gap-2.5 rounded-xl border border-[#E7E5E4] bg-[#F5F5F4] p-3.5 text-xs opacity-65 select-none sm:col-span-2"
+                >
+                  <input
+                    type="radio"
+                    value="koko"
+                    disabled
+                    className="mt-1 accent-[#0284C7]"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <img
+                        src="/store/koko-paylater.png"
+                        alt="Daraz Paylater by Koko | 0% Interest"
+                        className="h-7 w-auto object-contain mix-blend-multiply"
+                      />
+                      <span className="rounded bg-[#141413]/10 px-1.5 py-0.5 text-[9.5px] font-bold tracking-wide text-[#57534E] uppercase">
+                        Coming Soon
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-[#57534E]">
+                      Pay in 3 interest-free monthly installments of{" "}
+                      <strong className="text-[#141413]">
+                        {formatStorePrice(Math.ceil(finalTotalLkr / 3), currency)}
+                      </strong>{" "}
+                      with Koko.
                     </p>
                   </div>
                 </label>

@@ -78,4 +78,9 @@ export interface CartItem {
 
 export type CheckoutMode = "order" | "quote";
 
-export type PaymentMethod = "cod" | "bank_transfer" | "corporate_po";
+export type PaymentMethod =
+  | "cod"
+  | "bank_transfer"
+  | "corporate_po"
+  | "payhere"
+  | "koko";
