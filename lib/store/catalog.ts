@@ -1039,7 +1039,15 @@ export function getAllProducts(includeHidden = false): StoreProduct[] {
       // ignore invalid storage
     }
   }
-  return includeHidden ? list : list.filter((p) => !p.hidden);
+  if (includeHidden) return list;
+  const hiddenCategorySlugs = new Set(
+    getAllCategories(true)
+      .filter((c) => c.hidden)
+      .map((c) => c.slug)
+  );
+  return list.filter(
+    (p) => !p.hidden && !hiddenCategorySlugs.has(p.categorySlug)
+  );
 }
 
 export function getFeaturedProducts(

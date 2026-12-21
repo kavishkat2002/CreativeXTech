@@ -88,15 +88,21 @@ export default function AdminStorePage() {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    const localProducts = loadAdminProducts();
+    const localCategories = loadAdminCategories();
     setOrders(loadAdminOrders());
-    setProducts(loadAdminProducts());
-    setCategories(loadAdminCategories());
+    setProducts(localProducts);
+    setCategories(localCategories);
     setPromos(loadAdminPromos());
 
     void syncCatalogFromServer(true).then((synced) => {
       if (synced) {
         setProducts(loadAdminProducts());
         setCategories(loadAdminCategories());
+      } else {
+        // Table was just created and is empty — push existing local admin state to Supabase
+        saveAdminProducts(localProducts);
+        saveAdminCategories(localCategories);
       }
     });
   }, []);
