@@ -290,16 +290,13 @@ export function XCardLandingClient() {
   }, [catalogTick]);
 
   useEffect(() => {
-    const slug = new URLSearchParams(window.location.search).get("card");
-    if (!slug) return;
-    const match = nfcProducts.find((p) => p.slug === slug);
-    if (!match) return;
-    const timer = window.setTimeout(() => {
-      setLineupTab("all");
-      setSelectedOrderProduct(match);
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [nfcProducts]);
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("card")) return;
+    params.delete("card");
+    const nextSearch = params.toString();
+    const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
+    window.history.replaceState(null, "", nextUrl);
+  }, []);
 
   const filteredLineup = useMemo(() => {
     const standAndTeamIds = new Set([
