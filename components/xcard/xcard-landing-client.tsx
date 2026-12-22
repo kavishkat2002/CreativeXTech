@@ -259,7 +259,7 @@ export function XCardLandingClient() {
   };
 
   const catalogTick = useCatalogSync();
-  const [xcardTheme, setXcardTheme] = useState<"dark" | "light">("dark");
+  const [xcardTheme, setXcardTheme] = useState<"dark" | "light">("light");
 
   useEffect(() => {
     try {
