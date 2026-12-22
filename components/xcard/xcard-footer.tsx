@@ -153,12 +153,12 @@ export function XCardFooter() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs sm:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-center text-xs sm:flex-row sm:text-left">
           <p>
             &copy; {new Date().getFullYear()} CreativeX Technology (Pvt) Ltd. All
             rights reserved.
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <Link href="/xcard/return-policy" className="hover:text-white">
               Return Policy
             </Link>

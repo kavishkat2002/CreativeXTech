@@ -382,9 +382,9 @@ export function XCardOrderModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="cx-xcard-shell w-[calc(100%-1.5rem)] max-h-[92vh] overflow-y-auto rounded-[24px] border border-white/10 bg-[#141417] p-5 text-white shadow-2xl sm:max-w-[920px] sm:p-7"
+        className="cx-xcard-shell w-[calc(100%-1rem)] max-h-[92vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#141417] p-4 text-white shadow-2xl sm:w-[calc(100%-1.5rem)] sm:max-w-[920px] sm:rounded-[24px] sm:p-7"
       >
-        <div className="grid grid-cols-1 gap-7 md:grid-cols-12">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-12 md:gap-7">
           {/* Left Column: Vertical Thumbnails + Main Product Stage */}
           <div className="flex flex-col-reverse gap-3 sm:flex-row md:col-span-6">
             {/* Thumbnail Rail */}
@@ -402,7 +402,7 @@ export function XCardOrderModal({
                 <ChevronUp className="size-4" />
               </button>
 
-              <div className="flex flex-row gap-2 sm:flex-col">
+              <div className="cx-no-scrollbar flex flex-row gap-2 overflow-x-auto sm:flex-col sm:overflow-visible">
                 {slides.map((slide, idx) => {
                   const isActive = idx === activeSlideIndex;
                   return (
@@ -411,7 +411,7 @@ export function XCardOrderModal({
                       type="button"
                       onClick={() => setActiveSlideIndex(idx)}
                       aria-label={slide.label}
-                      className={`flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border transition-colors ${slide.kind === "photo" || slide.kind === "pro-profile"
+                      className={`flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border transition-colors sm:size-14 ${slide.kind === "photo" || slide.kind === "pro-profile"
                         ? "bg-white p-0"
                         : "p-1"
                         } ${isActive
@@ -953,8 +953,18 @@ export function XCardOrderModal({
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-xs text-[#A1A1AA]">
-                or 3 &times; {formatStorePrice(installmentLkr, currency)}{" "}
+              <p className="mt-1.5 inline-flex flex-wrap items-center gap-1.5 text-xs text-[#A1A1AA]">
+                <span>
+                  or 3 &times; {formatStorePrice(installmentLkr, currency)} with
+                </span>
+                <span className="inline-flex items-center gap-1 font-extrabold tracking-wide text-white">
+                  <img
+                    src="/store/koko-icon.png"
+                    alt="Koko"
+                    className="h-3.5 w-auto object-contain mix-blend-multiply"
+                  />
+                  <span>KOKO</span>
+                </span>
                 <span className="text-[#71717A]">
                   &middot; COD / Bank Transfer
                 </span>
@@ -1146,7 +1156,7 @@ export function XCardOrderModal({
             </ul>
 
             {/* Bottom Action Buttons */}
-            <div className="mt-auto grid grid-cols-1 gap-3 pt-6 sm:grid-cols-2">
+            <div className="mt-auto grid grid-cols-2 gap-2.5 pt-5 sm:gap-3 sm:pt-6">
               <button
                 type="button"
                 onClick={handleBuyNow}

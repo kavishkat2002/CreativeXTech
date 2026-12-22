@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { markClientCatalogReady } from "./catalog";
 
 export const CATALOG_SYNC_EVENT = "cx_store_catalog_updated";
 const PRODUCTS_KEY = "cx_admin_store_products_v1";
@@ -71,7 +72,9 @@ export function useCatalogSync(): number {
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
+    markClientCatalogReady();
     const bump = () => setVersion((v) => v + 1);
+    bump();
     const onStorage = (e: StorageEvent) => {
       if (e.key === PRODUCTS_KEY || e.key === CATEGORIES_KEY) {
         bump();

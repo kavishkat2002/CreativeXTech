@@ -50,7 +50,7 @@ export function XCardHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#080808]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between gap-4 px-5">
+      <div className="mx-auto flex h-[64px] max-w-[1280px] items-center justify-between gap-3 px-4 sm:h-[72px] sm:gap-4 sm:px-5">
         {/* XCard Brand Mark */}
         <Link
           href="/xcard"
@@ -359,30 +359,31 @@ export function XCardHeader() {
             </SheetTrigger>
             <SheetContent
               side="right"
-              className="w-[310px] border-l border-white/10 bg-[#0B0C0B] p-0 text-white"
+              className="cx-xcard-shell w-[300px] border-l border-white/10 bg-[#0B0C0B] p-0 text-white"
             >
               <SheetHeader className="border-b border-white/10 p-5 text-left">
-                <SheetTitle className="flex items-center gap-1.5 text-lg font-bold text-white">
-                  <span>
-                    <span className="text-[#EA580C]">X</span>Card
-                  </span>
-                  <Wifi className="size-4 rotate-90 text-[#EA580C]" />
+                <SheetTitle className="flex items-center">
+                  <img
+                    src="/store/xcard-logo.png"
+                    alt="XCard"
+                    className="h-6 w-auto object-contain"
+                  />
                 </SheetTitle>
                 <SheetDescription className="text-xs text-[#A8A29E]">
                   Smart NFC Business Cards by CreativeX
                 </SheetDescription>
               </SheetHeader>
 
-              <div className="flex flex-col gap-4 p-5 text-sm">
+              <div className="flex flex-col gap-3 overflow-y-auto p-5 text-sm">
                 <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#121312] px-3 py-2">
                   <span className="text-xs text-[#A8A29E]">Currency</span>
-                  <div className="inline-flex rounded-full bg-black/40 p-0.5 text-xs font-semibold">
+                  <div className="inline-flex rounded-full bg-white/10 p-0.5 text-xs font-semibold">
                     <button
                       type="button"
                       onClick={() => setCurrency("LKR")}
                       className={`rounded-full px-2.5 py-1 ${
                         currency === "LKR"
-                          ? "bg-white text-[#141413]"
+                          ? "bg-[#EA580C] text-white"
                           : "text-[#A8A29E]"
                       }`}
                     >
@@ -393,7 +394,7 @@ export function XCardHeader() {
                       onClick={() => setCurrency("USD")}
                       className={`rounded-full px-2.5 py-1 ${
                         currency === "USD"
-                          ? "bg-white text-[#141413]"
+                          ? "bg-[#EA580C] text-white"
                           : "text-[#A8A29E]"
                       }`}
                     >
@@ -404,7 +405,7 @@ export function XCardHeader() {
 
                 <SheetClose asChild>
                   <Link
-                    href="/xcard#customize"
+                    href="/xcard#lineup"
                     className="rounded-lg px-3 py-2 font-semibold text-[#EA580C] hover:bg-white/5"
                   >
                     Get Yours Now

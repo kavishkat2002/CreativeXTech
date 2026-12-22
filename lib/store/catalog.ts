@@ -574,7 +574,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     shortDescription:
       "Clean matte white PVC smart business card with your name, designation, NFC tap & QR back.",
     description:
-      "Minimalist matte white ISO PVC card engineered for immediate professional networking. Features your name and role on the front with a high-contrast dynamic QR code on the reverse.",
+      "Card prints your name, job title, and company name in black on a matte white background. This card type cannot be customized. Each card includes a personal XCard digital profile where you can add your contact details, social media links, and images. For customization options, choose the Custom Branded XCard.",
     highlights: [
       "Clean fixed layout with your name, role & company",
       "Durable matte waterproof PVC card with NXP NTAG215 chip",
@@ -610,7 +610,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     shortDescription:
       "Stealth matte obsidian PVC smart business card with crisp white print, NFC tap & QR back.",
     description:
-      "Executive matte black PVC smart card designed for clean monochrome impact. Tap once to share your CreativeX digital profile or scan the reverse QR code.",
+      "Card prints your name, job title, and company name in crisp white on a matte black background. This card type cannot be customized. Each card includes a personal XCard digital profile where you can add your contact details, social media links, and images. For customization options, choose the Custom Branded XCard.",
     highlights: [
       "Clean fixed layout in stealth matte obsidian finish",
       "Scratch-resistant matte black PVC with embedded NFC chip",
@@ -717,13 +717,13 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     shortDescription:
       "Full-color matte laminated PVC smart card with custom branding, NFC tap, and dynamic QR.",
     description:
-      "Replace hundreds of disposable paper cards with one waterproof, scratch-resistant PVC smart card tailored to your exact brand guidelines and CreativeX digital profile.",
+      "Choose between Gloss or Matte card materials and design your card your way. Print any design in any color to match your personal or business style. You can also choose your preferred XCard digital profile type — Personal or Company — based on your needs.",
     highlights: [
-      "Edge-to-edge matte UV print in your company brand colors",
-      "Instant vCard contact save, WhatsApp, and social links on tap",
+      "Edge-to-edge Gloss or Matte UV print in any design or brand color",
+      "Choose Personal or Company XCard digital profile based on your needs",
       "Includes dynamic QR code on back for non-NFC devices",
     ],
-    collectionHighlights: ["Full Custom Design", "Plastic (PVC) Card"],
+    collectionHighlights: ["Fully Customizable Design", "Plastic (PVC) Card"],
     specs: [
       { label: "Material", value: "Matte Laminated Waterproof PVC" },
       { label: "Chip", value: "NXP NTAG215 High-Sensitivity Antenna" },
@@ -1021,18 +1021,42 @@ export const STORE_PRODUCTS: StoreProduct[] = [
   },
 ];
 
+let _clientCatalogReady = false;
+
+export function markClientCatalogReady(): void {
+  _clientCatalogReady = true;
+}
+
 export function getAllProducts(includeHidden = false): StoreProduct[] {
   let list: StoreProduct[] = STORE_PRODUCTS;
-  if (typeof window !== "undefined") {
+  if (typeof window !== "undefined" && _clientCatalogReady) {
     try {
       const raw = window.localStorage.getItem("cx_admin_store_products_v1");
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) {
           const stored = parsed as StoreProduct[];
-          const storedIds = new Set(stored.map((p) => p.id));
+          const staticById = new Map(STORE_PRODUCTS.map((p) => [p.id, p]));
+          const legacyDescriptions = new Set([
+            "Minimalist matte white ISO PVC card engineered for immediate professional networking. Features your name and role on the front with a high-contrast dynamic QR code on the reverse.",
+            "Executive matte black PVC smart card designed for clean monochrome impact. Tap once to share your CreativeX digital profile or scan the reverse QR code.",
+            "Replace hundreds of disposable paper cards with one waterproof, scratch-resistant PVC smart card tailored to your exact brand guidelines and CreativeX digital profile.",
+          ]);
+          const mergedStored = stored.map((p) => {
+            const fresh = staticById.get(p.id);
+            if (fresh && legacyDescriptions.has(p.description)) {
+              return {
+                ...p,
+                description: fresh.description,
+                highlights: fresh.highlights,
+                collectionHighlights: fresh.collectionHighlights,
+              };
+            }
+            return p;
+          });
+          const storedIds = new Set(mergedStored.map((p) => p.id));
           const missingStatic = STORE_PRODUCTS.filter((p) => !storedIds.has(p.id));
-          list = [...missingStatic, ...stored];
+          list = [...missingStatic, ...mergedStored];
         }
       }
     } catch {
@@ -1071,7 +1095,7 @@ export function getProductById(id: string): StoreProduct | undefined {
 
 export function getAllCategories(includeHidden = false): StoreCategory[] {
   let list: StoreCategory[] = STORE_CATEGORIES;
-  if (typeof window !== "undefined") {
+  if (typeof window !== "undefined" && _clientCatalogReady) {
     try {
       const raw = window.localStorage.getItem("cx_admin_store_categories_v1");
       if (raw) {

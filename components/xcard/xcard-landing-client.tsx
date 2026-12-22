@@ -366,11 +366,11 @@ export function XCardLandingClient() {
                   <span>NFC Business Card</span>
                 </div>
 
-                {/* Professional Light / Dark Theme Switcher */}
+                {/* Professional Light / Dark Theme Switcher — hidden per request */}
                 <div
                   role="group"
                   aria-label="XCard color theme"
-                  className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.04] p-0.5 text-[11px] font-semibold"
+                  className="hidden items-center rounded-full border border-white/15 bg-white/[0.04] p-0.5 text-[11px] font-semibold"
                 >
                   <button
                     type="button"
@@ -1474,30 +1474,57 @@ export function XCardLandingClient() {
               </h2>
             </div>
 
-            <div className="cx-no-scrollbar -mx-4 flex flex-nowrap items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+            <div className="cx-no-scrollbar -mx-4 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:rounded-full sm:border sm:border-white/10 sm:bg-[#111214] sm:p-1 sm:px-1 sm:pb-1">
               {(
                 [
-                  { id: "all", label: "All Collection" },
-                  { id: "cards", label: "Smart Cards" },
-                  { id: "stands", label: "Stands & Teams" },
+                  { id: "all", label: "All Collection", count: nfcProducts.length },
+                  {
+                    id: "cards",
+                    label: "Smart Cards",
+                    count: nfcProducts.filter(
+                      (p) =>
+                        !p.id.includes("stand") &&
+                        !p.id.includes("sticker") &&
+                        !p.id.includes("team")
+                    ).length,
+                  },
+                  {
+                    id: "stands",
+                    label: "Stands & Teams",
+                    count: nfcProducts.filter(
+                      (p) =>
+                        p.id.includes("stand") ||
+                        p.id.includes("sticker") ||
+                        p.id.includes("team")
+                    ).length,
+                  },
                 ] as const
               ).map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setLineupTab(tab.id)}
-                  className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${lineupTab === tab.id
-                    ? "bg-[#EA580C] text-white"
-                    : "border border-white/10 bg-[#111214] text-[#A1A1AA] hover:text-white"
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all ${lineupTab === tab.id
+                    ? "bg-[#EA580C] text-white shadow-sm"
+                    : "text-[#A1A1AA] hover:text-white"
                     }`}
                 >
-                  {tab.label}
+                  <span>{tab.label}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                      lineupTab === tab.id
+                        ? "bg-white/20 text-white"
+                        : "bg-white/10 text-[#A1A1AA]"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {filteredLineup.map((product) => {
               const discountPct =
                 product.compareAtPriceLkr &&
@@ -1513,16 +1540,45 @@ export function XCardLandingClient() {
               return (
                 <article
                   key={product.id}
-                  className="group flex flex-col items-center rounded-[22px] border border-white/[0.08] bg-[#111214] px-4 py-6 text-center transition-colors hover:border-[#EA580C]/50 sm:rounded-[24px] sm:px-6 sm:py-8"
+                  className="group relative flex flex-col items-center rounded-[26px] border border-white/[0.08] bg-[#111214] px-5 py-6 text-center transition-all duration-300 hover:-translate-y-1 hover:border-[#EA580C]/50 hover:shadow-xl sm:px-6 sm:py-7"
                 >
+                  {/* Top Meta Row: Free Profile Tag + Savings Badge */}
+                  <div className="mb-3 flex w-full items-center justify-between gap-2">
+                    {![
+                      "cx-nfc-classic-white",
+                      "cx-nfc-classic-black",
+                      "cx-nfc-review-stand-white",
+                      "cx-nfc-review-stand",
+                    ].includes(product.id) ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#E7E5E4] bg-[#F4F3F1] px-2.5 py-1 text-[10px] font-semibold tracking-wide text-[#44403C]">
+                        {product.id === "cx-nfc-team-pack"
+                          ? "Free Team Dashboard"
+                          : "Free Profile"}
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    {discountPct ? (
+                      <span className="rounded-full bg-[#EF4444] px-2.5 py-1 text-[10px] font-bold tracking-wide text-white">
+                        SAVE {discountPct}%
+                      </span>
+                    ) : product.badge ? (
+                      <span className="rounded-full bg-[#EA580C]/15 px-2.5 py-1 text-[10px] font-bold tracking-wide text-[#EA580C] uppercase">
+                        {product.badge}
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                  </div>
+
                   {/* Card Title & Subtitle */}
                   <Link
                     href={`/store/products/${product.slug}`}
-                    className="text-xl font-bold tracking-tight text-white transition-colors hover:text-[#EA580C]"
+                    className="text-lg font-bold tracking-tight text-white transition-colors hover:text-[#EA580C] sm:text-xl"
                   >
                     {product.name}
                   </Link>
-                  <p className="mt-1 text-sm text-[#A1A1AA]">
+                  <p className="mt-1 text-xs font-medium text-[#A1A1AA] sm:text-sm">
                     {product.cardSubtitle ?? "Smart Business Card"}
                   </p>
 
@@ -1616,71 +1672,72 @@ export function XCardLandingClient() {
                     );
                   })()}
 
-                  {/* Pricing Stack */}
-                  <div className="mt-1">
-                    <p className="text-3xl font-extrabold tracking-tight text-white">
-                      {formatStorePrice(product.priceLkr, currency)}
-                    </p>
-
-                    {product.compareAtPriceLkr && (
-                      <div className="mt-1.5 flex items-center justify-center gap-2">
-                        <span className="text-sm font-semibold text-[#F87171] line-through">
-                          {formatStorePrice(
-                            product.compareAtPriceLkr,
-                            currency
-                          )}
-                        </span>
-                        {discountPct && (
-                          <span className="rounded-md bg-[#EF4444] px-2 py-0.5 text-[11px] font-bold text-white">
-                            -{discountPct}%
+                  {/* Balanced Pricing Stack (aligned across all cards in row) */}
+                  <div className="mt-1 flex w-full flex-col items-center">
+                    <div className="flex min-h-[38px] flex-wrap items-baseline justify-center gap-2">
+                      <p className="text-[28px] leading-none font-extrabold tracking-tight text-white">
+                        {formatStorePrice(product.priceLkr, currency)}
+                      </p>
+                      {product.compareAtPriceLkr &&
+                        product.compareAtPriceLkr > product.priceLkr && (
+                          <span className="text-sm font-semibold text-[#F87171] line-through">
+                            {formatStorePrice(
+                              product.compareAtPriceLkr,
+                              currency
+                            )}
                           </span>
                         )}
-                      </div>
-                    )}
+                    </div>
 
-                    <p className="mt-2 inline-flex flex-wrap items-center justify-center gap-1.5 text-xs text-[#A1A1AA]">
+                    <div className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full border border-white/10 bg-[#141414] px-3.5 py-1.5 text-[11px] text-[#A1A1AA] shadow-2xs">
                       <span>
-                        or 3 &times;{" "}
-                        {formatStorePrice(installmentLkr, currency)} with
+                        Pay in{" "}
+                        <strong className="font-bold text-white">
+                          3 &times; {formatStorePrice(installmentLkr, currency)}
+                        </strong>
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded bg-white px-1.5 py-0.5 text-[10.5px] font-extrabold tracking-wide text-[#0F172A]">
+                      <span aria-hidden="true" className="text-[#D6D3D1]">
+                        |
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-extrabold tracking-wide text-white">
                         <img
                           src="/store/koko-icon.png"
                           alt="Koko"
-                          className="h-4 w-auto object-contain"
+                          className="h-3.5 w-auto object-contain mix-blend-multiply"
                         />
                         <span>KOKO</span>
                       </span>
-                      <span className="text-[10px] text-[#71717A]">
-                        (0% Interest)
+                      <span className="rounded-full bg-[#16A34A]/10 px-1.5 py-0.5 text-[9.5px] font-bold text-[#15803D]">
+                        0% Interest
                       </span>
-                    </p>
+                    </div>
                   </div>
 
-                  {/* Concise Centered Highlights */}
-                  <ul className="mt-5 space-y-1.5 text-sm text-[#D4D4D8]">
-                    {specsList.map((hl) => (
-                      <li
-                        key={hl}
-                        className="flex items-center justify-center gap-2"
-                      >
-                        <Check className="size-4 shrink-0 text-[#A1A1AA]" />
-                        <span>{hl}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  {/* Clean Divided Highlights */}
+                  <div className="mt-5 w-full border-t border-white/10 pt-4">
+                    <ul className="mx-auto w-fit space-y-2 text-left text-xs font-medium text-[#D4D4D8] sm:text-[13px]">
+                      {specsList.map((hl) => (
+                        <li key={hl} className="flex items-center gap-2">
+                          <Check className="size-3.5 shrink-0 text-[#EA580C]" />
+                          <span>{hl}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
 
                   {/* Full-Width CTA */}
-                  <div className="mt-auto w-full pt-6">
+                  <div className="mt-auto w-full pt-5">
                     <button
                       type="button"
                       onClick={() => setSelectedOrderProduct(product)}
-                      className={`flex h-12 w-full items-center justify-center rounded-xl text-sm font-bold transition-colors ${xcardTheme === "light"
-                        ? "bg-[#EA580C] text-white hover:bg-[#C2410C]"
-                        : "bg-white text-[#0B0C0B] hover:bg-[#EA580C] hover:text-white"
-                        }`}
+                      className={`flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-bold shadow-sm transition-all ${
+                        xcardTheme === "light"
+                          ? "bg-[#EA580C] text-white hover:bg-[#C2410C] hover:shadow-md"
+                          : "bg-white text-[#0B0C0B] hover:bg-[#EA580C] hover:text-white"
+                      }`}
                     >
-                      Place Order
+                      <span>Place Order</span>
+                      <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                     </button>
                   </div>
                 </article>
