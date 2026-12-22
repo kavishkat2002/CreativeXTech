@@ -43,6 +43,7 @@ const XCARD_LIGHT_ASSET_MAP: Record<string, string> = {
   "/store/xcard-review-sticker.png": "/store/xcard-review-sticker-light.png",
   "/store/xcard-white-stand-custom.png": "/store/xcard-white-stand-custom-light.png",
   "/store/xcard-black-stand-custom.png": "/store/xcard-black-stand-custom-light.png",
+  "/store/xcard-team-pack.png": "/store/xcard-team-pack-light-v2.png",
 };
 
 function resolveModalCardImage(src: string): string {
@@ -962,32 +963,34 @@ export function XCardOrderModal({
 
             {/* Quantity & Color Controls */}
             <div className="mt-5 flex flex-wrap items-start gap-6">
-              <div>
-                <p className="mb-2 text-xs font-medium text-[#A1A1AA]">
-                  Quantity
-                </p>
-                <div className="inline-flex h-10 items-center rounded-xl border border-white/10 bg-[#1C1D21] px-1">
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    aria-label="Decrease quantity"
-                    className="flex size-8 items-center justify-center text-[#A1A1AA] transition-colors hover:text-white"
-                  >
-                    <Minus className="size-3.5" />
-                  </button>
-                  <span className="min-w-[32px] text-center text-sm font-bold text-white">
-                    {quantity}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((q) => Math.min(99, q + 1))}
-                    aria-label="Increase quantity"
-                    className="flex size-8 items-center justify-center text-[#A1A1AA] transition-colors hover:text-white"
-                  >
-                    <Plus className="size-3.5" />
-                  </button>
+              {product.id !== "cx-nfc-team-pack" && (
+                <div>
+                  <p className="mb-2 text-xs font-medium text-[#A1A1AA]">
+                    Quantity
+                  </p>
+                  <div className="inline-flex h-10 items-center rounded-xl border border-white/10 bg-[#1C1D21] px-1">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      aria-label="Decrease quantity"
+                      className="flex size-8 items-center justify-center text-[#A1A1AA] transition-colors hover:text-white"
+                    >
+                      <Minus className="size-3.5" />
+                    </button>
+                    <span className="min-w-[32px] text-center text-sm font-bold text-white">
+                      {quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.min(99, q + 1))}
+                      aria-label="Increase quantity"
+                      className="flex size-8 items-center justify-center text-[#A1A1AA] transition-colors hover:text-white"
+                    >
+                      <Plus className="size-3.5" />
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {isReviewSticker && (
                 <div>

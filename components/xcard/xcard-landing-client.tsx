@@ -1551,6 +1551,8 @@ export function XCardLandingClient() {
                         "/store/xcard-white-stand-custom-light.png",
                       "/store/xcard-black-stand-custom.png":
                         "/store/xcard-black-stand-custom-light.png",
+                      "/store/xcard-team-pack.png":
+                        "/store/xcard-team-pack-light-v2.png",
                     };
                     const lightMapById: Record<string, string> = {
                       "cx-nfc-classic-white": "/store/xcard-classic-white-light.png",
@@ -1564,6 +1566,7 @@ export function XCardLandingClient() {
                       "cx-nfc-review-sticker": "/store/xcard-review-sticker-light.png",
                       "cx-nfc-white-stand-custom": "/store/xcard-white-stand-custom-light.png",
                       "cx-nfc-black-stand-custom": "/store/xcard-black-stand-custom-light.png",
+                      "cx-nfc-team-pack": "/store/xcard-team-pack-light-v2.png",
                     };
                     const lightAsset =
                       lightMap[product.image] ?? lightMapById[product.id];
