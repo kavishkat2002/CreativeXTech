@@ -143,6 +143,18 @@ html:not([data-xcard-theme="dark"]) .cx-xcard-shell .\!text-white {
   color: #141413 !important;
 }
 
+/* Crisp orange hover state instead of invisible white-on-white in Light mode */
+html:not([data-xcard-theme="dark"]) .cx-xcard-shell .hover\:text-white:hover,
+html:not([data-xcard-theme="dark"]) .cx-xcard-shell .group:hover .group-hover\:text-white {
+  color: #ea580c !important;
+}
+
+html:not([data-xcard-theme="dark"]) .cx-xcard-shell .hover\:border-white:hover,
+html:not([data-xcard-theme="dark"]) .cx-xcard-shell .hover\:border-white\/50:hover,
+html:not([data-xcard-theme="dark"]) .cx-xcard-shell .hover\:border-white\/25:hover {
+  border-color: #141413 !important;
+}
+
 /* Preserve realistic colors on physical NFC card faces (e.g. Metal / Brand Orange) */
 html:not([data-xcard-theme="dark"]) .cx-xcard-shell [data-nfc-card-face="true"].text-white,
 html:not([data-xcard-theme="dark"]) .cx-xcard-shell [data-nfc-card-face="true"] .text-white {

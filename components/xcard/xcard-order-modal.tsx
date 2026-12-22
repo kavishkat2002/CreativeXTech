@@ -31,6 +31,30 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+const XCARD_LIGHT_ASSET_MAP: Record<string, string> = {
+  "/store/xcard-classic-white.png": "/store/xcard-classic-white-light.png",
+  "/store/xcard-classic-black.png": "/store/xcard-classic-black-light.png",
+  "/store/xcard-company-card.png": "/store/xcard-company-card-light.png",
+  "/store/xcard-metal.png": "/store/xcard-metal-light.png",
+  "/store/xcard-custom-pvc.png": "/store/xcard-custom-pvc-light.png",
+  "/store/xcard-bamboo.png": "/store/xcard-bamboo-light.png",
+  "/store/xcard-review-stand.png": "/store/xcard-review-stand-light.png",
+  "/store/xcard-review-stand-white.png": "/store/xcard-review-stand-white-light.png",
+  "/store/xcard-review-sticker.png": "/store/xcard-review-sticker-light.png",
+  "/store/xcard-white-stand-custom.png": "/store/xcard-white-stand-custom-light.png",
+  "/store/xcard-black-stand-custom.png": "/store/xcard-black-stand-custom-light.png",
+};
+
+function resolveModalCardImage(src: string): string {
+  if (
+    typeof document !== "undefined" &&
+    document.documentElement.dataset.xcardTheme === "dark"
+  ) {
+    return src;
+  }
+  return XCARD_LIGHT_ASSET_MAP[src] ?? src;
+}
+
 interface SwatchOption {
   label: string;
   hex: string;
@@ -357,7 +381,7 @@ export function XCardOrderModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="w-[calc(100%-1.5rem)] max-h-[92vh] overflow-y-auto rounded-[24px] border border-white/10 bg-[#141417] p-5 text-white shadow-2xl sm:max-w-[920px] sm:p-7"
+        className="cx-xcard-shell w-[calc(100%-1.5rem)] max-h-[92vh] overflow-y-auto rounded-[24px] border border-white/10 bg-[#141417] p-5 text-white shadow-2xl sm:max-w-[920px] sm:p-7"
       >
         <div className="grid grid-cols-1 gap-7 md:grid-cols-12">
           {/* Left Column: Vertical Thumbnails + Main Product Stage */}
@@ -402,7 +426,7 @@ export function XCardOrderModal({
                         />
                       ) : slide.kind === "image" && slide.src ? (
                         <img
-                          src={slide.src}
+                          src={resolveModalCardImage(slide.src)}
                           alt={slide.label}
                           className="h-full w-full object-contain"
                         />
@@ -462,15 +486,20 @@ export function XCardOrderModal({
                 />
               ) : activeSlide?.kind === "image" && activeSlide.src ? (
                 <img
-                  src={activeSlide.src}
+                  src={resolveModalCardImage(activeSlide.src)}
                   alt={activeSlide.label}
                   className="h-full w-full object-contain"
-                  style={{
-                    maskImage:
-                      "radial-gradient(ellipse 50% 50% at 50% 50%, #000 64%, transparent 100%)",
-                    WebkitMaskImage:
-                      "radial-gradient(ellipse 50% 50% at 50% 50%, #000 64%, transparent 100%)",
-                  }}
+                  style={
+                    typeof document !== "undefined" &&
+                    document.documentElement.dataset.xcardTheme === "dark"
+                      ? {
+                          maskImage:
+                            "radial-gradient(ellipse 50% 50% at 50% 50%, #000 64%, transparent 100%)",
+                          WebkitMaskImage:
+                            "radial-gradient(ellipse 50% 50% at 50% 50%, #000 64%, transparent 100%)",
+                        }
+                      : undefined
+                  }
                 />
               ) : activeSlide?.kind === "profile" ? (
                 (() => {
@@ -1118,7 +1147,7 @@ export function XCardOrderModal({
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="flex h-12 items-center justify-center rounded-xl bg-white text-[#0B0C0B] transition-colors hover:bg-[#EA580C] hover:text-white"
+                className="flex h-12 items-center justify-center rounded-xl bg-[#EA580C] text-white transition-colors hover:bg-[#C2410C]"
               >
                 <span className="text-sm font-bold">Buy Now</span>
               </button>
