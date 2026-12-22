@@ -8,12 +8,14 @@ import {
   Check,
   ImagePlus,
   Leaf,
+  Moon,
   Pencil,
   PlayCircle,
   QrCode,
   RefreshCw,
   ShoppingCart,
   Smartphone,
+  Sun,
   Trash2,
   Upload,
   Users,
@@ -36,6 +38,10 @@ import { XCARD_COMPARISON_MATRIX } from "@/lib/store/seo-data";
 import { useStore } from "@/components/store/store-provider";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 import { XCardPhoneMockup } from "./xcard-phone-mockup";
+import {
+  LIGHT_SHOWCASE_PATHS,
+  XCardLightShowcase,
+} from "./xcard-light-showcase";
 import { XCardOrderModal } from "./xcard-order-modal";
 
 const CAPABILITIES = [
@@ -253,6 +259,30 @@ export function XCardLandingClient() {
   };
 
   const catalogTick = useCatalogSync();
+  const [xcardTheme, setXcardTheme] = useState<"dark" | "light">("dark");
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("cx_xcard_theme_v1");
+      if (saved === "light" || saved === "dark") {
+        setXcardTheme(saved);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.xcardTheme = xcardTheme;
+    try {
+      window.localStorage.setItem("cx_xcard_theme_v1", xcardTheme);
+    } catch {
+      // ignore storage errors
+    }
+    return () => {
+      delete document.documentElement.dataset.xcardTheme;
+    };
+  }, [xcardTheme]);
 
   const nfcProducts = useMemo(() => {
     void catalogTick;
@@ -318,9 +348,43 @@ export function XCardLandingClient() {
           <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-8">
             {/* Left Copy Column */}
             <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 text-[11px] font-semibold text-[#E7E5E4] sm:px-4 sm:text-xs">
-                <Wifi className="size-3.5 rotate-90 text-[#EA580C]" />
-                <span>NFC Business Solutions</span>
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 text-[11px] font-semibold text-[#E7E5E4] sm:px-4 sm:text-xs">
+                  <Wifi className="size-3.5 rotate-90 text-[#EA580C]" />
+                  <span>NFC Business Solutions</span>
+                </div>
+
+                {/* Professional Light / Dark Theme Switcher */}
+                <div
+                  role="group"
+                  aria-label="XCard color theme"
+                  className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.04] p-0.5 text-[11px] font-semibold"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setXcardTheme("dark")}
+                    aria-pressed={xcardTheme === "dark"}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 transition-colors ${xcardTheme === "dark"
+                      ? "bg-[#EA580C] text-white"
+                      : "text-[#A8A29E] hover:text-white"
+                      }`}
+                  >
+                    <Moon className="size-3" />
+                    <span>Dark</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setXcardTheme("light")}
+                    aria-pressed={xcardTheme === "light"}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 transition-colors ${xcardTheme === "light"
+                      ? "bg-[#EA580C] text-white"
+                      : "text-[#A8A29E] hover:text-white"
+                      }`}
+                  >
+                    <Sun className="size-3" />
+                    <span>Light</span>
+                  </button>
+                </div>
               </div>
 
               <h1 className="mt-4 text-[32px] leading-[1.08] font-extrabold tracking-tight text-white sm:mt-5 sm:text-5xl lg:text-[3.5rem]">
@@ -436,13 +500,20 @@ export function XCardLandingClient() {
                 alt="XCard Smart NFC Business Card and Digital Profile on iPhone"
                 loading="eager"
                 fetchPriority="high"
-                style={{
-                  maskImage:
-                    "radial-gradient(ellipse 82% 84% at 50% 50%, #000 58%, transparent 98%)",
-                  WebkitMaskImage:
-                    "radial-gradient(ellipse 82% 84% at 50% 50%, #000 58%, transparent 98%)",
-                }}
-                className="relative z-10 mx-auto h-auto w-full max-w-[680px] object-contain"
+                style={
+                  xcardTheme === "dark"
+                    ? {
+                      maskImage:
+                        "radial-gradient(ellipse 82% 84% at 50% 50%, #000 58%, transparent 98%)",
+                      WebkitMaskImage:
+                        "radial-gradient(ellipse 82% 84% at 50% 50%, #000 58%, transparent 98%)",
+                    }
+                    : undefined
+                }
+                className={`relative z-10 mx-auto h-auto w-full max-w-[680px] object-contain transition-all duration-300 ${xcardTheme === "light"
+                  ? "rounded-3xl border border-[#E7E5E4] shadow-xl"
+                  : ""
+                  }`}
               />
             </div>
           </div>
@@ -514,22 +585,20 @@ export function XCardLandingClient() {
               <button
                 type="button"
                 onClick={() => setHowItWorksTab("card")}
-                className={`rounded-full py-2 text-xs font-semibold transition-colors ${
-                  howItWorksTab === "card"
-                    ? "bg-[#EA580C] text-white"
-                    : "text-[#A8A29E] hover:text-white"
-                }`}
+                className={`rounded-full py-2 text-xs font-semibold transition-colors ${howItWorksTab === "card"
+                  ? "bg-[#EA580C] text-white"
+                  : "text-[#A8A29E] hover:text-white"
+                  }`}
               >
                 Business Cards
               </button>
               <button
                 type="button"
                 onClick={() => setHowItWorksTab("stand")}
-                className={`rounded-full py-2 text-xs font-semibold transition-colors ${
-                  howItWorksTab === "stand"
-                    ? "bg-[#EA580C] text-white"
-                    : "text-[#A8A29E] hover:text-white"
-                }`}
+                className={`rounded-full py-2 text-xs font-semibold transition-colors ${howItWorksTab === "stand"
+                  ? "bg-[#EA580C] text-white"
+                  : "text-[#A8A29E] hover:text-white"
+                  }`}
               >
                 Review Stand
               </button>
@@ -1350,7 +1419,7 @@ export function XCardLandingClient() {
                       company={company}
                       flipped={flipped}
                       onToggleFlip={() => setFlipped((f) => !f)}
-                      theme="dark"
+                      theme={xcardTheme}
                       customDesignUrl={customDesignUrl}
                       customDesignMode={customDesignMode}
                       showTextOnCustomDesign={showTextOnCustomDesign}
@@ -1437,22 +1506,91 @@ export function XCardLandingClient() {
                   </p>
 
                   {/* Floating Photorealistic Card Visual */}
-                  <Link
-                    href={`/store/products/${product.slug}`}
-                    className="my-4 flex h-48 sm:h-52 w-full items-center justify-center overflow-hidden rounded-xl"
-                  >
-                    <img
-                      src={product.darkVisual || product.image}
-                      alt={product.name}
-                      className="h-full w-full object-contain transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-[1.03]"
-                      style={{
-                        maskImage:
-                          "radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%)",
-                        WebkitMaskImage:
-                          "radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%)",
-                      }}
-                    />
-                  </Link>
+                  {(() => {
+                    const lightMap: Record<string, string> = {
+                      "/store/xcard-classic-white.png":
+                        "/store/xcard-classic-white-light.png",
+                      "/store/xcard-classic-black.png":
+                        "/store/xcard-classic-black-light.png",
+                      "/store/xcard-company-card.png":
+                        "/store/xcard-company-card-light.png",
+                      "/store/xcard-metal.png":
+                        "/store/xcard-metal-light.png",
+                      "/store/xcard-custom-pvc.png":
+                        "/store/xcard-custom-pvc-light.png",
+                      "/store/xcard-bamboo.png":
+                        "/store/xcard-bamboo-light.png",
+                      "/store/xcard-review-stand.png":
+                        "/store/xcard-review-stand-light.png",
+                      "/store/xcard-review-stand-white.png":
+                        "/store/xcard-review-stand-white-light.png",
+                      "/store/xcard-review-sticker.png":
+                        "/store/xcard-review-sticker-light.png",
+                      "/store/xcard-white-stand-custom.png":
+                        "/store/xcard-white-stand-custom-light.png",
+                      "/store/xcard-black-stand-custom.png":
+                        "/store/xcard-black-stand-custom-light.png",
+                    };
+                    const lightMapById: Record<string, string> = {
+                      "cx-nfc-classic-white": "/store/xcard-classic-white-light.png",
+                      "cx-nfc-classic-black": "/store/xcard-classic-black-light.png",
+                      "cx-nfc-company-card": "/store/xcard-company-card-light.png",
+                      "cx-nfc-matte-metal": "/store/xcard-metal-light.png",
+                      "cx-nfc-custom-pvc": "/store/xcard-custom-pvc-light.png",
+                      "cx-nfc-bamboo": "/store/xcard-bamboo-light.png",
+                      "cx-nfc-review-stand": "/store/xcard-review-stand-light.png",
+                      "cx-nfc-review-stand-white": "/store/xcard-review-stand-white-light.png",
+                      "cx-nfc-review-sticker": "/store/xcard-review-sticker-light.png",
+                      "cx-nfc-white-stand-custom": "/store/xcard-white-stand-custom-light.png",
+                      "cx-nfc-black-stand-custom": "/store/xcard-black-stand-custom-light.png",
+                    };
+                    const lightAsset =
+                      lightMap[product.image] ?? lightMapById[product.id];
+                    const useLightShowcase =
+                      xcardTheme === "light" &&
+                      !lightAsset &&
+                      LIGHT_SHOWCASE_PATHS.has(product.image);
+                    const hasPureLightAsset =
+                      xcardTheme === "light" && Boolean(lightAsset);
+                    const imgSrc =
+                      xcardTheme === "light"
+                        ? lightAsset ?? product.image
+                        : product.darkVisual || product.image;
+
+                    return (
+                      <Link
+                        href={`/store/products/${product.slug}`}
+                        className={`my-4 flex h-48 sm:h-52 w-full items-center justify-center overflow-hidden rounded-2xl ${hasPureLightAsset || useLightShowcase
+                          ? "bg-white"
+                          : xcardTheme === "light"
+                            ? "border border-[#E7E5E4] bg-[#F4F3F1]"
+                            : ""
+                          }`}
+                      >
+                        {useLightShowcase ? (
+                          <div className="h-full w-full transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-[1.03]">
+                            <XCardLightShowcase imagePath={product.image} />
+                          </div>
+                        ) : (
+                          <img
+                            src={imgSrc}
+                            alt={product.name}
+                            className="h-full w-full object-contain transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-[1.03]"
+                            style={
+                              xcardTheme === "dark"
+                                ? {
+                                  maskImage:
+                                    "radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%)",
+                                  WebkitMaskImage:
+                                    "radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%)",
+                                }
+                                : undefined
+                            }
+                          />
+                        )}
+                      </Link>
+                    );
+                  })()}
 
                   {/* Pricing Stack */}
                   <div className="mt-1">
@@ -1508,12 +1646,15 @@ export function XCardLandingClient() {
                     ))}
                   </ul>
 
-                  {/* Full-Width Crisp White CTA */}
+                  {/* Full-Width CTA */}
                   <div className="mt-auto w-full pt-6">
                     <button
                       type="button"
                       onClick={() => setSelectedOrderProduct(product)}
-                      className="flex h-12 w-full items-center justify-center rounded-xl bg-white text-sm font-bold text-[#0B0C0B] transition-colors hover:bg-[#EA580C] hover:text-white"
+                      className={`flex h-12 w-full items-center justify-center rounded-xl text-sm font-bold transition-colors ${xcardTheme === "light"
+                        ? "bg-[#EA580C] text-white hover:bg-[#C2410C]"
+                        : "bg-white text-[#0B0C0B] hover:bg-[#EA580C] hover:text-white"
+                        }`}
                     >
                       Place Order
                     </button>
@@ -1690,7 +1831,7 @@ export function XCardLandingClient() {
                               {Math.round(
                                 ((liveCompareAtLkr - livePriceLkr) /
                                   liveCompareAtLkr) *
-                                  100
+                                100
                               )}
                               %
                             </span>

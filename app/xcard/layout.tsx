@@ -53,7 +53,7 @@ export default function XCardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[#080808] text-white antialiased">
+    <div className="cx-xcard-shell min-h-screen bg-[#080808] text-white antialiased transition-colors duration-300">
       <StoreProvider>
         <XCardHeader />
         <main className="min-h-[calc(100vh-72px)]">{children}</main>

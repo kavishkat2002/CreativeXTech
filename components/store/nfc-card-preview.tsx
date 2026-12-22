@@ -187,9 +187,8 @@ export function NfcCardPreview({
         {/* Soft Elliptical Ground Shadow */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none mx-auto mt-1 h-4 w-[82%] rounded-full blur-lg transition-transform duration-300 ${
-            isDarkStage ? "bg-black/75" : "bg-black/20"
-          }`}
+          className={`pointer-events-none mx-auto mt-1 h-4 w-[82%] rounded-full blur-lg transition-transform duration-300 ${isDarkStage ? "bg-black/75" : "bg-black/20"
+            }`}
           style={{
             position: "absolute",
             bottom: "-4px",
@@ -206,19 +205,18 @@ export function NfcCardPreview({
           onKeyDown={
             onToggleFlip
               ? (e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onToggleFlip();
-                  }
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onToggleFlip();
                 }
+              }
               : undefined
           }
           aria-label={
             onToggleFlip ? "Click to flip physical XCard" : undefined
           }
-          className={`relative aspect-[1.586/1] w-full ${
-            onToggleFlip ? "cursor-pointer" : ""
-          }`}
+          className={`relative aspect-[1.586/1] w-full ${onToggleFlip ? "cursor-pointer" : ""
+            }`}
           style={{
             transformStyle: "preserve-3d",
             transform: `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${(tilt.ry + (flipped ? 180 : 0)).toFixed(2)}deg)`,
@@ -228,15 +226,15 @@ export function NfcCardPreview({
         >
           {/* ================= FRONT FACE ================= */}
           <div
-            className={`absolute inset-0 overflow-hidden rounded-[18px] shadow-2xl ${
-              finish === "metal"
-                ? "border border-white/15 bg-[#151517] text-white"
-                : finish === "pvc"
-                  ? "border border-[#E5E4DF] bg-[#F4F3F0] text-[#18181B]"
-                  : finish === "bamboo"
-                    ? "border border-[#B38E63] bg-[#D6BA96] text-[#261C15]"
-                    : "border border-[#EA580C] bg-[#EA580C] text-white"
-            }`}
+            data-nfc-card-face="true"
+            className={`absolute inset-0 overflow-hidden rounded-[18px] shadow-2xl ${finish === "metal"
+              ? "border border-white/15 bg-[#151517] text-white"
+              : finish === "pvc"
+                ? "border border-[#E5E4DF] bg-[#F4F3F0] text-[#18181B]"
+                : finish === "bamboo"
+                  ? "border border-[#B38E63] bg-[#D6BA96] text-[#261C15]"
+                  : "border border-[#EA580C] bg-[#EA580C] text-white"
+              }`}
             style={{ backfaceVisibility: "hidden" }}
           >
             {/* Material Surface Layers */}
@@ -301,11 +299,10 @@ export function NfcCardPreview({
                 <img
                   src={customDesignUrl}
                   alt="Custom XCard design"
-                  className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${
-                    finish === "bamboo"
-                      ? "opacity-85 mix-blend-multiply grayscale contrast-125"
-                      : ""
-                  }`}
+                  className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${finish === "bamboo"
+                    ? "opacity-85 mix-blend-multiply grayscale contrast-125"
+                    : ""
+                    }`}
                 />
                 {finish === "metal" && (
                   <>
@@ -343,15 +340,14 @@ export function NfcCardPreview({
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 transition-opacity duration-200"
               style={{
-                background: `radial-gradient(circle 220px at ${tilt.sx}% ${tilt.sy}%, rgba(255,255,255,${
-                  finish === "metal"
-                    ? hasFullCustom
-                      ? "0.18"
-                      : "0.13"
-                    : finish === "pvc"
-                      ? "0.28"
-                      : "0.12"
-                }), transparent 70%)`,
+                background: `radial-gradient(circle 220px at ${tilt.sx}% ${tilt.sy}%, rgba(255,255,255,${finish === "metal"
+                  ? hasFullCustom
+                    ? "0.18"
+                    : "0.13"
+                  : finish === "pvc"
+                    ? "0.28"
+                    : "0.12"
+                  }), transparent 70%)`,
               }}
             />
 
@@ -359,18 +355,16 @@ export function NfcCardPreview({
             {hasFullCustom ? (
               showTextOnCustomDesign ? (
                 <div
-                  className={`relative z-10 flex h-full flex-col justify-between p-6 ${
-                    finish === "bamboo"
-                      ? "bg-gradient-to-b from-[#D6BA96]/55 via-transparent to-[#D6BA96]/75 text-[#22170F]"
-                      : "bg-gradient-to-b from-black/50 via-black/10 to-black/80 text-white"
-                  }`}
+                  className={`relative z-10 flex h-full flex-col justify-between p-6 ${finish === "bamboo"
+                    ? "bg-gradient-to-b from-[#D6BA96]/55 via-transparent to-[#D6BA96]/75 text-[#22170F]"
+                    : "bg-gradient-to-b from-black/50 via-black/10 to-black/80 text-white"
+                    }`}
                 >
                   {/* Top Row: Embossed Customer Company Name */}
                   <div className="flex items-start justify-between">
                     <span
-                      className={`truncate text-[9.5px] font-bold tracking-[0.18em] uppercase ${
-                        finish === "bamboo" ? "text-[#3B2A1C]" : "text-white/90"
-                      }`}
+                      className={`truncate text-[9.5px] font-bold tracking-[0.18em] uppercase ${finish === "bamboo" ? "text-[#3B2A1C]" : "text-white/90"
+                        }`}
                     >
                       {displayCompany}
                     </span>
@@ -380,18 +374,16 @@ export function NfcCardPreview({
                   <div className="flex items-end justify-between gap-4">
                     <div className="min-w-0">
                       <p
-                        className={`truncate text-[17px] leading-tight font-extrabold tracking-wide sm:text-[18px] ${
-                          finish === "bamboo" ? "text-[#22170F]" : "text-white"
-                        }`}
+                        className={`truncate text-[17px] leading-tight font-extrabold tracking-wide sm:text-[18px] ${finish === "bamboo" ? "text-[#22170F]" : "text-white"
+                          }`}
                       >
                         {displayName}
                       </p>
                       <p
-                        className={`mt-0.5 truncate text-[10px] font-medium tracking-[0.12em] ${
-                          finish === "bamboo"
-                            ? "text-[#4E3926]"
-                            : "text-white/85"
-                        }`}
+                        className={`mt-0.5 truncate text-[10px] font-medium tracking-[0.12em] ${finish === "bamboo"
+                          ? "text-[#4E3926]"
+                          : "text-white/85"
+                          }`}
                       >
                         {displayRole}
                       </p>
@@ -451,21 +443,19 @@ export function NfcCardPreview({
                     <img
                       src={customDesignUrl}
                       alt="Uploaded brand logo"
-                      className={`max-h-9 max-w-[136px] object-contain ${
-                        finish === "bamboo"
-                          ? "mix-blend-multiply grayscale contrast-125"
-                          : ""
-                      }`}
+                      className={`max-h-9 max-w-[136px] object-contain ${finish === "bamboo"
+                        ? "mix-blend-multiply grayscale contrast-125"
+                        : ""
+                        }`}
                     />
                   ) : (
                     <span
-                      className={`text-[9.5px] font-bold tracking-[0.18em] uppercase ${
-                        finish === "metal"
-                          ? "text-[#A1A1AA]"
-                          : finish === "bamboo"
-                            ? "text-[#5C432D]"
-                            : "text-white/85"
-                      }`}
+                      className={`text-[9.5px] font-bold tracking-[0.18em] uppercase ${finish === "metal"
+                        ? "text-[#A1A1AA]"
+                        : finish === "bamboo"
+                          ? "text-[#5C432D]"
+                          : "text-white/85"
+                        }`}
                     >
                       {displayCompany}
                     </span>
@@ -476,36 +466,33 @@ export function NfcCardPreview({
                 <div className="flex items-end justify-between gap-4">
                   <div className="min-w-0">
                     <p
-                      className={`truncate text-[17px] leading-tight font-extrabold tracking-wide sm:text-[18px] ${
-                        finish === "metal"
-                          ? "text-[#F5F5F4]"
-                          : finish === "bamboo"
-                            ? "text-[#22170F]"
-                            : "text-white"
-                      }`}
+                      className={`truncate text-[17px] leading-tight font-extrabold tracking-wide sm:text-[18px] ${finish === "metal"
+                        ? "text-[#F5F5F4]"
+                        : finish === "bamboo"
+                          ? "text-[#22170F]"
+                          : "text-white"
+                        }`}
                     >
                       {displayName}
                     </p>
                     <p
-                      className={`mt-0.5 truncate text-[10px] font-medium tracking-[0.12em] ${
-                        finish === "metal"
-                          ? "text-[#A1A1AA]"
-                          : finish === "bamboo"
-                            ? "text-[#4E3926]"
-                            : "text-[#FFEDD5]"
-                      }`}
+                      className={`mt-0.5 truncate text-[10px] font-medium tracking-[0.12em] ${finish === "metal"
+                        ? "text-[#A1A1AA]"
+                        : finish === "bamboo"
+                          ? "text-[#4E3926]"
+                          : "text-[#FFEDD5]"
+                        }`}
                     >
                       {displayRole}
                     </p>
                     {hasCustomLogo && (
                       <p
-                        className={`mt-1 truncate text-[9px] font-bold tracking-[0.14em] ${
-                          finish === "metal"
-                            ? "text-[#D4D4D8]"
-                            : finish === "bamboo"
-                              ? "text-[#5C432D]"
-                              : "text-white/90"
-                        }`}
+                        className={`mt-1 truncate text-[9px] font-bold tracking-[0.14em] ${finish === "metal"
+                          ? "text-[#D4D4D8]"
+                          : finish === "bamboo"
+                            ? "text-[#5C432D]"
+                            : "text-white/90"
+                          }`}
                       >
                         {displayCompany}
                       </p>
@@ -538,13 +525,12 @@ export function NfcCardPreview({
 
           {/* ================= BACK FACE (QR + URL) ================= */}
           <div
-            className={`absolute inset-0 overflow-hidden rounded-[18px] shadow-2xl ${
-              finish === "bamboo"
-                ? "border border-[#B38E63] bg-[#D6BA96] text-[#261C15]"
-                : finish === "orange"
-                  ? "border border-[#3F3F46] bg-[#161619] text-white"
-                  : "border border-white/15 bg-[#141417] text-white"
-            }`}
+            className={`absolute inset-0 overflow-hidden rounded-[18px] shadow-2xl ${finish === "bamboo"
+              ? "border border-[#B38E63] bg-[#D6BA96] text-[#261C15]"
+              : finish === "orange"
+                ? "border border-[#3F3F46] bg-[#161619] text-white"
+                : "border border-white/15 bg-[#141417] text-white"
+              }`}
             style={{
               backfaceVisibility: "hidden",
               transform: "rotateY(180deg)",
@@ -582,11 +568,10 @@ export function NfcCardPreview({
                   }
                 />
                 <span
-                  className={`rounded-full border px-2 py-0.5 text-[8.5px] font-bold tracking-[0.14em] uppercase ${
-                    finish === "bamboo"
-                      ? "border-[#8E6A41] text-[#3B2A1C]"
-                      : "border-white/15 text-[#A1A1AA]"
-                  }`}
+                  className={`rounded-full border px-2 py-0.5 text-[8.5px] font-bold tracking-[0.14em] uppercase ${finish === "bamboo"
+                    ? "border-[#8E6A41] text-[#3B2A1C]"
+                    : "border-white/15 text-[#A1A1AA]"
+                    }`}
                 >
                   Tap / Scan
                 </span>
@@ -601,23 +586,20 @@ export function NfcCardPreview({
                 </div>
                 <div className="min-w-0 text-right">
                   <p
-                    className={`truncate text-[10px] font-bold tracking-wider uppercase ${
-                      finish === "bamboo" ? "text-[#22170F]" : "text-white"
-                    }`}
+                    className={`truncate text-[10px] font-bold tracking-wider uppercase ${finish === "bamboo" ? "text-[#22170F]" : "text-white"
+                      }`}
                   >
                     {displayName}
                   </p>
                   <p
-                    className={`mt-0.5 text-[9.5px] font-medium ${
-                      finish === "bamboo" ? "text-[#4E3926]" : "text-[#A1A1AA]"
-                    }`}
+                    className={`mt-0.5 text-[9.5px] font-medium ${finish === "bamboo" ? "text-[#4E3926]" : "text-[#A1A1AA]"
+                      }`}
                   >
                     Instant Smart Profile
                   </p>
                   <p
-                    className={`mt-1.5 text-[9.5px] font-semibold ${
-                      finish === "bamboo" ? "text-[#22170F]" : "text-[#EA580C]"
-                    }`}
+                    className={`mt-1.5 text-[9.5px] font-semibold ${finish === "bamboo" ? "text-[#22170F]" : "text-[#EA580C]"
+                      }`}
                   >
                     xcard.creativextechnology.com
                   </p>
@@ -632,16 +614,14 @@ export function NfcCardPreview({
       <div className="mt-4 flex items-center justify-between gap-3 px-1">
         <div>
           <p
-            className={`text-xs font-bold ${
-              isDarkStage ? "text-white" : "text-[#141413]"
-            }`}
+            className={`text-xs font-bold ${isDarkStage ? "text-white" : "text-[#141413]"
+              }`}
           >
             {style.label}
           </p>
           <p
-            className={`text-[10.5px] ${
-              isDarkStage ? "text-[#A1A1AA]" : "text-[#57534E]"
-            }`}
+            className={`text-[10.5px] ${isDarkStage ? "text-[#A1A1AA]" : "text-[#57534E]"
+              }`}
           >
             {style.materialTag}
           </p>
@@ -651,11 +631,10 @@ export function NfcCardPreview({
           <button
             type="button"
             onClick={onToggleFlip}
-            className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 transition-colors ${
-              isDarkStage
-                ? "border-white/15 bg-[#141518] text-white hover:border-[#EA580C] hover:text-[#EA580C]"
-                : "border-[#E7E5E4] bg-white text-[#141413] hover:border-[#EA580C] hover:text-[#EA580C]"
-            }`}
+            className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 transition-colors ${isDarkStage
+              ? "border-white/15 bg-[#141518] text-white hover:border-[#EA580C] hover:text-[#EA580C]"
+              : "border-[#E7E5E4] bg-white text-[#141413] hover:border-[#EA580C] hover:text-[#EA580C]"
+              }`}
           >
             <RotateCw className="size-3 shrink-0" />
             <span className="text-[11px] font-semibold leading-none">

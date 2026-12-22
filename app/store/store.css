@@ -46,6 +46,7 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
 .cx-no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -81,4 +82,114 @@
 .cx-store-badge-bestseller {
   background-color: #d97706;
   color: #ffffff;
+}
+
+/* ─── XCard Light Theme (scoped to .cx-xcard-shell when data-xcard-theme="light") ─── */
+[data-xcard-theme="light"] .cx-xcard-shell {
+  color-scheme: light;
+  background-color: #faf9f7 !important;
+  color: #141413 !important;
+}
+
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#080808\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#080808\]\/95,
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#080808\]\/90 {
+  background-color: #faf9f7 !important;
+}
+
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#0D0E0D\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#0B0C0B\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#0b0c0b\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#0C0D0E\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#0A0B0C\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#0A0A0A\] {
+  background-color: #f4f3f1 !important;
+}
+
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#111214\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#121312\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#141413\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#141414\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#141417\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#141518\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#171716\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#171719\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#18191D\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#1C1C1E\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#1C1D21\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#1D1E22\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#222328\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#27272A\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#2A2B31\] {
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.04);
+}
+
+/* Preserve dark metal physical card face inside Live Studio */
+[data-xcard-theme="light"] .cx-xcard-shell [data-nfc-card-face="true"].bg-\[\#151517\] {
+  background-color: #151517 !important;
+}
+
+[data-xcard-theme="light"] .cx-xcard-shell .bg-white\/\[0\.04\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-white\/\[0\.06\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-white\/\[0\.08\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-white\/5,
+[data-xcard-theme="light"] .cx-xcard-shell .bg-white\/10 {
+  background-color: #f4f3f1 !important;
+}
+
+[data-xcard-theme="light"] .cx-xcard-shell .text-white,
+[data-xcard-theme="light"] .cx-xcard-shell .\!text-white {
+  color: #141413 !important;
+}
+
+/* Preserve realistic colors on physical NFC card faces (e.g. Metal / Brand Orange) */
+[data-xcard-theme="light"] .cx-xcard-shell [data-nfc-card-face="true"].text-white,
+[data-xcard-theme="light"] .cx-xcard-shell [data-nfc-card-face="true"] .text-white {
+  color: #ffffff !important;
+}
+
+/* Preserve crisp white text on primary orange buttons & dark badges */
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#EA580C\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#EA580C\] *,
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#EF4444\],
+[data-xcard-theme="light"] .cx-xcard-shell .bg-\[\#EF4444\] * {
+  color: #ffffff !important;
+}
+
+[data-xcard-theme="light"] .cx-xcard-shell .text-\[\#E7E5E4\],
+[data-xcard-theme="light"] .cx-xcard-shell .text-\[\#D6D3D1\],
+[data-xcard-theme="light"] .cx-xcard-shell .text-\[\#D4D4D8\] {
+  color: #292524 !important;
+}
+
+[data-xcard-theme="light"] .cx-xcard-shell .text-\[\#A8A29E\],
+[data-xcard-theme="light"] .cx-xcard-shell .text-\[\#A1A1AA\],
+[data-xcard-theme="light"] .cx-xcard-shell .text-\[\#78716C\] {
+  color: #57534e !important;
+}
+
+[data-xcard-theme="light"] .cx-xcard-shell .border-white\/10,
+[data-xcard-theme="light"] .cx-xcard-shell .border-white\/12,
+[data-xcard-theme="light"] .cx-xcard-shell .border-white\/15,
+[data-xcard-theme="light"] .cx-xcard-shell .border-white\/20,
+[data-xcard-theme="light"] .cx-xcard-shell .border-white\/\[0\.08\] {
+  border-color: #e7e5e4 !important;
+}
+
+[data-xcard-theme="light"] .cx-xcard-shell .divide-white\/10> :not([hidden])~ :not([hidden]) {
+  border-color: #e7e5e4 !important;
+}
+
+[data-xcard-theme="light"] .cx-xcard-shell input,
+[data-xcard-theme="light"] .cx-xcard-shell textarea,
+[data-xcard-theme="light"] .cx-xcard-shell select {
+  background-color: #faf9f7 !important;
+  color: #141413 !important;
+  border-color: #d6d3d1 !important;
+}
+
+[data-xcard-theme="light"] .cx-xcard-shell input::placeholder,
+[data-xcard-theme="light"] .cx-xcard-shell textarea::placeholder {
+  color: #78716c !important;
 }
