@@ -54,13 +54,14 @@ export function XCardHeader() {
         {/* XCard Brand Mark */}
         <Link
           href="/xcard"
-          className="inline-flex items-center gap-1.5 text-2xl font-bold tracking-tight text-white"
+          className="inline-flex items-center shrink-0"
           aria-label="XCard Home"
         >
-          <span>
-            <span className="text-[#EA580C]">X</span>Card
-          </span>
-          <Wifi className="size-5 rotate-90 text-[#EA580C]" strokeWidth={2.3} />
+          <img
+            src="/store/xcard-logo.png"
+            alt="XCard"
+            className="h-7 w-auto object-contain sm:h-8"
+          />
         </Link>
 
         {/* Center Desktop Navigation */}

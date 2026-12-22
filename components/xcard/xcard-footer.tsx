@@ -10,12 +10,14 @@ export function XCardFooter() {
           <div>
             <Link
               href="/xcard"
-              className="inline-flex items-center gap-1.5 text-xl font-bold tracking-tight text-white"
+              className="inline-flex items-center"
+              aria-label="XCard Home"
             >
-              <span>
-                <span className="text-[#EA580C]">X</span>Card
-              </span>
-              <Wifi className="size-4 rotate-90 text-[#EA580C]" />
+              <img
+                src="/store/xcard-logo.png"
+                alt="XCard"
+                className="h-7 w-auto object-contain"
+              />
             </Link>
             <p className="mt-3 text-xs leading-relaxed text-[#A8A29E]">
               Sri Lanka&apos;s smart NFC &amp; QR business card platform by
