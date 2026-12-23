@@ -91,6 +91,7 @@ export interface LeadPipelineItem {
   id: string;
   clientName: string;
   contactPerson: string;
+  contactInfo?: string;
   channel: "WhatsApp" | "Email" | "LinkedIn" | "Phone" | "Referral";
   corridor: "Sri Lanka SME" | "Australia" | "United Kingdom" | "Global";
   dealValue: string;

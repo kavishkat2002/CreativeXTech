@@ -53,7 +53,9 @@ import {
   Bell,
   BellRing,
   Monitor,
+  FileSpreadsheet,
 } from "lucide-react";
+import { InternLeadsSheet } from "@/components/intern-leads-sheet";
 import {
   Employee,
   EmployeeRole,
@@ -190,7 +192,7 @@ export function EmployeePortal() {
   };
 
   // ── BD Intern Workspace Sub-Navigation State
-  const [bdiSubTab, setBdiSubTab] = useState<"overview" | "pipeline" | "checklist">("overview");
+  const [bdiSubTab, setBdiSubTab] = useState<"overview" | "pipeline" | "sheet" | "checklist">("overview");
 
   // ── Quick Add Lead Modal State
   const [showAddLeadModal, setShowAddLeadModal] = useState(false);
@@ -1061,6 +1063,95 @@ export function EmployeePortal() {
     setEmployees(updated);
     saveStoredEmployees(updated, [currentViewEmp.id]);
     showToast(`Lead "${clientName}" deleted from sales pipeline.`);
+  };
+
+  // ── Excel-style Leads Sheet Handlers (direct add, inline edit, delete)
+  const handleSheetAddLeadRow = (initialData?: Partial<LeadPipelineItem>): string => {
+    lastLocalActionRef.current = Date.now();
+    const newId = `lead-${Date.now()}`;
+    const newLead: LeadPipelineItem = {
+      id: newId,
+      clientName: initialData?.clientName ?? "New Lead",
+      contactPerson: initialData?.contactPerson ?? "",
+      contactInfo: initialData?.contactInfo ?? "",
+      channel: initialData?.channel ?? "WhatsApp",
+      corridor: initialData?.corridor ?? "Sri Lanka SME",
+      dealType: initialData?.dealType ?? "project",
+      dealValue: initialData?.dealValue ?? "LKR 0",
+      stage: initialData?.stage ?? "New Lead",
+      nextFollowUp: initialData?.nextFollowUp ?? "Today",
+      notes: initialData?.notes ?? "",
+      assignedTo: currentViewEmp.id,
+    };
+
+    const updated = employees.map((emp) => {
+      if (emp.id === currentViewEmp.id) {
+        const nextLeads = [newLead, ...(emp.leads || [])];
+        const nextKpis = emp.kpis.map((k) =>
+          k.id === "kpi-bdi-1" ? { ...k, current: k.current + 1 } : k
+        );
+        return {
+          ...emp,
+          leads: nextLeads,
+          kpis: syncDealKpisFromLeads(nextKpis, nextLeads),
+        };
+      }
+      return emp;
+    });
+
+    setEmployees(updated);
+    saveStoredEmployees(updated, [currentViewEmp.id]);
+    showToast("New lead row added to sheet.");
+    return newId;
+  };
+
+  const handleSheetUpdateLeadCell = (
+    leadId: string,
+    field: keyof LeadPipelineItem,
+    value: string
+  ) => {
+    lastLocalActionRef.current = Date.now();
+    const updated = employees.map((emp) => {
+      if (emp.id === currentViewEmp.id && emp.leads) {
+        const nextLeads = emp.leads.map((lead) =>
+          lead.id === leadId ? { ...lead, [field]: value } : lead
+        );
+        return {
+          ...emp,
+          leads: nextLeads,
+          kpis: syncDealKpisFromLeads(emp.kpis, nextLeads),
+        };
+      }
+      return emp;
+    });
+
+    setEmployees(updated);
+    saveStoredEmployees(updated, [currentViewEmp.id]);
+  };
+
+  const handleSheetDeleteLeadRows = (leadIds: string[]) => {
+    if (leadIds.length === 0) return;
+    lastLocalActionRef.current = Date.now();
+    const idSet = new Set(leadIds);
+    const updated = employees.map((emp) => {
+      if (emp.id === currentViewEmp.id && emp.leads) {
+        const nextLeads = emp.leads.filter((lead) => !idSet.has(lead.id));
+        return {
+          ...emp,
+          leads: nextLeads,
+          kpis: syncDealKpisFromLeads(emp.kpis, nextLeads),
+        };
+      }
+      return emp;
+    });
+
+    setEmployees(updated);
+    saveStoredEmployees(updated, [currentViewEmp.id]);
+    showToast(
+      leadIds.length === 1
+        ? "Lead deleted from sheet."
+        : `${leadIds.length} leads deleted from sheet.`
+    );
   };
 
   const handleOpenEditProfile = (emp: Employee) => {
@@ -4814,6 +4905,16 @@ export function EmployeePortal() {
 
                       <button
                         type="button"
+                        onClick={() => setBdiSubTab("sheet")}
+                        className={`ems-subnav-btn ${bdiSubTab === "sheet" ? "active" : ""}`}
+                      >
+                        <FileSpreadsheet size={15} />
+                        <span>Leads Sheet</span>
+                        <span className="ems-count-pill">{currentViewEmp.leads?.length ?? 0}</span>
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => setBdiSubTab("checklist")}
                         className={`ems-subnav-btn ${bdiSubTab === "checklist" ? "active" : ""}`}
                       >
@@ -5266,6 +5367,19 @@ export function EmployeePortal() {
                           })}
                         </div>
                       </div>
+                    )}
+
+                    {/* ─────────────────────────────────────────────────────────────
+                       SUB-TAB 2B: EXCEL-STYLE LEADS SPREADSHEET
+                    ───────────────────────────────────────────────────────────── */}
+                    {bdiSubTab === "sheet" && (
+                      <InternLeadsSheet
+                        leads={currentViewEmp.leads || []}
+                        employeeName={currentViewEmp.name}
+                        onAddLeadRow={handleSheetAddLeadRow}
+                        onUpdateLeadCell={handleSheetUpdateLeadCell}
+                        onDeleteLeadRows={handleSheetDeleteLeadRows}
+                      />
                     )}
 
                     {/* ─────────────────────────────────────────────────────────────
