@@ -206,7 +206,9 @@ export function XCardLandingClient() {
   const [phone, setPhone] = useState(CONTACT_PHONE);
   const [email, setEmail] = useState(CONTACT_EMAIL);
   const [flipped, setFlipped] = useState(false);
-  const [lineupTab, setLineupTab] = useState<"all" | "cards" | "stands">("all");
+  const [lineupTab, setLineupTab] = useState<
+    "all" | "cards" | "stands" | "bundles"
+  >("all");
   const [selectedOrderProduct, setSelectedOrderProduct] =
     useState<StoreProduct | null>(null);
   const [customDesignUrl, setCustomDesignUrl] = useState<string | null>(null);
@@ -299,6 +301,10 @@ export function XCardLandingClient() {
   }, []);
 
   const filteredLineup = useMemo(() => {
+    const bundleIds = new Set([
+      "cx-nfc-white-bundle",
+      "cx-nfc-black-bundle",
+    ]);
     const standAndTeamIds = new Set([
       "cx-nfc-review-stand-white",
       "cx-nfc-review-stand",
@@ -307,13 +313,23 @@ export function XCardLandingClient() {
       "cx-nfc-black-stand-custom",
       "cx-nfc-team-pack",
     ]);
+    // Keep bundle offers at the bottom of the collection
+    const ordered = [
+      ...nfcProducts.filter((p) => !bundleIds.has(p.id)),
+      ...nfcProducts.filter((p) => bundleIds.has(p.id)),
+    ];
+    if (lineupTab === "bundles") {
+      return ordered.filter((p) => bundleIds.has(p.id));
+    }
     if (lineupTab === "cards") {
-      return nfcProducts.filter((p) => !standAndTeamIds.has(p.id));
+      return ordered.filter(
+        (p) => !standAndTeamIds.has(p.id) && !bundleIds.has(p.id)
+      );
     }
     if (lineupTab === "stands") {
-      return nfcProducts.filter((p) => standAndTeamIds.has(p.id));
+      return ordered.filter((p) => standAndTeamIds.has(p.id));
     }
-    return nfcProducts;
+    return ordered;
   }, [lineupTab, nfcProducts]);
   const finishMeta = getFinishMeta(finish);
   const selectedProduct = getProductById(finishMeta.productId);
@@ -1471,7 +1487,7 @@ export function XCardLandingClient() {
               </h2>
             </div>
 
-            <div className="cx-no-scrollbar -mx-4 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:rounded-full sm:border sm:border-white/10 sm:bg-[#111214] sm:p-1 sm:px-1 sm:pb-1">
+            <div className="cx-no-scrollbar -mx-4 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:rounded-full sm:border sm:border-white/10 bg-[#111214] sm:p-1 sm:px-1 sm:pb-1">
               {(
                 [
                   { id: "all", label: "All Collection", count: nfcProducts.length },
@@ -1482,7 +1498,8 @@ export function XCardLandingClient() {
                       (p) =>
                         !p.id.includes("stand") &&
                         !p.id.includes("sticker") &&
-                        !p.id.includes("team")
+                        !p.id.includes("team") &&
+                        !p.id.includes("bundle")
                     ).length,
                   },
                   {
@@ -1490,10 +1507,17 @@ export function XCardLandingClient() {
                     label: "Stands & Teams",
                     count: nfcProducts.filter(
                       (p) =>
-                        p.id.includes("stand") ||
-                        p.id.includes("sticker") ||
-                        p.id.includes("team")
+                        (p.id.includes("stand") ||
+                          p.id.includes("sticker") ||
+                          p.id.includes("team")) &&
+                        !p.id.includes("bundle")
                     ).length,
+                  },
+                  {
+                    id: "bundles",
+                    label: "Bundle Offers",
+                    count: nfcProducts.filter((p) => p.id.includes("bundle"))
+                      .length,
                   },
                 ] as const
               ).map((tab) => (
@@ -1550,7 +1574,10 @@ export function XCardLandingClient() {
                       <span className="inline-flex items-center gap-1 rounded-full border border-[#E7E5E4] bg-[#F4F3F1] px-2.5 py-1 text-[10px] font-semibold tracking-wide text-[#44403C]">
                         {product.id === "cx-nfc-team-pack"
                           ? "Free Team Dashboard"
-                          : "Free Profile"}
+                          : product.id === "cx-nfc-white-bundle" ||
+                              product.id === "cx-nfc-black-bundle"
+                            ? "Bundle Offer"
+                            : "Free Profile"}
                       </span>
                     ) : (
                       <span />
@@ -1634,17 +1661,45 @@ export function XCardLandingClient() {
                         ? lightAsset ?? product.image
                         : product.darkVisual || product.image;
 
+                    const isBundleProduct =
+                      product.id === "cx-nfc-white-bundle" ||
+                      product.id === "cx-nfc-black-bundle";
+                    const bundleStandImg =
+                      product.id === "cx-nfc-white-bundle"
+                        ? "/store/xcard-white-stand-custom-light.png"
+                        : "/store/xcard-black-stand-custom-light.png";
+                    const bundleCardImg =
+                      product.id === "cx-nfc-white-bundle"
+                        ? "/store/xcard-classic-white-light.png"
+                        : "/store/xcard-classic-black-light.png";
+
                     return (
                       <Link
                         href={`/store/products/${product.slug}`}
-                        className={`my-4 flex h-48 sm:h-52 w-full items-center justify-center overflow-hidden rounded-2xl ${hasPureLightAsset || useLightShowcase
+                        className={`my-4 flex h-48 sm:h-52 w-full items-center justify-center overflow-hidden rounded-2xl ${hasPureLightAsset || useLightShowcase || isBundleProduct
                           ? "bg-white"
                           : xcardTheme === "light"
                             ? "border border-[#E7E5E4] bg-[#F4F3F1]"
                             : ""
                           }`}
                       >
-                        {useLightShowcase ? (
+                        {isBundleProduct ? (
+                          <div className="flex h-full w-full items-center justify-center gap-1.5 px-2 transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-[1.03]">
+                            <img
+                              src={bundleStandImg}
+                              alt={`${product.name} Stand`}
+                              className="h-40 w-[44%] object-contain sm:h-44"
+                            />
+                            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#EA580C] text-sm font-extrabold text-white shadow-sm">
+                              +
+                            </span>
+                            <img
+                              src={bundleCardImg}
+                              alt={`${product.name} Card`}
+                              className="h-36 w-[46%] object-contain sm:h-40"
+                            />
+                          </div>
+                        ) : useLightShowcase ? (
                           <div className="h-full w-full transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-[1.03]">
                             <XCardLightShowcase imagePath={product.image} />
                           </div>

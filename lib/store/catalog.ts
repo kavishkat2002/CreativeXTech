@@ -1019,6 +1019,90 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     gallery: ["/store/xcard-team-pack.png", "/store/xcard-tap-demo.jpg"],
     featured: false,
   },
+  {
+    id: "cx-nfc-white-bundle",
+    slug: "cx-nfc-white-bundle",
+    sku: "CX-NFC-BND-WHT",
+    name: "XCard White Stand + Classic White Bundle",
+    cardSubtitle: "Custom White NFC Stand + Classic White XCard",
+    brand: "CreativeX Identity",
+    categorySlug: "nfc-business-cards",
+    featuredGroup: "nfc",
+    badge: "Hot",
+    priceLkr: 5550,
+    compareAtPriceLkr: 10480,
+    stockStatus: "in_stock",
+    warranty: "2-Year Hardware & Chip Warranty",
+    deliveryEstimate: "1–3 business days islandwide",
+    shortDescription:
+      "Bundle offer: XCard White Stand (Custom) + Classic White XCard Smart Business Card — Save 47%.",
+    description:
+      "Get the XCard White Stand (Custom) for your counter or desk together with the Classic White XCard Smart Business Card in one value bundle. Includes a personal XCard digital profile, instant NFC tap, and dynamic QR backup.",
+    highlights: [
+      "1 × XCard White Stand (Custom) — NFC Stand for any business need",
+      "1 × Classic White XCard — Smart Business Card (Matte White PVC)",
+      "Save 47% compared to buying separately · Islandwide delivery",
+    ],
+    collectionHighlights: [
+      "White Custom NFC Stand + Classic White Card",
+      "Save 47% Bundle Offer",
+    ],
+    specs: [
+      { label: "Included Stand", value: "XCard White Stand (Custom)" },
+      { label: "Included Card", value: "Classic White XCard (PVC)" },
+      { label: "Compatibility", value: "iPhone & Android (No App Needed)" },
+      { label: "Savings", value: "47% Off Combined Price" },
+    ],
+    image: "/store/xcard-white-stand-custom-light.png",
+    darkVisual: "/store/xcard-white-stand-custom.png",
+    gallery: [
+      "/store/xcard-white-stand-custom-light.png",
+      "/store/xcard-classic-white-light.png",
+    ],
+    featured: true,
+  },
+  {
+    id: "cx-nfc-black-bundle",
+    slug: "cx-nfc-black-bundle",
+    sku: "CX-NFC-BND-BLK",
+    name: "XCard Black Stand + Classic Black Bundle",
+    cardSubtitle: "Custom Black NFC Stand + Classic Black XCard",
+    brand: "CreativeX Identity",
+    categorySlug: "nfc-business-cards",
+    featuredGroup: "nfc",
+    badge: "Hot",
+    priceLkr: 7250,
+    compareAtPriceLkr: 10980,
+    stockStatus: "in_stock",
+    warranty: "2-Year Hardware & Chip Warranty",
+    deliveryEstimate: "1–3 business days islandwide",
+    shortDescription:
+      "Bundle offer: XCard Black Stand (Custom) + Classic Black XCard Smart Business Card — Save 34%.",
+    description:
+      "Get the XCard Black Stand (Custom) for your reception or counter together with the Classic Black XCard Smart Business Card in one sleek monochrome bundle. Includes a personal XCard digital profile, instant NFC tap, and dynamic QR backup.",
+    highlights: [
+      "1 × XCard Black Stand (Custom) — NFC Stand for any business need",
+      "1 × Classic Black XCard — Smart Business Card (Matte Black PVC)",
+      "Save 34% compared to buying separately · Islandwide delivery",
+    ],
+    collectionHighlights: [
+      "Black Custom NFC Stand + Classic Black Card",
+      "Save 34% Bundle Offer",
+    ],
+    specs: [
+      { label: "Included Stand", value: "XCard Black Stand (Custom)" },
+      { label: "Included Card", value: "Classic Black XCard (Matte PVC)" },
+      { label: "Compatibility", value: "iPhone & Android (No App Needed)" },
+      { label: "Savings", value: "34% Off Combined Price" },
+    ],
+    image: "/store/xcard-black-stand-custom-light.png",
+    darkVisual: "/store/xcard-black-stand-custom.png",
+    gallery: [
+      "/store/xcard-black-stand-custom-light.png",
+      "/store/xcard-classic-black-light.png",
+    ],
+    featured: true,
+  },
 ];
 
 let _clientCatalogReady = false;
@@ -1056,7 +1140,7 @@ export function getAllProducts(includeHidden = false): StoreProduct[] {
           });
           const storedIds = new Set(mergedStored.map((p) => p.id));
           const missingStatic = STORE_PRODUCTS.filter((p) => !storedIds.has(p.id));
-          list = [...missingStatic, ...mergedStored];
+          list = [...mergedStored, ...missingStatic];
         }
       }
     } catch {
