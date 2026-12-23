@@ -369,9 +369,6 @@ export function InternLeadsSheet({
                   {leads.length} {leads.length === 1 ? "lead" : "leads"}
                 </span>
               </div>
-              <p className="text-xs text-[#6b7280]">
-                Independent leads sheet · Only leads moved to <strong className="text-[#111827]">Demo Booked</strong> sync to Live Deal Pipeline
-              </p>
             </div>
           </div>
         </div>
