@@ -109,6 +109,7 @@ function EditableTextCell({
 
   useEffect(() => {
     if (autoFocus && inputRef.current) {
+      inputRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
       inputRef.current.focus();
       inputRef.current.select();
     }

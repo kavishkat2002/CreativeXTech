@@ -1086,7 +1086,7 @@ export function EmployeePortal() {
 
     const updated = employees.map((emp) => {
       if (emp.id === currentViewEmp.id) {
-        const nextSheetLeads = [newLead, ...(emp.sheetLeads || [])];
+        const nextSheetLeads = [...(emp.sheetLeads || []), newLead];
         return {
           ...emp,
           sheetLeads: nextSheetLeads,
@@ -5405,11 +5405,7 @@ export function EmployeePortal() {
                                           }`}
                                         title="Choose stage from dropdown menu"
                                       >
-                                        <option value="New Lead">New Lead</option>
-                                        <option value="Contacted">Contacted</option>
-                                        <option value="Follow-up Needed">Follow-up Needed</option>
                                         <option value="Demo Booked">Demo Booked</option>
-                                        <option value="Proposal Sent">Proposal Sent</option>
                                         <option value="Closed Won">
                                           {isSupervisor
                                             ? "Closed Won ✓"
