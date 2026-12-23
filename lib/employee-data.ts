@@ -601,6 +601,26 @@ export function filterOutLegacySeededReviews(
   return reviews.filter((rev) => !isLegacySeededReview(rev));
 }
 
+export function isTestChecklistTask(item: DailyChecklistItem | undefined | null): boolean {
+  if (!item || typeof item !== "object") return false;
+  const title = (item.task || "").trim().toLowerCase();
+  const notes = (item.notes || "").trim().toLowerCase();
+  return (
+    (title === "task 01" && notes.includes("testing")) ||
+    (title === "task 02" && notes.includes("testing")) ||
+    title.includes("milan car sale") ||
+    notes.includes("testing car sale") ||
+    (title === "task" && notes.startsWith("test"))
+  );
+}
+
+export function filterOutTestChecklistTasks(
+  checklist: DailyChecklistItem[] | undefined
+): DailyChecklistItem[] {
+  if (!Array.isArray(checklist)) return [];
+  return checklist.filter((item) => !isTestChecklistTask(item));
+}
+
 export function getStoredEmployees(): Employee[] {
   if (typeof window === "undefined") {
     return INITIAL_EMPLOYEES;
@@ -675,7 +695,9 @@ export function getStoredEmployees(): Employee[] {
         p.department = p.department || "";
         p.designation = p.designation || "";
         p.leads = Array.isArray(p.leads) ? p.leads : [];
-        p.checklist = Array.isArray(p.checklist) ? p.checklist : [];
+        p.checklist = filterOutTestChecklistTasks(
+          Array.isArray(p.checklist) ? p.checklist : []
+        );
         p.weeklyReviews = filterOutLegacySeededReviews(
           Array.isArray(p.weeklyReviews) ? p.weeklyReviews : []
         );

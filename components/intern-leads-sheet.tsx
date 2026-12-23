@@ -565,24 +565,23 @@ export function InternLeadsSheet({
             )}
           </div>
 
-          {/* Right: Day-End Save Action */}
+          {/* Right: Always-Available Save Action */}
           {viewMode === "day" && onSaveDaySheet && (
             <div className="flex items-center gap-2">
-              {isCurrentDaySaved ? (
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
-                  <CheckCircle2 size={14} />
-                  Day Saved ({formatShortDate(selectedDate)})
+              {isCurrentDaySaved && (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700">
+                  <CheckCircle2 size={13} />
+                  Saved ({formatShortDate(selectedDate)})
                 </span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => onSaveDaySheet(selectedDate)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600 bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors shadow-xs"
-                >
-                  <Save size={13} />
-                  Save Day Sheet
-                </button>
               )}
+              <button
+                type="button"
+                onClick={() => onSaveDaySheet(selectedDate)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600 bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors shadow-xs"
+              >
+                <Save size={13} />
+                {isCurrentDaySaved ? "Save Updates" : "Save Day Sheet"}
+              </button>
             </div>
           )}
         </div>

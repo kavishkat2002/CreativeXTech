@@ -1229,10 +1229,11 @@ export function EmployeePortal() {
     const updated = employees.map((emp) => {
       if (emp.id !== currentViewEmp.id) return emp;
       const existing = emp.savedLeadSheetDates || [];
-      if (existing.includes(dateIso)) return emp;
       return {
         ...emp,
-        savedLeadSheetDates: [...existing, dateIso],
+        savedLeadSheetDates: existing.includes(dateIso)
+          ? existing
+          : [...existing, dateIso],
       };
     });
     setEmployees(updated);

@@ -8,6 +8,8 @@ import {
   INITIAL_EMPLOYEES,
   filterOutLegacySeededReviews,
   isLegacySeededReview,
+  filterOutTestChecklistTasks,
+  isTestChecklistTask,
   syncDealKpisFromLeads,
 } from "@/lib/employee-data";
 
@@ -135,6 +137,7 @@ export async function GET() {
     if (rows && rows.length > 0) {
       let needsDatabaseFix = false;
       const legacyReviewCleanups: Array<{ id: string; weekly_reviews: any[] }> = [];
+      const testChecklistCleanups: Array<{ id: string; checklist: any[]; removedIds: string[] }> = [];
       // Map database row snake_case back to Employee object format
       const employees: Employee[] = rows.map((r) => {
         const seedEmp = INITIAL_EMPLOYEES.find((e) => e.id === r.id);
@@ -199,6 +202,19 @@ export async function GET() {
           legacyReviewCleanups.push({ id: r.id, weekly_reviews: cleanedWeeklyReviews });
         }
 
+        const rawChecklist = Array.isArray(r.checklist) ? r.checklist : seedEmp?.checklist || [];
+        const cleanedChecklist = filterOutTestChecklistTasks(rawChecklist);
+        if (rawChecklist.some((item: any) => isTestChecklistTask(item))) {
+          const removedIds = rawChecklist
+            .filter((item: any) => isTestChecklistTask(item) && item?.id)
+            .map((item: any) => String(item.id));
+          testChecklistCleanups.push({
+            id: r.id,
+            checklist: cleanedChecklist,
+            removedIds,
+          });
+        }
+
         const {
           leads: parsedLeads,
           sheetLeads: parsedSheetLeads,
@@ -234,7 +250,7 @@ export async function GET() {
           leads: parsedLeads,
           sheetLeads: parsedSheetLeads,
           savedLeadSheetDates: parsedSavedDates,
-          checklist: Array.isArray(r.checklist) ? r.checklist : seedEmp?.checklist || [],
+          checklist: cleanedChecklist,
           eodReports: Array.isArray(r.eod_reports)
             ? r.eod_reports
             : Array.isArray(r.eodReports)
@@ -258,6 +274,17 @@ export async function GET() {
           supabaseUpdate("ems_employees", "id", cleanup.id, {
             weekly_reviews: cleanup.weekly_reviews,
           }).catch(() => {});
+        });
+      }
+
+      if (testChecklistCleanups.length > 0) {
+        testChecklistCleanups.forEach((cleanup) => {
+          supabaseUpdate("ems_employees", "id", cleanup.id, {
+            checklist: cleanup.checklist,
+          }).catch(() => {});
+          cleanup.removedIds.forEach((taskId) => {
+            supabaseDelete("ems_workflow_tasks", "id", taskId).catch(() => {});
+          });
         });
       }
 
