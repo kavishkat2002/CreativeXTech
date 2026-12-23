@@ -118,6 +118,7 @@ export interface LeadPipelineItem {
   pendingReason?: string;
   demoCounted?: boolean;
   dealType?: "project" | "subscription" | "physical";
+  syncedPipelineLeadId?: string;
 }
 
 export interface DailyChecklistItem {
@@ -181,6 +182,7 @@ export interface Employee {
   attendance: AttendanceRecord[];
   activityTelemetry?: EmployeeActivityTelemetry;
   leads?: LeadPipelineItem[];
+  sheetLeads?: LeadPipelineItem[];
   checklist?: DailyChecklistItem[];
   eodReports?: EodReportItem[];
 }

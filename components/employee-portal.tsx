@@ -1065,10 +1065,10 @@ export function EmployeePortal() {
     showToast(`Lead "${clientName}" deleted from sales pipeline.`);
   };
 
-  // ── Excel-style Leads Sheet Handlers (direct add, inline edit, delete)
+  // ── Excel-style Leads Sheet Handlers (isolated from pipeline; ONLY "Demo Booked" syncs to Live Deal Pipeline)
   const handleSheetAddLeadRow = (initialData?: Partial<LeadPipelineItem>): string => {
     lastLocalActionRef.current = Date.now();
-    const newId = `lead-${Date.now()}`;
+    const newId = `sheet-lead-${Date.now()}`;
     const newLead: LeadPipelineItem = {
       id: newId,
       clientName: initialData?.clientName ?? "New Lead",
@@ -1086,14 +1086,10 @@ export function EmployeePortal() {
 
     const updated = employees.map((emp) => {
       if (emp.id === currentViewEmp.id) {
-        const nextLeads = [newLead, ...(emp.leads || [])];
-        const nextKpis = emp.kpis.map((k) =>
-          k.id === "kpi-bdi-1" ? { ...k, current: k.current + 1 } : k
-        );
+        const nextSheetLeads = [newLead, ...(emp.sheetLeads || [])];
         return {
           ...emp,
-          leads: nextLeads,
-          kpis: syncDealKpisFromLeads(nextKpis, nextLeads),
+          sheetLeads: nextSheetLeads,
         };
       }
       return emp;
@@ -1111,22 +1107,89 @@ export function EmployeePortal() {
     value: string
   ) => {
     lastLocalActionRef.current = Date.now();
+    let syncedClientName: string | null = null;
+
     const updated = employees.map((emp) => {
-      if (emp.id === currentViewEmp.id && emp.leads) {
-        const nextLeads = emp.leads.map((lead) =>
-          lead.id === leadId ? { ...lead, [field]: value } : lead
-        );
-        return {
-          ...emp,
-          leads: nextLeads,
-          kpis: syncDealKpisFromLeads(emp.kpis, nextLeads),
-        };
-      }
-      return emp;
+      if (emp.id !== currentViewEmp.id) return emp;
+
+      const currentSheetLeads = emp.sheetLeads || [];
+      let nextLeads = emp.leads || [];
+      let nextKpis = emp.kpis;
+
+      const nextSheetLeads = currentSheetLeads.map((lead) => {
+        if (lead.id !== leadId) return lead;
+        const updatedLead: LeadPipelineItem = { ...lead, [field]: value };
+
+        const existingPipelineId = updatedLead.syncedPipelineLeadId;
+        const alreadyInPipeline = existingPipelineId
+          ? nextLeads.some((p) => p.id === existingPipelineId)
+          : false;
+
+        // 1. If already synced to Live Deal Pipeline, keep its details updated in real time
+        if (alreadyInPipeline && existingPipelineId) {
+          nextLeads = nextLeads.map((p) =>
+            p.id === existingPipelineId
+              ? {
+                  ...p,
+                  clientName: updatedLead.clientName || p.clientName,
+                  contactPerson: updatedLead.contactPerson || "Decision Maker",
+                  contactInfo: updatedLead.contactInfo,
+                  channel: updatedLead.channel,
+                  corridor: updatedLead.corridor,
+                  dealType: updatedLead.dealType,
+                  dealValue: updatedLead.dealValue || "LKR 0",
+                  nextFollowUp: updatedLead.nextFollowUp || p.nextFollowUp,
+                  notes: updatedLead.notes ?? p.notes,
+                }
+              : p
+          );
+          nextKpis = syncDealKpisFromLeads(emp.kpis, nextLeads);
+        } else if (field === "stage" && value === "Demo Booked") {
+          // 2. First time moving to "Demo Booked": create & sync into Live Deal Pipeline + increment KPIs
+          syncedClientName = updatedLead.clientName || "Lead";
+          const pipelineLeadId = `lead-${Date.now()}`;
+          const pipelineLead: LeadPipelineItem = {
+            id: pipelineLeadId,
+            clientName: updatedLead.clientName || "Untitled Lead",
+            contactPerson: updatedLead.contactPerson || "Decision Maker",
+            contactInfo: updatedLead.contactInfo,
+            channel: updatedLead.channel || "WhatsApp",
+            corridor: updatedLead.corridor || "Sri Lanka SME",
+            dealType: updatedLead.dealType || "project",
+            dealValue: updatedLead.dealValue || "LKR 0",
+            stage: "Demo Booked",
+            nextFollowUp: updatedLead.nextFollowUp || "Demo Scheduled",
+            notes: updatedLead.notes || "Synced from Leads Sheet (Demo Booked).",
+            assignedTo: currentViewEmp.id,
+            demoCounted: true,
+          };
+          nextLeads = [pipelineLead, ...nextLeads];
+          const incrementedKpis = emp.kpis.map((k) => {
+            if (k.id === "kpi-bdi-1" || k.id === "kpi-bdi-2") {
+              return { ...k, current: (k.current ?? 0) + 1 };
+            }
+            return k;
+          });
+          nextKpis = syncDealKpisFromLeads(incrementedKpis, nextLeads);
+          return { ...updatedLead, syncedPipelineLeadId: pipelineLeadId };
+        }
+
+        return updatedLead;
+      });
+
+      return {
+        ...emp,
+        sheetLeads: nextSheetLeads,
+        leads: nextLeads,
+        kpis: nextKpis,
+      };
     });
 
     setEmployees(updated);
     saveStoredEmployees(updated, [currentViewEmp.id]);
+    if (syncedClientName) {
+      showToast(`"${syncedClientName}" synced to Live Deal Pipeline (Demo Booked)!`);
+    }
   };
 
   const handleSheetDeleteLeadRows = (leadIds: string[]) => {
@@ -1134,12 +1197,10 @@ export function EmployeePortal() {
     lastLocalActionRef.current = Date.now();
     const idSet = new Set(leadIds);
     const updated = employees.map((emp) => {
-      if (emp.id === currentViewEmp.id && emp.leads) {
-        const nextLeads = emp.leads.filter((lead) => !idSet.has(lead.id));
+      if (emp.id === currentViewEmp.id && emp.sheetLeads) {
         return {
           ...emp,
-          leads: nextLeads,
-          kpis: syncDealKpisFromLeads(emp.kpis, nextLeads),
+          sheetLeads: emp.sheetLeads.filter((lead) => !idSet.has(lead.id)),
         };
       }
       return emp;
@@ -4910,7 +4971,7 @@ export function EmployeePortal() {
                       >
                         <FileSpreadsheet size={15} />
                         <span>Leads Sheet</span>
-                        <span className="ems-count-pill">{currentViewEmp.leads?.length ?? 0}</span>
+                        <span className="ems-count-pill">{currentViewEmp.sheetLeads?.length ?? 0}</span>
                       </button>
 
                       <button
@@ -5374,7 +5435,7 @@ export function EmployeePortal() {
                     ───────────────────────────────────────────────────────────── */}
                     {bdiSubTab === "sheet" && (
                       <InternLeadsSheet
-                        leads={currentViewEmp.leads || []}
+                        leads={currentViewEmp.sheetLeads || []}
                         employeeName={currentViewEmp.name}
                         onAddLeadRow={handleSheetAddLeadRow}
                         onUpdateLeadCell={handleSheetUpdateLeadCell}

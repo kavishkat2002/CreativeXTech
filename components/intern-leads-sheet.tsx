@@ -367,7 +367,7 @@ export function InternLeadsSheet({
                 </span>
               </div>
               <p className="text-xs text-[#6b7280]">
-                Click any cell to edit inline · Press Enter or Tab to save · Syncs automatically with Live Deal Pipeline
+                Independent leads sheet · Only leads moved to <strong className="text-[#111827]">Demo Booked</strong> sync to Live Deal Pipeline
               </p>
             </div>
           </div>
@@ -531,7 +531,7 @@ export function InternLeadsSheet({
           <table className="w-full border-collapse text-left">
             <thead className="sticky top-0 z-20 bg-[#f3f4f6] text-[11px] font-bold uppercase tracking-wider text-[#4b5563]">
               <tr className="border-b border-[#d1d5db]">
-                <th className="sticky left-0 z-30 w-10 border-r border-[#e5e7eb] bg-[#f3f4f6] px-2.5 py-3 text-center">
+                <th className="w-10 border-r border-[#e5e7eb] bg-[#f3f4f6] px-2.5 py-3 text-center">
                   <button
                     type="button"
                     onClick={toggleSelectAll}
@@ -545,10 +545,10 @@ export function InternLeadsSheet({
                     )}
                   </button>
                 </th>
-                <th className="sticky left-10 z-30 w-10 border-r border-[#e5e7eb] bg-[#f3f4f6] px-2 py-3 text-center">
+                <th className="w-10 border-r border-[#e5e7eb] bg-[#f3f4f6] px-2 py-3 text-center">
                   #
                 </th>
-                <th className="sticky left-20 z-30 min-w-[190px] border-r border-[#d1d5db] bg-[#f3f4f6] px-3 py-3 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
+                <th className="min-w-[190px] border-r border-[#e5e7eb] bg-[#f3f4f6] px-3 py-3">
                   <button
                     type="button"
                     onClick={() => handleToggleSort("clientName")}
@@ -676,9 +676,7 @@ export function InternLeadsSheet({
                       className={`group transition-colors hover:bg-[#fff9f7] ${rowBg}`}
                     >
                       {/* Checkbox */}
-                      <td
-                        className={`sticky left-0 z-10 border-r border-[#e5e7eb] px-2.5 py-1 text-center group-hover:bg-[#fff9f7] ${stickyBg}`}
-                      >
+                      <td className="border-r border-[#e5e7eb] px-2.5 py-1 text-center">
                         <button
                           type="button"
                           onClick={() => toggleSelectRow(lead.id)}
@@ -694,30 +692,36 @@ export function InternLeadsSheet({
                       </td>
 
                       {/* Row Index */}
-                      <td
-                        className={`sticky left-10 z-10 border-r border-[#e5e7eb] px-2 py-1 text-center text-[11px] font-mono font-medium text-[#6b7280] tabular-nums group-hover:bg-[#fff9f7] ${stickyBg}`}
-                      >
+                      <td className="border-r border-[#e5e7eb] px-2 py-1 text-center text-[11px] font-mono font-medium text-[#6b7280] tabular-nums">
                         {idx + 1}
                       </td>
 
                       {/* Client / Company */}
-                      <td
-                        className={`sticky left-20 z-10 border-r border-[#d1d5db] p-0 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)] group-hover:bg-[#fff9f7] ${stickyBg}`}
-                      >
-                        <EditableTextCell
-                          value={lead.clientName || ""}
-                          placeholder="Company name..."
-                          autoFocus={isNew}
-                          onCommit={(val) => {
-                            if (isNew) setNewlyAddedId(null);
-                            onUpdateLeadCell(
-                              lead.id,
-                              "clientName",
-                              val || "Untitled Lead"
-                            );
-                          }}
-                          className="font-semibold text-[#111827]"
-                        />
+                      <td className="border-r border-[#e5e7eb] p-0">
+                        <div className="flex items-center">
+                          <EditableTextCell
+                            value={lead.clientName || ""}
+                            placeholder="Company name..."
+                            autoFocus={isNew}
+                            onCommit={(val) => {
+                              if (isNew) setNewlyAddedId(null);
+                              onUpdateLeadCell(
+                                lead.id,
+                                "clientName",
+                                val || "Untitled Lead"
+                              );
+                            }}
+                            className="font-semibold text-[#111827]"
+                          />
+                          {lead.syncedPipelineLeadId && (
+                            <span
+                              className="mr-2 shrink-0 rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700"
+                              title="Synced to Live Deal Pipeline"
+                            >
+                              Pipeline
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       {/* Contact Person */}

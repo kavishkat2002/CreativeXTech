@@ -71,6 +71,50 @@ function packAttendanceWithTelemetry(
   return clean;
 }
 
+const SHEET_LEADS_KIND = "sheet_leads_bucket";
+
+function extractLeadsAndSheetLeads(
+  rawLeads: unknown,
+  fallbackLeads: any[] = []
+): {
+  leads: any[];
+  sheetLeads: any[];
+} {
+  if (!Array.isArray(rawLeads)) {
+    return { leads: fallbackLeads, sheetLeads: [] };
+  }
+  let sheetLeads: any[] = [];
+  const cleanLeads: any[] = [];
+  for (const row of rawLeads) {
+    if (!row || typeof row !== "object") continue;
+    const rec = row as Record<string, unknown>;
+    if (rec.__kind === SHEET_LEADS_KIND) {
+      if (Array.isArray(rec.items)) {
+        sheetLeads = rec.items;
+      }
+      continue;
+    }
+    cleanLeads.push(row);
+  }
+  return {
+    leads: cleanLeads,
+    sheetLeads,
+  };
+}
+
+function packLeadsWithSheetLeads(leads: any[] = [], sheetLeads?: any[]): any[] {
+  const clean = (Array.isArray(leads) ? leads : []).filter(
+    (row: any) => row && row.__kind !== SHEET_LEADS_KIND
+  );
+  if (Array.isArray(sheetLeads) && sheetLeads.length > 0) {
+    clean.push({
+      __kind: SHEET_LEADS_KIND,
+      items: sheetLeads,
+    });
+  }
+  return clean;
+}
+
 export async function GET() {
   try {
     const rows = await supabaseSelect<any>("ems_employees", { order: "created_at.asc" });
@@ -141,6 +185,11 @@ export async function GET() {
           legacyReviewCleanups.push({ id: r.id, weekly_reviews: cleanedWeeklyReviews });
         }
 
+        const { leads: parsedLeads, sheetLeads: parsedSheetLeads } = extractLeadsAndSheetLeads(
+          r.leads,
+          seedEmp?.leads || []
+        );
+
         return {
           id: r.id,
           employeeId: r.employee_id || r.id,
@@ -164,7 +213,8 @@ export async function GET() {
           weeklyReviews: cleanedWeeklyReviews,
           attendance: parsedAttendance,
           activityTelemetry,
-          leads: Array.isArray(r.leads) ? r.leads : seedEmp?.leads || [],
+          leads: parsedLeads,
+          sheetLeads: parsedSheetLeads,
           checklist: Array.isArray(r.checklist) ? r.checklist : seedEmp?.checklist || [],
           eodReports: Array.isArray(r.eod_reports)
             ? r.eod_reports
@@ -416,7 +466,7 @@ export async function POST(req: NextRequest) {
         kpis: emp.kpis || [],
         weekly_reviews: filterOutLegacySeededReviews(emp.weeklyReviews || []),
         attendance: packAttendanceWithTelemetry(emp.attendance || [], emp.activityTelemetry),
-        leads: emp.leads || [],
+        leads: packLeadsWithSheetLeads(emp.leads || [], emp.sheetLeads),
         checklist: emp.checklist || [],
         updated_at: new Date().toISOString(),
       };
