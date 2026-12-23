@@ -5433,6 +5433,7 @@ export function EmployeePortal() {
                       <InternLeadsSheet
                         leads={currentViewEmp.sheetLeads || []}
                         employeeName={currentViewEmp.name}
+                        canDelete={isSupervisor}
                         onAddLeadRow={handleSheetAddLeadRow}
                         onUpdateLeadCell={handleSheetUpdateLeadCell}
                         onDeleteLeadRows={handleSheetDeleteLeadRows}

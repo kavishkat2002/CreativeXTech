@@ -29,6 +29,7 @@ import {
 interface InternLeadsSheetProps {
   leads: LeadPipelineItem[];
   employeeName: string;
+  canDelete?: boolean;
   onAddLeadRow: (initialData?: Partial<LeadPipelineItem>) => string;
   onUpdateLeadCell: (
     leadId: string,
@@ -146,6 +147,7 @@ function EditableTextCell({
 export function InternLeadsSheet({
   leads,
   employeeName,
+  canDelete = false,
   onAddLeadRow,
   onUpdateLeadCell,
   onDeleteLeadRows,
@@ -378,8 +380,14 @@ export function InternLeadsSheet({
           {selectedIds.size > 0 && (
             <button
               type="button"
-              onClick={handleBulkDelete}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition-colors"
+              disabled={!canDelete}
+              onClick={canDelete ? handleBulkDelete : undefined}
+              className={
+                canDelete
+                  ? "inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition-colors"
+                  : "inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-100 px-3 py-2 text-xs font-semibold text-zinc-400 cursor-not-allowed opacity-60"
+              }
+              title={canDelete ? "Delete selected rows" : "Only supervisors can delete leads"}
             >
               <Trash2 size={14} />
               Delete Selected ({selectedIds.size})
@@ -867,17 +875,30 @@ export function InternLeadsSheet({
                           </button>
                           <button
                             type="button"
-                            onClick={() => {
-                              onDeleteLeadRows([lead.id]);
-                              setSelectedIds((prev) => {
-                                const next = new Set(prev);
-                                next.delete(lead.id);
-                                return next;
-                              });
-                            }}
-                            className="rounded-md p-1.5 text-[#6b7280] hover:bg-rose-50 hover:text-rose-600 transition-colors"
-                            title="Delete row"
-                            aria-label={`Delete ${lead.clientName}`}
+                            disabled={!canDelete}
+                            onClick={
+                              canDelete
+                                ? () => {
+                                    onDeleteLeadRows([lead.id]);
+                                    setSelectedIds((prev) => {
+                                      const next = new Set(prev);
+                                      next.delete(lead.id);
+                                      return next;
+                                    });
+                                  }
+                                : undefined
+                            }
+                            className={
+                              canDelete
+                                ? "rounded-md p-1.5 text-[#6b7280] hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                                : "rounded-md p-1.5 text-[#9ca3af] opacity-40 cursor-not-allowed"
+                            }
+                            title={canDelete ? "Delete row" : "Only supervisors can delete leads"}
+                            aria-label={
+                              canDelete
+                                ? `Delete ${lead.clientName}`
+                                : `Delete ${lead.clientName} (supervisor only)`
+                            }
                           >
                             <Trash2 size={13} />
                           </button>
