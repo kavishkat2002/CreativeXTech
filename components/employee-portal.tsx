@@ -1080,6 +1080,8 @@ export function EmployeePortal() {
       dealValue: initialData?.dealValue ?? "LKR 0",
       stage: initialData?.stage ?? "New Lead",
       nextFollowUp: initialData?.nextFollowUp ?? "Today",
+      followUpDate: initialData?.followUpDate ?? "",
+      sheetDate: initialData?.sheetDate ?? formatColomboDateIso(new Date()),
       notes: initialData?.notes ?? "",
       assignedTo: currentViewEmp.id,
     };
@@ -1118,7 +1120,14 @@ export function EmployeePortal() {
 
       const nextSheetLeads = currentSheetLeads.map((lead) => {
         if (lead.id !== leadId) return lead;
-        const updatedLead: LeadPipelineItem = { ...lead, [field]: value };
+        const updatedLead: LeadPipelineItem =
+          field === "followUpDate"
+            ? {
+                ...lead,
+                followUpDate: value,
+                nextFollowUp: value ? `Follow-up · ${value}` : "Today",
+              }
+            : { ...lead, [field]: value };
 
         const existingPipelineId = updatedLead.syncedPipelineLeadId;
         const alreadyInPipeline = existingPipelineId
@@ -1213,6 +1222,22 @@ export function EmployeePortal() {
         ? "Lead deleted from sheet."
         : `${leadIds.length} leads deleted from sheet.`
     );
+  };
+
+  const handleSaveLeadSheetDay = (dateIso: string) => {
+    lastLocalActionRef.current = Date.now();
+    const updated = employees.map((emp) => {
+      if (emp.id !== currentViewEmp.id) return emp;
+      const existing = emp.savedLeadSheetDates || [];
+      if (existing.includes(dateIso)) return emp;
+      return {
+        ...emp,
+        savedLeadSheetDates: [...existing, dateIso],
+      };
+    });
+    setEmployees(updated);
+    saveStoredEmployees(updated, [currentViewEmp.id]);
+    showToast(`Leads sheet saved for ${dateIso}!`);
   };
 
   const handleOpenEditProfile = (emp: Employee) => {
@@ -5434,6 +5459,8 @@ export function EmployeePortal() {
                         leads={currentViewEmp.sheetLeads || []}
                         employeeName={currentViewEmp.name}
                         canDelete={isSupervisor}
+                        savedDates={currentViewEmp.savedLeadSheetDates || []}
+                        onSaveDaySheet={handleSaveLeadSheetDay}
                         onAddLeadRow={handleSheetAddLeadRow}
                         onUpdateLeadCell={handleSheetUpdateLeadCell}
                         onDeleteLeadRows={handleSheetDeleteLeadRows}

@@ -19,17 +19,25 @@ import {
   Users,
   CheckCircle2,
   Clock,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Save,
+  Bell,
 } from "lucide-react";
 import {
   LeadPipelineItem,
   parseDealValueToLKR,
   formatLKR,
+  formatColomboDateIso,
 } from "@/lib/employee-data";
 
 interface InternLeadsSheetProps {
   leads: LeadPipelineItem[];
   employeeName: string;
   canDelete?: boolean;
+  savedDates?: string[];
+  onSaveDaySheet?: (dateIso: string) => void;
   onAddLeadRow: (initialData?: Partial<LeadPipelineItem>) => string;
   onUpdateLeadCell: (
     leadId: string,
@@ -85,6 +93,23 @@ const STAGE_STYLES: Record<LeadPipelineItem["stage"], string> = {
 
 type SortKey = "clientName" | "dealValue" | "stage" | "corridor" | null;
 type SortDir = "asc" | "desc";
+
+function shiftIsoDate(dateIso: string, deltaDays: number): string {
+  const [y, m, d] = dateIso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+  dt.setUTCDate(dt.getUTCDate() + deltaDays);
+  return dt.toISOString().slice(0, 10);
+}
+
+function formatShortDate(dateIso: string): string {
+  const [y, m, d] = dateIso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+  return dt.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
 
 interface EditableCellProps {
   value: string;
@@ -148,10 +173,16 @@ export function InternLeadsSheet({
   leads,
   employeeName,
   canDelete = false,
+  savedDates = [],
+  onSaveDaySheet,
   onAddLeadRow,
   onUpdateLeadCell,
   onDeleteLeadRows,
 }: InternLeadsSheetProps) {
+  const todayIso = useMemo(() => formatColomboDateIso(new Date()), []);
+  const [selectedDate, setSelectedDate] = useState<string>(todayIso);
+  const [viewMode, setViewMode] = useState<"day" | "all">("day");
+
   const [searchQuery, setSearchQuery] = useState("");
   const [stageFilter, setStageFilter] = useState<string>("all");
   const [corridorFilter, setCorridorFilter] = useState<string>("all");
@@ -159,6 +190,31 @@ export function InternLeadsSheet({
   const [newlyAddedId, setNewlyAddedId] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>(null);
   const [sortDir, setSortDir] = useState<SortDir>("asc");
+
+  const savedDatesSet = useMemo(() => new Set(savedDates), [savedDates]);
+  const isCurrentDaySaved = savedDatesSet.has(selectedDate);
+
+  // Build list of available dates (today + any date with leads + any saved date), newest first
+  const historyDates = useMemo(() => {
+    const dateSet = new Set<string>([todayIso]);
+    for (const d of savedDates) {
+      if (d) dateSet.add(d);
+    }
+    for (const lead of leads) {
+      if (lead.sheetDate) dateSet.add(lead.sheetDate);
+    }
+    return Array.from(dateSet).sort((a, b) => b.localeCompare(a));
+  }, [leads, savedDates, todayIso]);
+
+  // Leads scheduled for follow-up on the currently selected date (from other days)
+  const scheduledFollowUpsForDay = useMemo(() => {
+    if (viewMode !== "day") return [];
+    return leads.filter(
+      (lead) =>
+        lead.followUpDate === selectedDate &&
+        (lead.sheetDate || todayIso) !== selectedDate
+    );
+  }, [leads, selectedDate, viewMode, todayIso]);
 
   const handleToggleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -174,9 +230,15 @@ export function InternLeadsSheet({
     }
   };
 
+  // Leads belonging to the active view (either selectedDate or all days)
+  const dateScopedLeads = useMemo(() => {
+    if (viewMode === "all") return leads;
+    return leads.filter((lead) => (lead.sheetDate || todayIso) === selectedDate);
+  }, [leads, viewMode, selectedDate, todayIso]);
+
   const filteredLeads = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const filtered = leads.filter((lead) => {
+    const filtered = dateScopedLeads.filter((lead) => {
       if (stageFilter !== "all" && lead.stage !== stageFilter) return false;
       if (corridorFilter !== "all" && lead.corridor !== corridorFilter) return false;
       if (!q) return true;
@@ -188,7 +250,7 @@ export function InternLeadsSheet({
         (lead.corridor || "").toLowerCase().includes(q) ||
         (lead.dealValue || "").toLowerCase().includes(q) ||
         (lead.stage || "").toLowerCase().includes(q) ||
-        (lead.nextFollowUp || "").toLowerCase().includes(q) ||
+        (lead.followUpDate || lead.nextFollowUp || "").toLowerCase().includes(q) ||
         (lead.notes || "").toLowerCase().includes(q)
       );
     });
@@ -208,7 +270,7 @@ export function InternLeadsSheet({
       }
       return sortDir === "asc" ? cmp : -cmp;
     });
-  }, [leads, searchQuery, stageFilter, corridorFilter, sortKey, sortDir]);
+  }, [dateScopedLeads, searchQuery, stageFilter, corridorFilter, sortKey, sortDir]);
 
   const allVisibleSelected =
     filteredLeads.length > 0 &&
@@ -239,11 +301,13 @@ export function InternLeadsSheet({
     setStageFilter("all");
     setCorridorFilter("all");
     setSortKey(null);
-    const newId = onAddLeadRow();
+    const targetDate = viewMode === "day" ? selectedDate : todayIso;
+    const newId = onAddLeadRow({ sheetDate: targetDate });
     setNewlyAddedId(newId);
   };
 
   const handleDuplicateRow = (lead: LeadPipelineItem) => {
+    const targetDate = viewMode === "day" ? selectedDate : lead.sheetDate || todayIso;
     const newId = onAddLeadRow({
       clientName: `${lead.clientName || "Lead"} (Copy)`,
       contactPerson: lead.contactPerson,
@@ -253,14 +317,16 @@ export function InternLeadsSheet({
       dealType: lead.dealType,
       dealValue: lead.dealValue,
       stage: "New Lead",
+      followUpDate: lead.followUpDate,
       nextFollowUp: lead.nextFollowUp,
       notes: lead.notes,
+      sheetDate: targetDate,
     });
     setNewlyAddedId(newId);
   };
 
   const handleBulkDelete = () => {
-    if (selectedIds.size === 0) return;
+    if (!canDelete || selectedIds.size === 0) return;
     const ids = Array.from(selectedIds);
     onDeleteLeadRows(ids);
     setSelectedIds(new Set());
@@ -269,6 +335,7 @@ export function InternLeadsSheet({
   const handleExportCsv = () => {
     const headers = [
       "#",
+      "Sheet Date",
       "Client / Company",
       "Contact Person",
       "Phone / Email",
@@ -277,7 +344,7 @@ export function InternLeadsSheet({
       "Deal Type",
       "Deal Value",
       "Stage",
-      "Next Follow-Up",
+      "Follow-Up Date",
       "Notes",
     ];
     const escapeCsv = (val: string) => {
@@ -289,6 +356,7 @@ export function InternLeadsSheet({
     };
     const rows = filteredLeads.map((lead, idx) => [
       String(idx + 1),
+      lead.sheetDate || todayIso,
       lead.clientName || "",
       lead.contactPerson || "",
       lead.contactInfo || "",
@@ -297,7 +365,7 @@ export function InternLeadsSheet({
       lead.dealType || "project",
       lead.dealValue || "",
       lead.stage || "",
-      lead.nextFollowUp || "",
+      lead.followUpDate || lead.nextFollowUp || "",
       lead.notes || "",
     ]);
     const csvContent = [headers, ...rows]
@@ -307,9 +375,9 @@ export function InternLeadsSheet({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     const safeName = employeeName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const dateStr = new Date().toISOString().slice(0, 10);
+    const suffix = viewMode === "day" ? selectedDate : "all-days";
     link.href = url;
-    link.download = `${safeName}-leads-sheet-${dateStr}.csv`;
+    link.download = `${safeName}-leads-sheet-${suffix}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -366,7 +434,8 @@ export function InternLeadsSheet({
                   Leads Spreadsheet
                 </h3>
                 <span className="rounded-full bg-[#f3f4f6] border border-[#e5e7eb] px-2.5 py-0.5 text-[11px] font-semibold text-[#374151] tabular-nums">
-                  {leads.length} {leads.length === 1 ? "lead" : "leads"}
+                  {dateScopedLeads.length}{" "}
+                  {dateScopedLeads.length === 1 ? "lead" : "leads"}
                 </span>
               </div>
             </div>
@@ -384,7 +453,11 @@ export function InternLeadsSheet({
                   ? "inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition-colors"
                   : "inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-100 px-3 py-2 text-xs font-semibold text-zinc-400 cursor-not-allowed opacity-60"
               }
-              title={canDelete ? "Delete selected rows" : "Only supervisors can delete leads"}
+              title={
+                canDelete
+                  ? "Delete selected rows"
+                  : "Only supervisors can delete leads"
+              }
             >
               <Trash2 size={14} />
               Delete Selected ({selectedIds.size})
@@ -411,6 +484,187 @@ export function InternLeadsSheet({
         </div>
       </div>
 
+      {/* Day-by-Day Date Navigator & Day-End Save Bar */}
+      <div className="rounded-xl border border-[#e5e7eb] bg-white p-3 shadow-xs space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          {/* Left: Date Controls */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center rounded-lg border border-[#e5e7eb] bg-[#f9fafb] p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode("day")}
+                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  viewMode === "day"
+                    ? "bg-white text-[#111827] shadow-xs"
+                    : "text-[#6b7280] hover:text-[#111827]"
+                }`}
+              >
+                Daily Sheet
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("all")}
+                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  viewMode === "all"
+                    ? "bg-white text-[#111827] shadow-xs"
+                    : "text-[#6b7280] hover:text-[#111827]"
+                }`}
+              >
+                All Days ({leads.length})
+              </button>
+            </div>
+
+            {viewMode === "day" && (
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setSelectedDate((d) => shiftIsoDate(d, -1))}
+                  className="rounded-lg border border-[#e5e7eb] bg-white p-1.5 text-[#4b5563] hover:bg-[#f9fafb] hover:text-[#111827]"
+                  title="Previous day"
+                  aria-label="Previous day"
+                >
+                  <ChevronLeft size={15} />
+                </button>
+
+                <div className="relative inline-flex items-center">
+                  <Calendar
+                    size={13}
+                    className="pointer-events-none absolute left-2.5 text-[#6b7280]"
+                  />
+                  <input
+                    type="date"
+                    value={selectedDate}
+                    onChange={(e) => {
+                      if (e.target.value) setSelectedDate(e.target.value);
+                    }}
+                    className="rounded-lg border border-[#e5e7eb] bg-[#f9fafb] py-1.5 pl-8 pr-2.5 text-xs font-semibold text-[#111827] focus:bg-white focus:border-[#ff5a36] focus:outline-none"
+                    aria-label="Select sheet date"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedDate((d) => shiftIsoDate(d, 1))}
+                  className="rounded-lg border border-[#e5e7eb] bg-white p-1.5 text-[#4b5563] hover:bg-[#f9fafb] hover:text-[#111827]"
+                  title="Next day"
+                  aria-label="Next day"
+                >
+                  <ChevronRight size={15} />
+                </button>
+
+                {selectedDate !== todayIso && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDate(todayIso)}
+                    className="ml-1 rounded-lg border border-[#ffd8cc] bg-[#fff2ee] px-2.5 py-1.5 text-xs font-semibold text-[#ff5a36] hover:bg-[#ffe5dc] transition-colors"
+                  >
+                    Today
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Right: Day-End Save Action */}
+          {viewMode === "day" && onSaveDaySheet && (
+            <div className="flex items-center gap-2">
+              {isCurrentDaySaved ? (
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+                  <CheckCircle2 size={14} />
+                  Day Saved ({formatShortDate(selectedDate)})
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onSaveDaySheet(selectedDate)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600 bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors shadow-xs"
+                >
+                  <Save size={13} />
+                  Save Day Sheet
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Previous Days Quick Switcher Pills */}
+        {historyDates.length > 1 && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pt-1 border-t border-[#f3f4f6]">
+            <span className="text-[11px] font-medium text-[#6b7280] shrink-0 mr-1">
+              Recent Days:
+            </span>
+            {historyDates.slice(0, 10).map((d) => {
+              const count = leads.filter(
+                (l) => (l.sheetDate || todayIso) === d
+              ).length;
+              const isSaved = savedDatesSet.has(d);
+              const isActive = viewMode === "day" && selectedDate === d;
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => {
+                    setViewMode("day");
+                    setSelectedDate(d);
+                  }}
+                  className={`inline-flex items-center gap-1 shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                    isActive
+                      ? "border-[#ff5a36] bg-[#fff2ee] text-[#ff5a36] font-semibold"
+                      : "border-[#e5e7eb] bg-[#f9fafb] text-[#4b5563] hover:bg-[#f3f4f6]"
+                  }`}
+                >
+                  <span>
+                    {d === todayIso ? "Today" : formatShortDate(d)}
+                  </span>
+                  <span className="text-[10px] opacity-75">({count})</span>
+                  {isSaved && (
+                    <CheckCircle2 size={11} className="text-emerald-600" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Scheduled Follow-Ups Banner for Selected Date */}
+      {scheduledFollowUpsForDay.length > 0 && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
+              <Bell size={14} className="text-amber-600" />
+              <span>
+                {scheduledFollowUpsForDay.length} Follow-Up
+                {scheduledFollowUpsForDay.length === 1 ? "" : "s"} Scheduled for{" "}
+                {selectedDate === todayIso ? "Today" : formatShortDate(selectedDate)}
+              </span>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {scheduledFollowUpsForDay.map((lead) => (
+              <button
+                key={lead.id}
+                type="button"
+                onClick={() => {
+                  setViewMode("day");
+                  setSelectedDate(lead.sheetDate || todayIso);
+                }}
+                className="inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs text-[#111827] hover:border-[#ff5a36] transition-colors shadow-xs"
+                title={`Open ${lead.sheetDate || todayIso} sheet`}
+              >
+                <span className="font-semibold">{lead.clientName}</span>
+                {lead.contactPerson && (
+                  <span className="text-[#6b7280]">· {lead.contactPerson}</span>
+                )}
+                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                  {lead.stage}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Compact KPI Summary Strip */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-xl border border-[#e5e7eb] bg-white px-3.5 py-2.5 shadow-xs">
@@ -420,9 +674,9 @@ export function InternLeadsSheet({
           </div>
           <div className="mt-1 text-lg font-bold text-[#111827] tabular-nums">
             {filteredLeads.length}
-            {filteredLeads.length !== leads.length && (
+            {filteredLeads.length !== dateScopedLeads.length && (
               <span className="ml-1 text-xs font-normal text-[#6b7280]">
-                / {leads.length}
+                / {dateScopedLeads.length}
               </span>
             )}
           </div>
@@ -554,6 +808,11 @@ export function InternLeadsSheet({
                 <th className="w-10 border-r border-[#e5e7eb] bg-[#f3f4f6] px-2 py-3 text-center">
                   #
                 </th>
+                {viewMode === "all" && (
+                  <th className="min-w-[105px] border-r border-[#e5e7eb] bg-[#f3f4f6] px-3 py-3">
+                    Date
+                  </th>
+                )}
                 <th className="min-w-[190px] border-r border-[#e5e7eb] bg-[#f3f4f6] px-3 py-3">
                   <button
                     type="button"
@@ -606,8 +865,8 @@ export function InternLeadsSheet({
                     {renderSortIcon("stage")}
                   </button>
                 </th>
-                <th className="min-w-[165px] border-r border-[#e5e7eb] px-3 py-3">
-                  Next Follow-Up
+                <th className="min-w-[160px] border-r border-[#e5e7eb] px-3 py-3">
+                  Follow-Up Date
                 </th>
                 <th className="min-w-[230px] border-r border-[#e5e7eb] px-3 py-3">
                   Notes
@@ -620,29 +879,38 @@ export function InternLeadsSheet({
             <tbody className="divide-y divide-[#e5e7eb]">
               {filteredLeads.length === 0 ? (
                 <tr>
-                  <td colSpan={13} className="px-6 py-12 text-center bg-white">
+                  <td
+                    colSpan={viewMode === "all" ? 14 : 13}
+                    className="px-6 py-12 text-center bg-white"
+                  >
                     <div className="mx-auto flex max-w-sm flex-col items-center">
                       <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#fff2ee] text-[#ff5a36] mb-3">
                         <FileSpreadsheet size={20} />
                       </div>
                       <p className="text-sm font-semibold text-[#111827]">
-                        {leads.length === 0
-                          ? "Your Leads Sheet is empty"
+                        {dateScopedLeads.length === 0
+                          ? viewMode === "day"
+                            ? `No leads logged for ${
+                                selectedDate === todayIso
+                                  ? "Today"
+                                  : formatShortDate(selectedDate)
+                              }`
+                            : "Your Leads Sheet is empty"
                           : "No leads match your filters"}
                       </p>
                       <p className="mt-1 text-xs text-[#6b7280]">
-                        {leads.length === 0
-                          ? "Add your first lead row to start tracking clients, deal values, and follow-ups like a spreadsheet."
+                        {dateScopedLeads.length === 0
+                          ? "Add a lead row to start working on this day's spreadsheet."
                           : "Try clearing your search or changing the Stage / Region filters."}
                       </p>
-                      {leads.length === 0 ? (
+                      {dateScopedLeads.length === 0 ? (
                         <button
                           type="button"
                           onClick={handleAddRow}
                           className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#ff5a36] px-4 py-2 text-xs font-semibold text-white hover:bg-[#e84a27] transition-colors shadow-xs"
                         >
                           <Plus size={14} />
-                          Add First Lead
+                          Add Lead Row
                         </button>
                       ) : (
                         <button
@@ -701,6 +969,13 @@ export function InternLeadsSheet({
                       <td className="border-r border-[#e5e7eb] px-2 py-1 text-center text-[11px] font-mono font-medium text-[#6b7280] tabular-nums">
                         {idx + 1}
                       </td>
+
+                      {/* Sheet Date (only in All Days view) */}
+                      {viewMode === "all" && (
+                        <td className="border-r border-[#e5e7eb] px-2.5 py-1 text-xs font-medium text-[#4b5563] whitespace-nowrap">
+                          {formatShortDate(lead.sheetDate || todayIso)}
+                        </td>
+                      )}
 
                       {/* Client / Company */}
                       <td className="border-r border-[#e5e7eb] p-0">
@@ -827,21 +1102,27 @@ export function InternLeadsSheet({
                           }`}
                         >
                           {STAGES.map((st) => (
-                            <option key={st} value={st} className="bg-white text-[#111827]">
+                            <option
+                              key={st}
+                              value={st}
+                              className="bg-white text-[#111827]"
+                            >
                               {st}
                             </option>
                           ))}
                         </select>
                       </td>
 
-                      {/* Next Follow-Up */}
-                      <td className="border-r border-[#e5e7eb] p-0">
-                        <EditableTextCell
-                          value={lead.nextFollowUp || ""}
-                          placeholder="e.g. Tomorrow 2 PM"
-                          onCommit={(val) =>
-                            onUpdateLeadCell(lead.id, "nextFollowUp", val)
+                      {/* Future Follow-Up Date Picker */}
+                      <td className="border-r border-[#e5e7eb] px-2 py-1">
+                        <input
+                          type="date"
+                          value={lead.followUpDate || ""}
+                          onChange={(e) =>
+                            onUpdateLeadCell(lead.id, "followUpDate", e.target.value)
                           }
+                          className="w-full rounded-md border border-transparent bg-transparent px-1.5 py-1.5 text-xs text-[#374151] hover:border-[#e5e7eb] focus:border-[#ff5a36] focus:bg-[#fff7f5] focus:outline-none"
+                          aria-label={`Follow-up date for ${lead.clientName}`}
                         />
                       </td>
 
@@ -890,7 +1171,11 @@ export function InternLeadsSheet({
                                 ? "rounded-md p-1.5 text-[#6b7280] hover:bg-rose-50 hover:text-rose-600 transition-colors"
                                 : "rounded-md p-1.5 text-[#9ca3af] opacity-40 cursor-not-allowed"
                             }
-                            title={canDelete ? "Delete row" : "Only supervisors can delete leads"}
+                            title={
+                              canDelete
+                                ? "Delete row"
+                                : "Only supervisors can delete leads"
+                            }
                             aria-label={
                               canDelete
                                 ? `Delete ${lead.clientName}`
@@ -922,12 +1207,18 @@ export function InternLeadsSheet({
 
           <div className="flex flex-wrap items-center gap-4 text-xs text-[#6b7280] tabular-nums">
             <span>
-              Showing <strong className="text-[#111827]">{filteredLeads.length}</strong> of{" "}
-              <strong className="text-[#111827]">{leads.length}</strong>
+              Showing{" "}
+              <strong className="text-[#111827]">{filteredLeads.length}</strong>{" "}
+              of{" "}
+              <strong className="text-[#111827]">
+                {dateScopedLeads.length}
+              </strong>
             </span>
             <span>
               Total Value:{" "}
-              <strong className="text-emerald-700">{formatLKR(summary.totalLkr)}</strong>
+              <strong className="text-emerald-700">
+                {formatLKR(summary.totalLkr)}
+              </strong>
             </span>
             <span>
               Closed Won:{" "}

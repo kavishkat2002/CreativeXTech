@@ -79,11 +79,13 @@ function extractLeadsAndSheetLeads(
 ): {
   leads: any[];
   sheetLeads: any[];
+  savedLeadSheetDates: string[];
 } {
   if (!Array.isArray(rawLeads)) {
-    return { leads: fallbackLeads, sheetLeads: [] };
+    return { leads: fallbackLeads, sheetLeads: [], savedLeadSheetDates: [] };
   }
   let sheetLeads: any[] = [];
+  let savedLeadSheetDates: string[] = [];
   const cleanLeads: any[] = [];
   for (const row of rawLeads) {
     if (!row || typeof row !== "object") continue;
@@ -92,6 +94,9 @@ function extractLeadsAndSheetLeads(
       if (Array.isArray(rec.items)) {
         sheetLeads = rec.items;
       }
+      if (Array.isArray(rec.savedDates)) {
+        savedLeadSheetDates = rec.savedDates as string[];
+      }
       continue;
     }
     cleanLeads.push(row);
@@ -99,17 +104,26 @@ function extractLeadsAndSheetLeads(
   return {
     leads: cleanLeads,
     sheetLeads,
+    savedLeadSheetDates,
   };
 }
 
-function packLeadsWithSheetLeads(leads: any[] = [], sheetLeads?: any[]): any[] {
+function packLeadsWithSheetLeads(
+  leads: any[] = [],
+  sheetLeads?: any[],
+  savedLeadSheetDates?: string[]
+): any[] {
   const clean = (Array.isArray(leads) ? leads : []).filter(
     (row: any) => row && row.__kind !== SHEET_LEADS_KIND
   );
-  if (Array.isArray(sheetLeads) && sheetLeads.length > 0) {
+  if (
+    (Array.isArray(sheetLeads) && sheetLeads.length > 0) ||
+    (Array.isArray(savedLeadSheetDates) && savedLeadSheetDates.length > 0)
+  ) {
     clean.push({
       __kind: SHEET_LEADS_KIND,
-      items: sheetLeads,
+      items: Array.isArray(sheetLeads) ? sheetLeads : [],
+      savedDates: Array.isArray(savedLeadSheetDates) ? savedLeadSheetDates : [],
     });
   }
   return clean;
@@ -185,7 +199,11 @@ export async function GET() {
           legacyReviewCleanups.push({ id: r.id, weekly_reviews: cleanedWeeklyReviews });
         }
 
-        const { leads: parsedLeads, sheetLeads: parsedSheetLeads } = extractLeadsAndSheetLeads(
+        const {
+          leads: parsedLeads,
+          sheetLeads: parsedSheetLeads,
+          savedLeadSheetDates: parsedSavedDates,
+        } = extractLeadsAndSheetLeads(
           r.leads,
           seedEmp?.leads || []
         );
@@ -215,6 +233,7 @@ export async function GET() {
           activityTelemetry,
           leads: parsedLeads,
           sheetLeads: parsedSheetLeads,
+          savedLeadSheetDates: parsedSavedDates,
           checklist: Array.isArray(r.checklist) ? r.checklist : seedEmp?.checklist || [],
           eodReports: Array.isArray(r.eod_reports)
             ? r.eod_reports
@@ -466,7 +485,7 @@ export async function POST(req: NextRequest) {
         kpis: emp.kpis || [],
         weekly_reviews: filterOutLegacySeededReviews(emp.weeklyReviews || []),
         attendance: packAttendanceWithTelemetry(emp.attendance || [], emp.activityTelemetry),
-        leads: packLeadsWithSheetLeads(emp.leads || [], emp.sheetLeads),
+        leads: packLeadsWithSheetLeads(emp.leads || [], emp.sheetLeads, emp.savedLeadSheetDates),
         checklist: emp.checklist || [],
         updated_at: new Date().toISOString(),
       };

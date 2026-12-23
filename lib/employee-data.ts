@@ -119,6 +119,8 @@ export interface LeadPipelineItem {
   demoCounted?: boolean;
   dealType?: "project" | "subscription" | "physical";
   syncedPipelineLeadId?: string;
+  sheetDate?: string; // YYYY-MM-DD
+  followUpDate?: string; // YYYY-MM-DD
 }
 
 export interface DailyChecklistItem {
@@ -183,6 +185,7 @@ export interface Employee {
   activityTelemetry?: EmployeeActivityTelemetry;
   leads?: LeadPipelineItem[];
   sheetLeads?: LeadPipelineItem[];
+  savedLeadSheetDates?: string[];
   checklist?: DailyChecklistItem[];
   eodReports?: EodReportItem[];
 }
