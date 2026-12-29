@@ -3,8 +3,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowDown,
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   BarChart3,
   Car,
@@ -14,16 +14,17 @@ import {
   Clapperboard,
   Clock,
   Crown,
-  Film,
-  Gauge,
+  KeyRound,
   Maximize2,
   Megaphone,
   Palette,
   Pause,
   Play,
   Share2,
+  Shield,
   ShieldCheck,
   Sparkles,
+  Store,
   TrendingUp,
   Volume2,
   VolumeX,
@@ -49,6 +50,8 @@ import { addMediaLead, useIsClient } from "@/lib/media-dashboard-store";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 
 type PillarId = "content" | "brand" | "social" | "digital";
+type SectionNavId = "auto-reels" | "auto-pillars" | "verified-proof" | "auto-stats" | "auto-packages";
+type PackageFilter = "all" | "monthly" | "onetime";
 
 interface AutoPillar {
   id: PillarId;
@@ -66,11 +69,78 @@ interface AutoPillar {
   showDashboardLink?: boolean;
 }
 
+interface AutoVideoReel {
+  id: string;
+  title: string;
+  subtitle: string;
+  src: string;
+  poster: string;
+  duration: string;
+  format: string;
+}
+
+interface VerifiedAutoProof {
+  id: string;
+  tag: string;
+  title: string;
+  image: string;
+  summary: string;
+  highlights: string[];
+  alt: string;
+}
+
+const SECTION_NAV: Array<{ id: SectionNavId; label: string }> = [
+  { id: "auto-reels", label: "Reels" },
+  { id: "auto-pillars", label: "Services" },
+  { id: "verified-proof", label: "Proof" },
+  { id: "auto-stats", label: "Estimator" },
+  { id: "auto-packages", label: "Packages" },
+];
+
 const AUTO_HERO_STATS = [
-  { value: "4.1×", label: "Avg. Test-Drive\nLead Lift" },
-  { value: "4.6×", label: "Benchmark Paid\nSocial ROAS" },
-  { value: "680K+", label: "Avg. Launch\nReel Reach" },
-  { value: "LKR 340", label: "Avg. Qualified\nLead CPL" },
+  { value: "4.1×", label: "Avg. test-drive lead lift" },
+  { value: "4.6×", label: "Benchmark paid ROAS" },
+  { value: "680K+", label: "Avg. launch reel reach" },
+  { value: "LKR 340", label: "Avg. qualified lead CPL" },
+];
+
+const AUTO_VIDEO_REELS: AutoVideoReel[] = [
+  {
+    id: "bmw-740le",
+    title: "BMW 740Le",
+    subtitle: "Independence Square, Colombo location cut for Reels & Meta lead ads.",
+    src: "/media-network/auto-reel-bmw-740le.mp4",
+    poster: "/media-network/auto-reel-bmw-740le-poster.jpg",
+    duration: "00:32",
+    format: "9:16 Vertical Reel",
+  },
+  {
+    id: "bmw-760e",
+    title: "BMW 760e",
+    subtitle: "Moody showroom reveal highlighting matte finish and LED accents.",
+    src: "/media-network/auto-reel-bmw-760e.mp4",
+    poster: "/media-network/auto-reel-bmw-760e-poster.jpg",
+    duration: "00:19",
+    format: "9:16 Vertical Reel",
+  },
+  {
+    id: "benz",
+    title: "Mercedes-Benz",
+    subtitle: "Outdoor dealership feature built for SUV buyer discovery.",
+    src: "/media-network/auto-reel-benz.mp4",
+    poster: "/media-network/auto-reel-benz-poster.jpg",
+    duration: "00:28",
+    format: "9:16 Vertical Reel",
+  },
+  {
+    id: "bentley",
+    title: "Bentley",
+    subtitle: "Crisp showroom macro and wheel-detail cut for luxury positioning.",
+    src: "/media-network/auto-reel-bentley.mp4",
+    poster: "/media-network/auto-reel-bentley-poster.jpg",
+    duration: "00:21",
+    format: "9:16 Vertical Reel",
+  },
 ];
 
 const AUTO_PILLARS: AutoPillar[] = [
@@ -84,7 +154,7 @@ const AUTO_PILLARS: AutoPillar[] = [
       "Capture every sculpted body line, LED signature, and cabin stitch with commercial 4K cinema rigs, gimbal car-mount tracking shots, FPV drone flythroughs, and moody studio lighting built for high-ticket vehicle buyers.",
     turnaround: "5–7 business days",
     kpiValue: "680K+",
-    kpiLabel: "Avg. Launch Video Views",
+    kpiLabel: "Avg. launch video views",
     deliverables: [
       "4K car-to-car rolling shots & coastal highway films",
       "High-contrast night showroom & studio reveal shoots",
@@ -104,7 +174,7 @@ const AUTO_PILLARS: AutoPillar[] = [
       "From EV launch identities and dealership rebrands to digital spec brochures and showroom display systems, we craft cohesive visual systems that position your inventory above grey-market competitors.",
     turnaround: "10–14 business days",
     kpiValue: "+64%",
-    kpiLabel: "Higher Brand Recall",
+    kpiLabel: "Higher brand recall",
     deliverables: [
       "Dealership & auto-studio identity systems & guidelines",
       "Model launch key visuals, digital posters & hero banners",
@@ -124,7 +194,7 @@ const AUTO_PILLARS: AutoPillar[] = [
       "Keep your inventory top-of-mind with a disciplined content calendar blending crisp vehicle walkarounds, EV range explainers, owner delivery moments, and vetted Sri Lankan automotive creator reviews.",
     turnaround: "Ongoing monthly cadence",
     kpiValue: "6.4%",
-    kpiLabel: "Avg. Auto Reel Engagement",
+    kpiLabel: "Avg. auto reel engagement",
     deliverables: [
       "Monthly IG, Facebook, TikTok & YouTube Shorts calendar",
       "Feature comparison carousels & spec breakdown graphics",
@@ -144,7 +214,7 @@ const AUTO_PILLARS: AutoPillar[] = [
       "We pair eye-catching automotive creative with precision geo-targeted Meta Lead Ads, Google Search intent capture, YouTube pre-roll, and instant WhatsApp booking funnels tracked live inside your dashboard.",
     turnaround: "Campaign live in 4–7 days",
     kpiValue: "38%",
-    kpiLabel: "Lead-to-Showroom Visit Rate",
+    kpiLabel: "Lead-to-showroom visit rate",
     deliverables: [
       "Meta & TikTok test-drive lead forms with instant WhatsApp routing",
       "High-intent Google Search & Maps campaigns for model buyers",
@@ -157,75 +227,11 @@ const AUTO_PILLARS: AutoPillar[] = [
   },
 ];
 
-interface AutoVideoReel {
-  id: string;
-  title: string;
-  subtitle: string;
-  badge: string;
-  src: string;
-  poster: string;
-  duration: string;
-  format: string;
-  aspect: "portrait" | "landscape";
-  highlights: string[];
-}
-
-const AUTO_VIDEO_REELS: AutoVideoReel[] = [
-  {
-    id: "bmw-740le",
-    title: "BMW 740Le",
-    subtitle: "Independence Square, Colombo location film cut for Reels & Meta lead ads.",
-    badge: "Location Cut",
-    src: "/media-network/auto-reel-bmw-740le.mp4",
-    poster: "/media-network/auto-reel-bmw-740le-poster.jpg",
-    duration: "00:32",
-    format: "9:16 Vertical Reel",
-    aspect: "portrait",
-    highlights: ["Colombo Location", "Luxury Sedan", "Ad-Ready Edit"],
-  },
-  {
-    id: "bmw-760e",
-    title: "BMW 760e",
-    subtitle: "Moody showroom reveal highlighting matte finish, amber LED accents & silhouette.",
-    badge: "Showroom Reveal",
-    src: "/media-network/auto-reel-bmw-760e.mp4",
-    poster: "/media-network/auto-reel-bmw-760e-poster.jpg",
-    duration: "00:19",
-    format: "9:16 Vertical Reel",
-    aspect: "portrait",
-    highlights: ["Matte Finish", "LED Details", "Dynamic Angles"],
-  },
-  {
-    id: "benz",
-    title: "Mercedes-Benz",
-    subtitle: "Outdoor dealership showcase built for high-retention SUV buyer discovery.",
-    badge: "Dealership Cut",
-    src: "/media-network/auto-reel-benz.mp4",
-    poster: "/media-network/auto-reel-benz-poster.jpg",
-    duration: "00:28",
-    format: "9:16 Vertical Reel",
-    aspect: "portrait",
-    highlights: ["Outdoor Feature", "SUV Showcase", "Social-First"],
-  },
-  {
-    id: "bentley",
-    title: "Bentley",
-    subtitle: "Crisp showroom macro & wheel-detail cut crafted for ultra-luxury positioning.",
-    badge: "Luxury Detail",
-    src: "/media-network/auto-reel-bentley.mp4",
-    poster: "/media-network/auto-reel-bentley-poster.jpg",
-    duration: "00:21",
-    format: "9:16 Vertical Reel",
-    aspect: "portrait",
-    highlights: ["Macro Details", "Showroom Light", "High-Ticket Tone"],
-  },
-];
-
 const VERIFIED_AUTO_PROOF_KPIS = [
   {
     value: "$0.43",
     label: "Avg. Cost / WhatsApp Chat",
-    sub: "39 conversations · $16.81 total spend",
+    sub: "39 conversations · $16.81 spend",
   },
   {
     value: "+174%",
@@ -244,23 +250,13 @@ const VERIFIED_AUTO_PROOF_KPIS = [
   },
 ];
 
-interface VerifiedAutoProof {
-  id: string;
-  tag: string;
-  title: string;
-  image: string;
-  summary: string;
-  highlights: string[];
-  alt: string;
-}
-
 const FEATURED_CAMPAIGN_CREATIVE: VerifiedAutoProof = {
   id: "featured-bmw-colombo",
   tag: "Colombo Location Shoot · Actual Ad Creative",
   title: "BMW 7-Series — Click-to-WhatsApp Lead Campaign",
   image: "/media-network/case-auto-bmw-colombo.jpg",
   summary:
-    "The exact Colombo Independence Square location photograph deployed in the live Meta click-to-WhatsApp automotive lead ads verified below.",
+    "The exact Colombo Independence Square photograph deployed in the live Meta click-to-WhatsApp automotive lead ads verified below.",
   highlights: [
     "8.2K targeted reach across two concurrent ad sets",
     "39 direct WhatsApp buyer conversations started",
@@ -273,7 +269,7 @@ const VERIFIED_AUTO_PROOFS: VerifiedAutoProof[] = [
   {
     id: "whatsapp-ads",
     tag: "7-Day Meta Snapshot",
-    title: "39 Direct WhatsApp Conversations for $16.81",
+    title: "39 WhatsApp Chats for $16.81",
     image: "/media-network/proof-auto-whatsapp-ads.jpg",
     summary:
       "Two concurrent click-to-WhatsApp automotive campaigns delivering warm buyer chats under $0.45 each.",
@@ -290,7 +286,7 @@ const VERIFIED_AUTO_PROOFS: VerifiedAutoProof[] = [
     title: "+80.8% Views & +174% Interactions",
     image: "/media-network/proof-auto-ig-insights.jpg",
     summary:
-      "Rapid organic and promoted discovery among Sri Lankan automotive enthusiasts within a single 28-day window.",
+      "Rapid organic and promoted discovery among Sri Lankan automotive enthusiasts within 28 days.",
     highlights: [
       "6.5K views in last 28 days",
       "307 content interactions (+174%)",
@@ -301,10 +297,10 @@ const VERIFIED_AUTO_PROOFS: VerifiedAutoProof[] = [
   {
     id: "inbox-visits",
     tag: "Page Visits & DM Inbox",
-    title: "300 Monthly Page Visits & Active DM Inbox",
+    title: "300 Monthly Page Visits",
     image: "/media-network/proof-auto-inbox-visits.jpg",
     summary:
-      "Consistent buyer intent across Facebook Messenger and Instagram Direct Messages ready for retargeting.",
+      "Consistent buyer intent across Facebook Messenger and Instagram DMs ready for retargeting.",
     highlights: [
       "Anonymized Sri Lankan automotive (Pvt) Ltd client",
       "Active Messenger & Instagram DM buyer replies",
@@ -333,45 +329,80 @@ const CHANNEL_STATS_SERIES = [
 const AUTO_SEGMENTS = [
   {
     key: "dealership",
+    shortLabel: "Dealerships",
     title: "EV & New Car Dealerships",
-    topHook: "Night reveal films + POV range tests",
+    plainSummary:
+      "Bring serious car buyers into your showroom for test drives instead of chasing cold inquiries.",
+    whatWeShoot:
+      "New model reveal films, walkaround reels & real-world driving clips",
+    whereBuyersFindYou: "Facebook, Instagram & YouTube test-drive ads",
+    topHook: "New arrival reveal films + walkaround reels",
     topChannel: "Meta Lead Ads + YouTube Pre-Roll",
-    outcome: "4.1× lift in booked test drives",
+    outcome: "4.1× more booked test drives",
+    recommendedPlan: "Gold Plan or One-Time Day Shoot",
     cplBase: 480,
     visitRate: 0.36,
     cpm: 360,
   },
   {
     key: "detailing",
+    shortLabel: "Detailing & PPF",
     title: "Detailing, PPF & Ceramic Studios",
-    topHook: "ASMR macro prep + hydrophobic before/after",
+    plainSummary:
+      "Show off your paint finish and craftsmanship clearly so car owners trust you with their vehicles.",
+    whatWeShoot:
+      "Close-up glossy finish reels, PPF & ceramic before/after transformations",
+    whereBuyersFindYou: "Instagram Reels, TikTok & direct WhatsApp ads",
+    topHook: "Before/after gloss reels + close-up detailing cuts",
     topChannel: "IG Reels + WhatsApp Direct Ads",
     outcome: "45+ monthly ceramic & PPF bookings",
+    recommendedPlan: "Silver / Gold Monthly Plan",
     cplBase: 310,
     visitRate: 0.44,
     cpm: 290,
   },
   {
     key: "importers",
+    shortLabel: "Importers",
     title: "Vehicle Importers & Showrooms",
-    topHook: "Stock arrival reels + spec comparison carousels",
-    topChannel: "Google Search + Facebook Marketplace Retargeting",
-    outcome: "2.8× faster inventory turn",
+    plainSummary:
+      "Move fresh stock faster by turning every newly landed vehicle into an attention-grabbing showcase.",
+    whatWeShoot:
+      "Quick stock-arrival car showcase videos & easy-to-read spec posts",
+    whereBuyersFindYou: "Facebook, Instagram & Google Search buyer ads",
+    topHook: "Stock-arrival showcase videos + spec posts",
+    topChannel: "Google Search + Facebook Retargeting",
+    outcome: "2.8× faster vehicle stock sales",
+    recommendedPlan: "One-Time Day Package (24h) or Gold",
     cplBase: 420,
     visitRate: 0.38,
     cpm: 340,
   },
   {
     key: "rentals",
-    title: "Luxury Rentals & Mobility Fleets",
-    topHook: "Coastal rolling shots + wedding/VIP lifestyle cuts",
+    shortLabel: "Luxury Rentals",
+    title: "Luxury Rentals & Wedding Fleets",
+    plainSummary:
+      "Keep your fleet booked across weddings, VIP transfers, and tourists with aspirational visuals.",
+    whatWeShoot:
+      "Wedding, VIP & scenic coastal driving reels featuring your fleet",
+    whereBuyersFindYou: "TikTok, Instagram & Google Maps booking search",
+    topHook: "Wedding & VIP lifestyle reels + scenic rolling cuts",
     topChannel: "TikTok Creators + Google Maps Search",
-    outcome: "+54% direct booking inquiries",
+    outcome: "+54% direct WhatsApp booking inquiries",
+    recommendedPlan: "Silver Plan or One-Time Day Shoot",
     cplBase: 280,
     visitRate: 0.48,
     cpm: 270,
   },
 ] as const;
+
+const BUDGET_PRESETS = [
+  { label: "LKR 100K", value: 100000 },
+  { label: "LKR 350K", value: 350000 },
+  { label: "LKR 750K", value: 750000 },
+  { label: "LKR 1.5M", value: 1500000 },
+];
 
 const AUTO_PACKAGES = [
   {
@@ -456,12 +487,14 @@ const AUTO_ONE_TIME_PACKAGES = [
 
 export function AutomotiveIndustryClient() {
   const isClient = useIsClient();
+  const [activeSection, setActiveSection] = useState<SectionNavId>("auto-reels");
   const [activePillarId, setActivePillarId] = useState<PillarId>("content");
   const [chartView, setChartView] = useState<"growth" | "channels">("growth");
   const [segmentKey, setSegmentKey] = useState<(typeof AUTO_SEGMENTS)[number]["key"]>("dealership");
   const [budgetLkr, setBudgetLkr] = useState<number>(350000);
+  const [packageFilter, setPackageFilter] = useState<PackageFilter>("all");
 
-  // Quote modal
+  // Modals & Reels state
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [quotePreset, setQuotePreset] = useState("Automotive Growth Campaign");
   const [activeProof, setActiveProof] = useState<VerifiedAutoProof | null>(null);
@@ -469,12 +502,76 @@ export function AutomotiveIndustryClient() {
   const [playingReelId, setPlayingReelId] = useState<string | null>(null);
   const [mutedReelIds, setMutedReelIds] = useState<Record<string, boolean>>({});
   const reelVideoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
+
+  // Quote Form State
   const [qName, setQName] = useState("");
   const [qPhone, setQPhone] = useState("");
   const [qBrand, setQBrand] = useState("");
   const [qBudget, setQBudget] = useState("LKR 45,000 / mo (Gold)");
   const [qNotes, setQNotes] = useState("");
   const [qSubmitted, setQSubmitted] = useState(false);
+
+  const waDigits = CONTACT_PHONE.replace(/\D/g, "");
+  const directWaHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(
+    "Hello CreativeX Media Network — I'd like to discuss an automotive video shoot or campaign."
+  )}`;
+
+  const openQuote = (preset: string, budgetOption?: string) => {
+    setQuotePreset(preset);
+    if (budgetOption) setQBudget(budgetOption);
+    setQSubmitted(false);
+    setQuoteOpen(true);
+  };
+
+  // Listen to global MediaHeader "Get a Free Quote" button
+  useEffect(() => {
+    const onHeaderQuote = (event: Event) => {
+      const detail = (event as CustomEvent<{ preset?: string }>).detail;
+      openQuote(detail?.preset || "Automotive Campaign Inquiry");
+    };
+    window.addEventListener("cx-media-open-quote", onHeaderQuote);
+    return () => window.removeEventListener("cx-media-open-quote", onHeaderQuote);
+  }, []);
+
+  // Track active section for minimalist sticky bar
+  useEffect(() => {
+    const ids: SectionNavId[] = [
+      "auto-reels",
+      "auto-pillars",
+      "verified-proof",
+      "auto-stats",
+      "auto-packages",
+    ];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveSection(visible[0].target.id as SectionNavId);
+        }
+      },
+      { rootMargin: "-28% 0px -55% 0px", threshold: [0.1, 0.35, 0.6] }
+    );
+
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  // Escape closes modals
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setActiveReel(null);
+      setActiveProof(null);
+      setQuoteOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const pauseAllInlineReels = () => {
     Object.values(reelVideoRefs.current).forEach((el) => {
@@ -496,7 +593,7 @@ export function AutomotiveIndustryClient() {
     });
     const playPromise = target.play();
     if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => { });
+      playPromise.catch(() => {});
     }
     setPlayingReelId(id);
   };
@@ -516,19 +613,6 @@ export function AutomotiveIndustryClient() {
     setActiveReel(reel);
   };
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setActiveReel(null);
-      setActiveProof(null);
-      setQuoteOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-
-  const waDigits = CONTACT_PHONE.replace(/\D/g, "");
-
   const activePillar = useMemo(
     () => AUTO_PILLARS.find((p) => p.id === activePillarId) ?? AUTO_PILLARS[0],
     [activePillarId]
@@ -541,30 +625,13 @@ export function AutomotiveIndustryClient() {
 
   const roiEstimate = useMemo(() => {
     if (budgetLkr === 0) {
-      return {
-        estReach: 0,
-        estLeads: 0,
-        estCpl: 0,
-        estVisits: 0,
-      };
+      return { estReach: 0, estLeads: 0, estCpl: 0, estVisits: 0 };
     }
     const estReach = Math.round((budgetLkr / activeSegment.cpm) * 1000);
     const estLeads = Math.max(1, Math.round(budgetLkr / activeSegment.cplBase));
     const estVisits = Math.max(1, Math.round(estLeads * activeSegment.visitRate));
-    return {
-      estReach,
-      estLeads,
-      estCpl: activeSegment.cplBase,
-      estVisits,
-    };
+    return { estReach, estLeads, estCpl: activeSegment.cplBase, estVisits };
   }, [budgetLkr, activeSegment]);
-
-  const openQuote = (preset: string, budgetOption?: string) => {
-    setQuotePreset(preset);
-    if (budgetOption) setQBudget(budgetOption);
-    setQSubmitted(false);
-    setQuoteOpen(true);
-  };
 
   const buildWaUrl = () => {
     const lines = [
@@ -619,303 +686,196 @@ export function AutomotiveIndustryClient() {
     }
   };
 
+  const segmentIcon = (key: (typeof AUTO_SEGMENTS)[number]["key"]) => {
+    switch (key) {
+      case "dealership":
+        return <Car className="size-5" aria-hidden="true" />;
+      case "detailing":
+        return <Shield className="size-5" aria-hidden="true" />;
+      case "importers":
+        return <Store className="size-5" aria-hidden="true" />;
+      case "rentals":
+        return <KeyRound className="size-5" aria-hidden="true" />;
+    }
+  };
+
+  const showMonthly = packageFilter === "all" || packageFilter === "monthly";
+  const showOneTime = packageFilter === "all" || packageFilter === "onetime";
+
   return (
     <div className="bg-[#F8F7F4] text-[#121211]">
-      {/* ─── 1. CINEMATIC AUTOMOTIVE HERO ─── */}
+      {/* ─── 1. MINIMALIST EDITORIAL HERO ─── */}
       <section className="relative overflow-hidden bg-[#0A0A0D] text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <img
             src="/media-network/automotive-hero.jpg"
             alt=""
-            className="h-full w-full object-cover object-[74%_center] opacity-90 sm:object-right"
+            className="h-full w-full object-cover object-[74%_center] opacity-85 sm:object-right"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0D] via-[#0A0A0D]/85 to-[#0A0A0D]/20 sm:via-[#0A0A0D]/74" />
-          <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0A0A0D] via-[#0A0A0D]/55 to-transparent" />
-          <div className="cx-media-hero-swoosh absolute inset-0" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0D] via-[#0A0A0D]/82 to-[#0A0A0D]/15 sm:via-[#0A0A0D]/72" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0A0A0D] via-[#0A0A0D]/45 to-transparent" />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-[1280px] px-4 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-20 lg:px-8 lg:pb-24">
-          {/* Breadcrumb */}
+        <div className="relative z-10 mx-auto max-w-[1280px] px-4 pt-9 pb-16 sm:px-6 sm:pt-12 sm:pb-20 lg:px-8 lg:pb-24">
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-2 text-xs font-semibold text-white/60"
+            className="flex flex-wrap items-center gap-2 text-xs font-medium text-white/55"
           >
             <Link
               href="/media-network"
-              className="inline-flex items-center gap-1.5 !text-white/75 transition-colors hover:!text-[#FF9161]"
+              className="inline-flex items-center gap-1.5 !text-white/70 transition-colors hover:!text-white"
             >
               <ArrowLeft className="size-3.5" aria-hidden="true" />
               <span>Media Network</span>
             </Link>
-            <ChevronRight className="size-3.5 opacity-45" aria-hidden="true" />
-            <span>Industries</span>
-            <ChevronRight className="size-3.5 opacity-45" aria-hidden="true" />
-            <span className="text-[#FF9161]">Automotive</span>
+            <ChevronRight className="size-3.5 opacity-40" aria-hidden="true" />
+            <span className="text-white/90">Automotive</span>
           </nav>
 
-          <div className="mt-8 max-w-[660px] sm:mt-11">
-            <p className="flex items-center gap-3 font-mono text-[11px] font-bold tracking-[0.2em] text-white/90 uppercase sm:text-xs">
-              <span className="h-[2.5px] w-7 bg-[#F2541B]" aria-hidden="true" />
-              Automotive Media &amp; Growth Engine
+          <div className="mt-10 max-w-[640px] sm:mt-14">
+            <p className="font-mono text-[11px] font-semibold tracking-[0.22em] text-[#FF9161] uppercase">
+              CreativeX Automotive Studio
             </p>
 
-            <h1 className="mt-5 text-[2.3rem] leading-[1.03] font-extrabold tracking-[-0.035em] text-white sm:text-[3.3rem] lg:text-[3.85rem]">
-              Automotive Content,
+            <h1 className="mt-4 text-[2.4rem] leading-[1.03] font-extrabold tracking-[-0.035em] text-white sm:text-[3.5rem] lg:text-[4rem]">
+              Automotive Films,
               <br />
-              Brand &amp;{" "}
-              <span className="text-[#F2541B]">Digital Growth</span>
+              Brand &amp; <span className="text-[#F2541B]">Growth.</span>
             </h1>
 
-            <p className="mt-5 max-w-[530px] text-[15px] leading-relaxed text-white/80 sm:text-[16.5px]">
-              Turn showrooms, EV launches, vehicle importers, and detailing
-              studios into category leaders with cinema production, high-trust
-              branding, viral reels, and full-funnel test-drive advertising.
+            <p className="mt-5 max-w-[490px] text-[15px] leading-relaxed text-white/75 sm:text-[16.5px]">
+              Minimalist showroom storytelling and high-intent Meta lead funnels
+              for Sri Lankan dealerships, importers, and detailing studios.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <button
                 type="button"
-                onClick={() => openQuote("Automotive Full-Funnel Campaign")}
-                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F2541B] px-7 text-sm font-bold text-white shadow-[0_14px_30px_-10px_rgba(242,84,27,0.75)] transition-all hover:-translate-y-0.5 hover:bg-[#D84310]"
+                onClick={() => openQuote("Automotive Campaign Inquiry")}
+                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F2541B] px-7 text-sm font-bold text-white transition-colors hover:bg-[#D84310]"
               >
-                <span>Book Automotive Campaign</span>
+                <span>Book a Shoot</span>
                 <ArrowUpRight className="size-4" aria-hidden="true" />
               </button>
 
               <a
                 href="#auto-reels"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/40 bg-black/35 px-6 text-sm font-semibold !text-white backdrop-blur-sm transition-all hover:border-[#F2541B] hover:bg-white/10"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/30 bg-white/[0.06] px-6 text-sm font-semibold !text-white backdrop-blur-sm transition-colors hover:border-white/70 hover:bg-white/12"
               >
-                <Play className="size-4 fill-current text-[#FF9161]" aria-hidden="true" />
+                <Play className="size-3.5 fill-current text-[#FF9161]" aria-hidden="true" />
                 <span>Watch Agency Cuts</span>
               </a>
 
               <a
-                href="#auto-stats"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/25 bg-black/25 px-6 text-sm font-semibold !text-white/90 backdrop-blur-sm transition-all hover:border-white hover:bg-white/10"
+                href="#auto-packages"
+                className="inline-flex h-12 items-center gap-1.5 px-2 text-sm font-semibold !text-white/80 transition-colors hover:!text-[#FF9161]"
               >
-                <span>Explore Stats &amp; ROI</span>
-                <ArrowDown className="size-4" aria-hidden="true" />
+                <span>View Packages</span>
+                <ArrowRight className="size-3.5" aria-hidden="true" />
               </a>
             </div>
           </div>
 
-          {/* 4-Stat Proof Bar */}
-          <div className="mt-12 grid grid-cols-2 gap-y-6 border-t border-white/12 pt-8 sm:mt-16 sm:grid-cols-4 sm:gap-y-0 sm:divide-x sm:divide-white/15">
+          <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-white/12 pt-8 sm:mt-16 sm:grid-cols-4 sm:gap-x-0 sm:divide-x sm:divide-white/12">
             {AUTO_HERO_STATS.map((stat, idx) => (
               <div
                 key={stat.value}
-                className={`flex items-center gap-3 ${idx === 0 ? "sm:pr-6" : "sm:px-6"}`}
+                className={idx === 0 ? "sm:pr-6" : "sm:px-6"}
               >
-                <div>
-                  <p className="text-[1.55rem] leading-none font-extrabold tracking-[-0.02em] text-[#FF9161] sm:text-[1.9rem]">
-                    {stat.value}
-                  </p>
-                  <p className="mt-1.5 whitespace-pre-line text-[11.5px] leading-tight text-white/75 sm:text-xs">
-                    {stat.label}
-                  </p>
-                </div>
+                <p className="text-[1.6rem] leading-none font-extrabold tracking-[-0.025em] text-white tabular-nums sm:text-[1.95rem]">
+                  {stat.value}
+                </p>
+                <p className="mt-1.5 text-xs text-white/60">{stat.label}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ─── 2. INTERACTIVE 4-PILLAR AUTOMOTIVE TABS ─── */}
-      <section
-        id="auto-pillars"
-        className="mx-auto max-w-[1280px] scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
-      >
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="flex items-center gap-2.5 font-mono text-[11px] font-bold tracking-[0.18em] text-[#524F49] uppercase">
-              <span className="h-[2px] w-7 bg-[#F2541B]" aria-hidden="true" />
-              4-Pillar System
-            </p>
-            <h2 className="mt-2.5 text-[1.95rem] leading-[1.08] font-extrabold tracking-[-0.03em] text-[#121211] sm:text-[2.4rem]">
-              Built to <span className="text-[#F2541B]">Move Vehicles Faster</span>
-            </h2>
-          </div>
-
-          <p className="max-w-[420px] text-[14px] text-[#524F49]">
-            Switch between disciplines to explore deliverables, turnaround
-            times, and benchmark results.
-          </p>
-        </div>
-
-        {/* Tactile Pill Tabs */}
-        <div
-          role="tablist"
-          aria-label="Automotive marketing disciplines"
-          className="cx-media-no-scrollbar mt-7 flex gap-2.5 overflow-x-auto pb-2"
-        >
-          {AUTO_PILLARS.map((pillar) => {
-            const isActive = pillar.id === activePillarId;
-            return (
-              <button
-                key={pillar.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActivePillarId(pillar.id)}
-                className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border px-5 py-2.5 text-xs font-bold transition-all sm:text-[13px] ${isActive
-                  ? "border-[#121211] bg-[#121211] text-white shadow-[0_10px_22px_-12px_rgba(18,16,14,0.55)]"
-                  : "border-[#E8E5DF] bg-white text-[#524F49] hover:border-[#F2541B]/55 hover:text-[#121211]"
+      {/* ─── STICKY IN-PAGE SECTION NAV ─── */}
+      <div className="sticky top-[68px] z-30 border-b border-[#E8E5DF] bg-[#F8F7F4]/92 backdrop-blur-md sm:top-[74px]">
+        <div className="mx-auto flex h-12 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <nav
+            aria-label="Automotive page sections"
+            className="cx-media-no-scrollbar flex items-center gap-1 overflow-x-auto sm:gap-2"
+          >
+            {SECTION_NAV.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    isActive
+                      ? "bg-[#121211] !text-white"
+                      : "!text-[#524F49] hover:bg-[#ECEAE4] hover:!text-[#121211]"
                   }`}
-              >
-                <span className={isActive ? "text-[#FF9161]" : "text-[#F2541B]"}>
-                  {pillarIcon(pillar.id)}
-                </span>
-                <span>{pillar.tabLabel}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Active Pillar Editorial Split Card */}
-        <div className="mt-5 overflow-hidden rounded-3xl border border-[#E8E5DF] bg-white shadow-[0_20px_48px_-24px_rgba(18,16,14,0.18)]">
-          <div className="grid grid-cols-1 lg:grid-cols-12">
-            {/* Visual Side */}
-            <div className="relative min-h-[280px] overflow-hidden bg-[#121110] lg:col-span-6 lg:min-h-[420px]">
-              <img
-                src={activePillar.image}
-                alt={activePillar.title}
-                className="h-full w-full object-cover object-center transition-transform duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-              <div className="absolute right-5 bottom-5 left-5 flex flex-wrap items-end justify-between gap-3">
-                <div className="rounded-2xl border border-white/20 bg-black/60 px-4 py-3 text-white backdrop-blur-md">
-                  <p className="text-2xl leading-none font-extrabold text-[#FF9161]">
-                    {activePillar.kpiValue}
-                  </p>
-                  <p className="mt-1 text-[11px] font-semibold text-white/80">
-                    {activePillar.kpiLabel}
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md">
-                  <Clock className="size-3.5 text-[#FF9161]" aria-hidden="true" />
-                  {activePillar.turnaround}
-                </span>
-              </div>
-            </div>
-
-            {/* Content Side */}
-            <div className="flex flex-col justify-center p-6 sm:p-8 lg:col-span-6 lg:p-10">
-              <p className="font-mono text-[10.5px] font-bold tracking-[0.18em] text-[#F2541B] uppercase">
-                {activePillar.eyebrow}
-              </p>
-              <h3 className="mt-2.5 text-2xl leading-tight font-extrabold tracking-[-0.025em] text-[#121211] sm:text-[1.9rem]">
-                {activePillar.title}
-              </h3>
-              <p className="mt-3 text-[14px] leading-relaxed text-[#524F49]">
-                {activePillar.description}
-              </p>
-
-              <ul className="mt-6 space-y-2.5">
-                {activePillar.deliverables.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-2.5 text-[13.5px] text-[#121211]"
-                  >
-                    <Check
-                      className="mt-0.5 size-4 shrink-0 text-[#F2541B]"
-                      strokeWidth={2.7}
-                      aria-hidden="true"
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-5 flex flex-wrap gap-2">
-                {activePillar.formats.map((f) => (
-                  <span
-                    key={f}
-                    className="rounded-full border border-[#E8E5DF] bg-[#FAF9F7] px-3 py-1 text-[11px] font-semibold text-[#524F49]"
-                  >
-                    {f}
-                  </span>
-                ))}
-              </div>
-
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => openQuote(`Automotive — ${activePillar.tabLabel}`)}
-                  className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#F2541B] px-6 text-xs font-bold text-white transition-colors hover:bg-[#D84310]"
                 >
-                  <span>{activePillar.ctaLabel}</span>
-                  <ArrowUpRight className="size-4" aria-hidden="true" />
-                </button>
-                {activePillar.id === "content" && (
-                  <a
-                    href="#auto-reels"
-                    className="inline-flex h-11 items-center gap-1.5 rounded-full border border-[#E8E5DF] bg-[#FAF9F7] px-5 text-xs font-bold !text-[#121211] transition-colors hover:border-[#F2541B]"
-                  >
-                    <Play className="size-3.5 fill-current text-[#F2541B]" aria-hidden="true" />
-                    <span>Watch Real Cuts</span>
-                  </a>
-                )}
-                {activePillar.showDashboardLink && (
-                  <Link
-                    href="/media-network/dashboard"
-                    className="inline-flex h-11 items-center gap-1.5 rounded-full border border-[#E8E5DF] bg-[#FAF9F7] px-5 text-xs font-bold !text-[#121211] transition-colors hover:border-[#F2541B]"
-                  >
-                    <BarChart3 className="size-3.5 text-[#F2541B]" />
-                    <span>Open Lead Funnel</span>
-                  </Link>
-                )}
-              </div>
-            </div>
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
+
+          <div className="hidden shrink-0 items-center gap-2 sm:flex">
+            <a
+              href={directWaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#E8E5DF] bg-white px-3.5 text-[11.5px] font-semibold !text-[#121211] transition-colors hover:border-[#16A34A]/60"
+            >
+              <WhatsAppIcon className="size-3.5 text-[#16A34A]" />
+              <span>WhatsApp</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => openQuote("Automotive Quick Booking")}
+              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full bg-[#F2541B] px-3.5 text-[11.5px] font-bold text-white transition-colors hover:bg-[#D84310]"
+            >
+              <span>Book Shoot</span>
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </button>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* ─── 2.25 AUTOMOTIVE FILMS & AGENCY CUTS ─── */}
+      {/* ─── 2. REAL AGENCY CUTS (REELS SHOWCASE) ─── */}
       <section
         id="auto-reels"
-        className="scroll-mt-24 border-y border-white/10 bg-[#0A0A0D] py-16 text-white sm:py-20"
+        className="scroll-mt-36 bg-[#0A0A0D] py-16 text-white sm:py-22"
       >
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="flex items-center gap-2.5 font-mono text-[11px] font-bold tracking-[0.18em] text-[#FF9161] uppercase">
-                <Film className="size-3.5" aria-hidden="true" />
-                Agency Cuts · Real Production Reels
+              <p className="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#FF9161] uppercase">
+                Agency Cuts · 9:16 Reels
               </p>
-              <h2 className="mt-2.5 text-[1.95rem] leading-[1.08] font-extrabold tracking-[-0.03em] text-white sm:text-[2.35rem]">
-                Automotive Films &amp;{" "}
-                <span className="text-[#F2541B]">Showroom Reels</span>
+              <h2 className="mt-2 text-[1.95rem] leading-[1.08] font-extrabold tracking-[-0.03em] text-white sm:text-[2.4rem]">
+                Recent Showroom Films
               </h2>
-              <p className="mt-2.5 max-w-[580px] text-[14.5px] leading-relaxed text-white/70">
-                Real 9:16 vertical cuts produced by CreativeX Media Network for
-                luxury dealerships and showrooms — tap any reel to preview inline
-                or expand for full cinema playback with sound.
+              <p className="mt-2 max-w-[460px] text-[14px] text-white/60">
+                Tap any reel to preview inline, or open fullscreen with sound.
               </p>
             </div>
 
             <button
               type="button"
               onClick={() => openQuote("Automotive Video Production Shoot")}
-              className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F2541B] px-6 text-xs font-bold text-white shadow-[0_12px_28px_-12px_rgba(242,84,27,0.85)] transition-colors hover:bg-[#D84310]"
+              className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 self-start rounded-full border border-white/25 bg-white/[0.04] px-5 text-xs font-semibold text-white transition-colors hover:border-[#F2541B] hover:bg-[#F2541B] sm:self-auto"
             >
-              <span>Book a Video Shoot</span>
-              <ArrowUpRight className="size-4" aria-hidden="true" />
+              <span>Book Similar Shoot</span>
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-9 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {AUTO_VIDEO_REELS.map((reel) => {
               const isPlaying = playingReelId === reel.id;
               const isMuted = mutedReelIds[reel.id] ?? true;
 
               return (
-                <article
-                  key={reel.id}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#121110] transition-all hover:-translate-y-1 hover:border-[#F2541B]/60 hover:shadow-[0_24px_48px_-22px_rgba(242,84,27,0.3)]"
-                >
-                  {/* 9:16 Portrait Video Stage */}
-                  <div className="relative aspect-[9/16] w-full overflow-hidden bg-black">
+                <article key={reel.id} className="group flex flex-col">
+                  <div className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#121110]">
                     <video
                       ref={(el) => {
                         reelVideoRefs.current[reel.id] = el;
@@ -934,36 +894,35 @@ export function AutomotiveIndustryClient() {
                       className="h-full w-full cursor-pointer object-cover"
                     />
 
-                    {/* Top Metadata Pills */}
-                    <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-                      <span className="rounded-full border border-white/15 bg-black/65 px-2.5 py-1 text-[10px] font-bold tracking-wide text-white backdrop-blur-sm">
-                        {reel.badge}
-                      </span>
-                      <span className="rounded-full bg-black/65 px-2.5 py-1 font-mono text-[10px] font-semibold text-white/90 backdrop-blur-sm">
-                        {reel.duration} · 9:16
-                      </span>
-                    </div>
+                    {/* Subtle Top-Right Duration */}
+                    <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-black/60 px-2.5 py-1 font-mono text-[10px] font-medium text-white/90 tabular-nums backdrop-blur-sm">
+                      {reel.duration}
+                    </span>
 
-                    {/* Center Play Trigger (hidden while playing) */}
+                    {/* Centered Glass Play Trigger (paused state) */}
                     {!isPlaying && (
                       <button
                         type="button"
                         onClick={() => toggleInlineReel(reel.id)}
                         aria-label={`Play ${reel.title} reel`}
-                        className="absolute top-1/2 left-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-[#F2541B]/90 text-white shadow-[0_12px_32px_rgba(242,84,27,0.65)] backdrop-blur-sm transition-transform group-hover:scale-105 hover:bg-[#F2541B]"
+                        className="absolute top-1/2 left-1/2 flex size-13 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/45 text-white backdrop-blur-md transition-all group-hover:scale-105 group-hover:border-[#F2541B] group-hover:bg-[#F2541B]"
                       >
-                        <Play className="ml-0.5 size-6 fill-current" aria-hidden="true" />
+                        <Play className="ml-0.5 size-5 fill-current" aria-hidden="true" />
                       </button>
                     )}
 
-                    {/* Custom Bottom Playback Controls */}
-                    <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
+                    {/* Minimal Bottom Controls (always reachable when playing, revealed on hover otherwise) */}
+                    <div
+                      className={`absolute right-3 bottom-3 left-3 flex items-center justify-between gap-2 transition-opacity duration-200 ${
+                        isPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-within:opacity-100"
+                      }`}
+                    >
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => toggleInlineReel(reel.id)}
                           aria-label={isPlaying ? `Pause ${reel.title}` : `Play ${reel.title}`}
-                          className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/70 text-white backdrop-blur-sm transition-colors hover:border-[#F2541B] hover:bg-[#F2541B]"
+                          className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-sm transition-colors hover:bg-[#F2541B]"
                         >
                           {isPlaying ? (
                             <Pause className="size-3.5 fill-current" aria-hidden="true" />
@@ -975,7 +934,7 @@ export function AutomotiveIndustryClient() {
                           type="button"
                           onClick={() => toggleMuteReel(reel.id)}
                           aria-label={isMuted ? `Unmute ${reel.title}` : `Mute ${reel.title}`}
-                          className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/70 text-white backdrop-blur-sm transition-colors hover:border-[#F2541B]"
+                          className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-sm transition-colors hover:bg-[#F2541B]"
                         >
                           {isMuted ? (
                             <VolumeX className="size-3.5 text-white/80" aria-hidden="true" />
@@ -988,45 +947,30 @@ export function AutomotiveIndustryClient() {
                       <button
                         type="button"
                         onClick={() => openReelLightbox(reel)}
-                        aria-label={`Expand ${reel.title} reel with sound`}
-                        className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-white/20 bg-black/70 px-2.5 text-[10.5px] font-bold text-white backdrop-blur-sm transition-colors hover:border-[#F2541B] hover:bg-[#F2541B]"
+                        aria-label={`Expand ${reel.title} fullscreen with sound`}
+                        className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-sm transition-colors hover:bg-[#F2541B]"
                       >
-                        <Maximize2 className="size-3" aria-hidden="true" />
-                        <span>Expand</span>
+                        <Maximize2 className="size-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
 
-                  {/* Card Footer */}
-                  <div className="flex flex-1 flex-col p-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-[16px] font-extrabold text-white">
+                  <div className="mt-3.5 flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="text-[15.5px] font-bold text-white">
                         {reel.title}
                       </h3>
-                      <span className="font-mono text-[10px] font-semibold text-[#FF9161]">
-                        {reel.format.replace(" Vertical Reel", "")}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-[12px] leading-relaxed text-white/65">
-                      {reel.subtitle}
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {reel.highlights.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-semibold text-white/75"
-                        >
-                          {tag}
-                        </span>
-                      ))}
+                      <p className="mt-0.5 line-clamp-2 text-[12px] leading-relaxed text-white/55">
+                        {reel.subtitle}
+                      </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => openReelLightbox(reel)}
-                      className="mt-4 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] text-[11px] font-bold text-white transition-colors hover:border-[#F2541B] hover:bg-[#F2541B]"
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 pt-0.5 text-[11px] font-semibold text-[#FF9161] transition-opacity hover:opacity-80"
                     >
-                      <Volume2 className="size-3.5" aria-hidden="true" />
-                      <span>Watch with Sound</span>
+                      <span>Fullscreen</span>
+                      <ArrowUpRight className="size-3" aria-hidden="true" />
                     </button>
                   </div>
                 </article>
@@ -1036,72 +980,212 @@ export function AutomotiveIndustryClient() {
         </div>
       </section>
 
-      {/* ─── 2.5 VERIFIED AUTOMOTIVE GROWTH PROOF ─── */}
+      {/* ─── 3. MINIMALIST 4-PILLAR SERVICES ─── */}
       <section
-        id="verified-proof"
-        className="scroll-mt-24 border-y border-[#E8E5DF] bg-white py-16 sm:py-20"
+        id="auto-pillars"
+        className="mx-auto max-w-[1280px] scroll-mt-36 px-4 py-16 sm:px-6 sm:py-22 lg:px-8"
       >
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="flex flex-wrap items-center gap-3">
-                <p className="flex items-center gap-2.5 font-mono text-[11px] font-bold tracking-[0.18em] text-[#524F49] uppercase">
-                  <span className="h-[2px] w-7 bg-[#F2541B]" aria-hidden="true" />
-                  Verified Target Audience Results
-                </p>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-[10px] font-bold tracking-[0.1em] text-emerald-700 uppercase">
-                  <ShieldCheck className="size-3.5" aria-hidden="true" />
-                  Meta Business Suite Verified
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#F2541B] uppercase">
+              4-Pillar System
+            </p>
+            <h2 className="mt-2 text-[1.95rem] leading-[1.08] font-extrabold tracking-[-0.03em] text-[#121211] sm:text-[2.35rem]">
+              Built to Move Vehicles Faster
+            </h2>
+          </div>
+          <p className="max-w-[380px] text-[13.5px] text-[#524F49]">
+            Select a discipline to explore deliverables, turnaround, and
+            benchmark results.
+          </p>
+        </div>
+
+        {/* Underline Tab Strip */}
+        <div
+          role="tablist"
+          aria-label="Automotive marketing disciplines"
+          className="cx-media-no-scrollbar mt-8 flex gap-6 overflow-x-auto border-b border-[#E8E5DF]"
+        >
+          {AUTO_PILLARS.map((pillar) => {
+            const isActive = pillar.id === activePillarId;
+            return (
+              <button
+                key={pillar.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActivePillarId(pillar.id)}
+                className={`relative inline-flex shrink-0 cursor-pointer items-center gap-2 pb-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors ${
+                  isActive
+                    ? "text-[#121211]"
+                    : "text-[#7B766E] hover:text-[#121211]"
+                }`}
+              >
+                <span className={isActive ? "text-[#F2541B]" : "text-[#A8A29E]"}>
+                  {pillarIcon(pillar.id)}
+                </span>
+                <span>{pillar.tabLabel}</span>
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#F2541B]"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Calm Split Card */}
+        <div className="mt-7 overflow-hidden rounded-3xl border border-[#E8E5DF] bg-white">
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            <div className="relative min-h-[260px] overflow-hidden bg-[#121110] lg:col-span-6 lg:min-h-[410px]">
+              <img
+                src={activePillar.image}
+                alt={activePillar.title}
+                className="h-full w-full object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+              <div className="absolute right-5 bottom-5 left-5 flex flex-wrap items-end justify-between gap-3">
+                <div className="rounded-2xl bg-black/55 px-4 py-2.5 text-white backdrop-blur-md">
+                  <p className="text-2xl leading-none font-extrabold text-[#FF9161] tabular-nums">
+                    {activePillar.kpiValue}
+                  </p>
+                  <p className="mt-1 text-[11px] text-white/80">
+                    {activePillar.kpiLabel}
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-[11px] font-medium text-white/90 backdrop-blur-md">
+                  <Clock className="size-3.5 text-[#FF9161]" aria-hidden="true" />
+                  {activePillar.turnaround}
                 </span>
               </div>
+            </div>
 
-              <h2 className="mt-2.5 text-[1.95rem] leading-[1.08] font-extrabold tracking-[-0.03em] text-[#121211] sm:text-[2.35rem]">
-                Verified Automotive Growth in{" "}
-                <span className="text-[#F2541B]">Target Audiences</span>
+            <div className="flex flex-col justify-center p-6 sm:p-9 lg:col-span-6 lg:p-11">
+              <p className="font-mono text-[10.5px] font-semibold tracking-[0.18em] text-[#F2541B] uppercase">
+                {activePillar.eyebrow}
+              </p>
+              <h3 className="mt-2.5 text-[1.6rem] leading-tight font-extrabold tracking-[-0.025em] text-[#121211] sm:text-[1.85rem]">
+                {activePillar.title}
+              </h3>
+              <p className="mt-3 text-[14px] leading-relaxed text-[#524F49]">
+                {activePillar.description}
+              </p>
+
+              <ul className="mt-6 space-y-2.5">
+                {activePillar.deliverables.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-[13.5px] text-[#121211]"
+                  >
+                    <Check
+                      className="mt-0.5 size-4 shrink-0 text-[#F2541B]"
+                      strokeWidth={2.5}
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <p className="mt-6 border-t border-[#ECEAE4] pt-4 font-mono text-[11px] text-[#7B766E]">
+                {activePillar.formats.join("  ·  ")}
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => openQuote(`Automotive — ${activePillar.tabLabel}`)}
+                  className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#121211] px-6 text-xs font-bold text-white transition-colors hover:bg-[#F2541B]"
+                >
+                  <span>{activePillar.ctaLabel}</span>
+                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                </button>
+                {activePillar.id === "content" && (
+                  <a
+                    href="#auto-reels"
+                    className="inline-flex h-11 items-center gap-1.5 rounded-full border border-[#E8E5DF] px-5 text-xs font-semibold !text-[#121211] transition-colors hover:border-[#F2541B]"
+                  >
+                    <Play className="size-3.5 fill-current text-[#F2541B]" aria-hidden="true" />
+                    <span>Watch Real Cuts</span>
+                  </a>
+                )}
+                {activePillar.showDashboardLink && (
+                  <Link
+                    href="/media-network/dashboard"
+                    className="inline-flex h-11 items-center gap-1.5 rounded-full border border-[#E8E5DF] px-5 text-xs font-semibold !text-[#121211] transition-colors hover:border-[#F2541B]"
+                  >
+                    <BarChart3 className="size-3.5 text-[#F2541B]" aria-hidden="true" />
+                    <span>Open Lead Funnel</span>
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── 4. VERIFIED AUTOMOTIVE GROWTH PROOF ─── */}
+      <section
+        id="verified-proof"
+        className="scroll-mt-36 border-y border-[#E8E5DF] bg-white py-16 sm:py-22"
+      >
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <p className="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#524F49] uppercase">
+                  Verified Results
+                </p>
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 uppercase">
+                  <ShieldCheck className="size-3" aria-hidden="true" />
+                  Meta Verified
+                </span>
+              </div>
+              <h2 className="mt-2 text-[1.95rem] leading-[1.08] font-extrabold tracking-[-0.03em] text-[#121211] sm:text-[2.35rem]">
+                Real Client Numbers, Unedited
               </h2>
-              <p className="mt-2.5 max-w-[600px] text-[14.5px] leading-relaxed text-[#524F49]">
-                Unedited screenshots captured directly from an active Sri Lankan
-                automotive client&apos;s Meta Business Suite &amp; Instagram
-                Insights (identity anonymized for client confidentiality).
+              <p className="mt-2 max-w-[540px] text-[14px] text-[#524F49]">
+                Captured directly from an active Sri Lankan automotive
+                client&apos;s Meta Business Suite &amp; Instagram Insights
+                (identity anonymized).
               </p>
             </div>
 
             <button
               type="button"
               onClick={() => openQuote("Automotive — Replicate Verified Results")}
-              className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#121211] px-6 text-xs font-bold text-white transition-colors hover:bg-[#F2541B]"
+              className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-full border border-[#121211] px-5 text-xs font-bold text-[#121211] transition-colors hover:bg-[#121211] hover:text-white lg:self-auto"
             >
               <span>Replicate These Results</span>
-              <ArrowUpRight className="size-4" aria-hidden="true" />
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </button>
           </div>
 
-          {/* 4 Verified KPI Strip */}
-          <div className="mt-8 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+          {/* Unified Minimalist 4-Column Metric Strip */}
+          <div className="mt-8 grid grid-cols-2 divide-y divide-[#E8E5DF] overflow-hidden rounded-2xl border border-[#E8E5DF] bg-[#FAF9F7] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
             {VERIFIED_AUTO_PROOF_KPIS.map((kpi) => (
-              <div
-                key={kpi.label}
-                className="rounded-2xl border border-[#E8E5DF] bg-[#FAF9F7] p-4 sm:p-5"
-              >
-                <p className="text-[1.6rem] leading-none font-extrabold tracking-[-0.025em] text-[#F2541B] sm:text-[1.85rem]">
+              <div key={kpi.label} className="p-5 sm:p-6">
+                <p className="text-[1.6rem] leading-none font-extrabold tracking-[-0.025em] text-[#F2541B] tabular-nums sm:text-[1.85rem]">
                   {kpi.value}
                 </p>
-                <p className="mt-2 text-[13px] font-bold text-[#121211]">
+                <p className="mt-2 text-[12.5px] font-bold text-[#121211]">
                   {kpi.label}
                 </p>
-                <p className="mt-0.5 text-[11.5px] text-[#7B766E]">{kpi.sub}</p>
+                <p className="mt-0.5 text-[11px] text-[#7B766E]">{kpi.sub}</p>
               </div>
             ))}
           </div>
 
-          {/* Featured Real Campaign Creative Banner */}
-          <div className="mt-8 overflow-hidden rounded-3xl border border-[#2A2826] bg-[#121110] text-white shadow-[0_24px_52px_-24px_rgba(18,16,14,0.48)]">
+          {/* Streamlined Featured Campaign Banner */}
+          <div className="mt-7 overflow-hidden rounded-3xl bg-[#121110] text-white">
             <div className="grid grid-cols-1 lg:grid-cols-12">
               <button
                 type="button"
                 onClick={() => setActiveProof(FEATURED_CAMPAIGN_CREATIVE)}
                 aria-label="Inspect full BMW 7-Series Colombo campaign creative"
-                className="group relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-black lg:col-span-5 lg:aspect-auto lg:min-h-[310px]"
+                className="group relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-black lg:col-span-5 lg:aspect-auto lg:min-h-[280px]"
               >
                 <img
                   src={FEATURED_CAMPAIGN_CREATIVE.image}
@@ -1109,72 +1193,54 @@ export function AutomotiveIndustryClient() {
                   loading="lazy"
                   className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/65 px-3 py-1 text-[10.5px] font-bold text-white backdrop-blur-sm">
+                <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1 text-[10.5px] font-semibold text-white backdrop-blur-sm">
                   <ZoomIn className="size-3.5 text-[#FF9161]" aria-hidden="true" />
-                  <span>Colombo Location Shoot · Actual Ad Creative</span>
+                  <span>Inspect Creative</span>
                 </span>
               </button>
 
-              <div className="flex flex-col justify-center p-6 sm:p-8 lg:col-span-7">
-                <p className="font-mono text-[10.5px] font-bold tracking-[0.18em] text-[#FF9161] uppercase">
-                  Real Campaign Creative · Colombo
+              <div className="flex flex-col justify-center p-6 sm:p-9 lg:col-span-7">
+                <p className="font-mono text-[10.5px] font-semibold tracking-[0.18em] text-[#FF9161] uppercase">
+                  Colombo Campaign Creative
                 </p>
-                <h3 className="mt-2 text-2xl leading-tight font-extrabold tracking-[-0.025em] text-white sm:text-[1.75rem]">
+                <h3 className="mt-2 text-[1.45rem] leading-tight font-extrabold tracking-[-0.025em] text-white sm:text-[1.7rem]">
                   {FEATURED_CAMPAIGN_CREATIVE.title}
                 </h3>
-                <p className="mt-2.5 max-w-[540px] text-[13.5px] leading-relaxed text-white/75">
+                <p className="mt-2 max-w-[500px] text-[13.5px] leading-relaxed text-white/70">
                   {FEATURED_CAMPAIGN_CREATIVE.summary}
                 </p>
 
-                <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="mt-6 grid grid-cols-2 gap-4 border-t border-white/10 pt-5 sm:grid-cols-4">
                   {[
-                    ["8.2K", "Targeted Reach"],
-                    ["39", "WhatsApp Chats"],
-                    ["$0.43", "Avg. Cost / Chat"],
-                    ["$16.81", "Total Spend"],
+                    ["8.2K", "Targeted reach"],
+                    ["39", "WhatsApp chats"],
+                    ["$0.43", "Avg. cost / chat"],
+                    ["$16.81", "Total spend"],
                   ].map(([val, lbl]) => (
-                    <div
-                      key={lbl}
-                      className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5"
-                    >
-                      <p className="font-mono text-lg font-extrabold text-[#FF9161]">
+                    <div key={lbl}>
+                      <p className="font-mono text-lg font-extrabold text-[#FF9161] tabular-nums">
                         {val}
                       </p>
-                      <p className="text-[10.5px] text-white/65">{lbl}</p>
+                      <p className="text-[11px] text-white/55">{lbl}</p>
                     </div>
                   ))}
-                </div>
-
-                <div className="mt-5 flex flex-wrap items-center gap-2">
-                  {["Location Shoot", "Color Graded", "Meta Lead Ad", "WhatsApp Funnel"].map(
-                    (tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-[11px] font-semibold text-white/85"
-                      >
-                        {tag}
-                      </span>
-                    )
-                  )}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* 3 Mobile-Framed Screenshot Cards */}
+          {/* Airy 3-Card Screenshot Strip */}
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
             {VERIFIED_AUTO_PROOFS.map((proof) => (
               <article
                 key={proof.id}
-                className="group flex flex-col overflow-hidden rounded-3xl border border-[#E8E5DF] bg-[#FAF9F7] p-5 transition-all hover:-translate-y-1 hover:border-[#F2541B]/55 hover:bg-white hover:shadow-[0_20px_42px_-22px_rgba(18,16,14,0.2)]"
+                className="group flex flex-col rounded-2xl border border-[#E8E5DF] bg-[#FAF9F7] p-5 transition-colors hover:border-[#F2541B]/50 hover:bg-white"
               >
-                {/* Phone Bezel Frame */}
                 <button
                   type="button"
                   onClick={() => setActiveProof(proof)}
                   aria-label={`Inspect full screenshot: ${proof.title}`}
-                  className="relative mx-auto flex h-[340px] w-full max-w-[260px] cursor-pointer items-center justify-center overflow-hidden rounded-[24px] border-[6px] border-[#1A1918] bg-white shadow-[0_16px_34px_-18px_rgba(18,16,14,0.45)]"
+                  className="relative mx-auto flex h-[310px] w-full max-w-[240px] cursor-pointer items-center justify-center overflow-hidden rounded-[22px] border-[5px] border-[#1A1918] bg-white shadow-[0_14px_28px_-18px_rgba(18,16,14,0.35)]"
                 >
                   <img
                     src={proof.image}
@@ -1182,48 +1248,26 @@ export function AutomotiveIndustryClient() {
                     loading="lazy"
                     className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
                   />
-                  <div className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/65 via-transparent to-transparent pb-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/80 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-sm">
-                      <ZoomIn className="size-3.5 text-[#FF9161]" aria-hidden="true" />
-                      <span>Inspect Full Proof</span>
-                    </span>
-                  </div>
                 </button>
 
                 <div className="mt-5 flex flex-1 flex-col">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-[#FFF3ED] px-2.5 py-1 text-[10.5px] font-bold text-[#F2541B]">
-                      {proof.tag}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setActiveProof(proof)}
-                      className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-bold text-[#524F49] hover:text-[#F2541B]"
-                    >
-                      <ZoomIn className="size-3.5" aria-hidden="true" />
-                      <span>Zoom</span>
-                    </button>
-                  </div>
-
-                  <h3 className="mt-3 text-[16.5px] leading-snug font-extrabold text-[#121211]">
+                  <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#F2541B] uppercase">
+                    {proof.tag}
+                  </span>
+                  <h3 className="mt-1.5 text-[15.5px] leading-snug font-bold text-[#121211]">
                     {proof.title}
                   </h3>
-                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#524F49]">
+                  <p className="mt-1 text-[12.5px] leading-relaxed text-[#524F49]">
                     {proof.summary}
                   </p>
-
-                  <ul className="mt-4 space-y-1.5 border-t border-[#ECEAE4] pt-3.5 text-[12px] text-[#121211]">
-                    {proof.highlights.map((h) => (
-                      <li key={h} className="flex items-start gap-2">
-                        <Check
-                          className="mt-0.5 size-3.5 shrink-0 text-[#F2541B]"
-                          strokeWidth={2.7}
-                          aria-hidden="true"
-                        />
-                        <span>{h}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <button
+                    type="button"
+                    onClick={() => setActiveProof(proof)}
+                    className="mt-auto inline-flex cursor-pointer items-center gap-1 pt-4 text-xs font-bold text-[#121211] transition-colors hover:text-[#F2541B]"
+                  >
+                    <span>Inspect Screenshot</span>
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </button>
                 </div>
               </article>
             ))}
@@ -1231,41 +1275,42 @@ export function AutomotiveIndustryClient() {
         </div>
       </section>
 
-      {/* ─── 3. INTERACTIVE PERFORMANCE STATS & ROI ESTIMATOR ─── */}
+      {/* ─── 5. BENCHMARKS & INTERACTIVE ROI ESTIMATOR ─── */}
       <section
         id="auto-stats"
-        className="mx-auto max-w-[1280px] scroll-mt-24 px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8"
+        className="mx-auto max-w-[1280px] scroll-mt-36 px-4 py-16 sm:px-6 sm:py-22 lg:px-8"
       >
-        <div className="overflow-hidden rounded-3xl border border-[#2A2826] bg-[#121110] p-6 text-white shadow-[0_28px_60px_-24px_rgba(18,16,14,0.5)] sm:p-8 lg:p-10">
+        <div className="overflow-hidden rounded-3xl bg-[#101012] p-6 text-white sm:p-9 lg:p-11">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
             <div>
-              <p className="flex items-center gap-2 font-mono text-[10.5px] font-bold tracking-[0.18em] text-[#FF9161] uppercase">
-                <Gauge className="size-3.5" aria-hidden="true" />
-                Performance Benchmarks &amp; Estimator
+              <p className="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#FF9161] uppercase">
+                Benchmarks &amp; Estimator
               </p>
               <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.025em] text-white sm:text-3xl">
-                Data-Backed Growth You Can Forecast
+                Forecast Your Monthly Pipeline
               </h2>
             </div>
 
-            <div className="inline-flex rounded-full border border-white/15 bg-white/[0.04] p-1 text-xs font-bold">
+            <div className="inline-flex rounded-full border border-white/12 bg-white/[0.04] p-1 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setChartView("growth")}
-                className={`cursor-pointer rounded-full px-4 py-1.5 transition-colors ${chartView === "growth"
-                  ? "bg-[#F2541B] text-white"
-                  : "text-white/65 hover:text-white"
-                  }`}
+                className={`cursor-pointer rounded-full px-4 py-1.5 transition-colors ${
+                  chartView === "growth"
+                    ? "bg-[#F2541B] text-white"
+                    : "text-white/60 hover:text-white"
+                }`}
               >
                 6-Month Growth
               </button>
               <button
                 type="button"
                 onClick={() => setChartView("channels")}
-                className={`cursor-pointer rounded-full px-4 py-1.5 transition-colors ${chartView === "channels"
-                  ? "bg-[#F2541B] text-white"
-                  : "text-white/65 hover:text-white"
-                  }`}
+                className={`cursor-pointer rounded-full px-4 py-1.5 transition-colors ${
+                  chartView === "channels"
+                    ? "bg-[#F2541B] text-white"
+                    : "text-white/60 hover:text-white"
+                }`}
               >
                 By Channel
               </button>
@@ -1273,51 +1318,54 @@ export function AutomotiveIndustryClient() {
           </div>
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            {/* Left: Live Recharts Visualization */}
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 lg:col-span-7">
-              <div className="flex items-center justify-between gap-2">
+            {/* Left: Chart */}
+            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 lg:col-span-7">
+              <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-extrabold text-white">
+                  <h3 className="text-sm font-bold text-white">
                     {chartView === "growth"
                       ? "Qualified Leads vs Showroom Visits"
-                      : "Leads & ROAS by Acquisition Channel"}
+                      : "Leads by Acquisition Channel"}
                   </h3>
-                  <p className="text-xs text-white/55">
+                  <p className="mt-0.5 text-xs text-white/50">
                     {chartView === "growth"
                       ? "Representative Sri Lankan dealership scaling curve (illustrative)"
-                      : "Benchmark performance across Meta, Google, YouTube & Creators"}
+                      : "Benchmark monthly performance across Meta, Google, YouTube & Creators"}
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 font-mono text-[10.5px] font-bold text-emerald-300">
-                  <TrendingUp className="size-3" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 font-mono text-[10.5px] font-semibold text-emerald-300">
+                  <TrendingUp className="size-3" aria-hidden="true" />
                   +458% in 6 mo
                 </span>
               </div>
 
-              <div className="mt-5 h-[270px] w-full">
+              <div className="mt-5 h-[280px] w-full">
                 {isClient ? (
                   chartView === "growth" ? (
                     <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={LEAD_GROWTH_SERIES} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
+                      <AreaChart
+                        data={LEAD_GROWTH_SERIES}
+                        margin={{ top: 10, right: 12, left: 0, bottom: 0 }}
+                      >
                         <defs>
                           <linearGradient id="autoLeadsGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#F2541B" stopOpacity={0.5} />
+                            <stop offset="5%" stopColor="#F2541B" stopOpacity={0.45} />
                             <stop offset="95%" stopColor="#F2541B" stopOpacity={0} />
                           </linearGradient>
                           <linearGradient id="autoVisitsGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#22C55E" stopOpacity={0.35} />
+                            <stop offset="5%" stopColor="#22C55E" stopOpacity={0.3} />
                             <stop offset="95%" stopColor="#22C55E" stopOpacity={0} />
                           </linearGradient>
                         </defs>
                         <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
                         <XAxis
                           dataKey="month"
-                          tick={{ fill: "rgba(255,255,255,0.55)", fontSize: 11 }}
+                          tick={{ fill: "rgba(255,255,255,0.5)", fontSize: 11 }}
                           axisLine={false}
                           tickLine={false}
                         />
                         <YAxis
-                          tick={{ fill: "rgba(255,255,255,0.55)", fontSize: 11 }}
+                          tick={{ fill: "rgba(255,255,255,0.5)", fontSize: 11 }}
                           axisLine={false}
                           tickLine={false}
                           width={38}
@@ -1325,7 +1373,7 @@ export function AutomotiveIndustryClient() {
                         <Tooltip
                           contentStyle={{
                             backgroundColor: "#1A1A20",
-                            border: "1px solid rgba(255,255,255,0.15)",
+                            border: "1px solid rgba(255,255,255,0.12)",
                             borderRadius: "12px",
                             fontSize: "12px",
                             color: "#fff",
@@ -1337,7 +1385,7 @@ export function AutomotiveIndustryClient() {
                           dataKey="leads"
                           name="Qualified Leads"
                           stroke="#F2541B"
-                          strokeWidth={2.75}
+                          strokeWidth={2.5}
                           fill="url(#autoLeadsGrad)"
                         />
                         <Area
@@ -1345,23 +1393,26 @@ export function AutomotiveIndustryClient() {
                           dataKey="visits"
                           name="Showroom Visits"
                           stroke="#22C55E"
-                          strokeWidth={2.5}
+                          strokeWidth={2.25}
                           fill="url(#autoVisitsGrad)"
                         />
                       </AreaChart>
                     </ResponsiveContainer>
                   ) : (
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={CHANNEL_STATS_SERIES} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
+                      <BarChart
+                        data={CHANNEL_STATS_SERIES}
+                        margin={{ top: 10, right: 12, left: 0, bottom: 0 }}
+                      >
                         <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
                         <XAxis
                           dataKey="channel"
-                          tick={{ fill: "rgba(255,255,255,0.6)", fontSize: 11 }}
+                          tick={{ fill: "rgba(255,255,255,0.55)", fontSize: 11 }}
                           axisLine={false}
                           tickLine={false}
                         />
                         <YAxis
-                          tick={{ fill: "rgba(255,255,255,0.55)", fontSize: 11 }}
+                          tick={{ fill: "rgba(255,255,255,0.5)", fontSize: 11 }}
                           axisLine={false}
                           tickLine={false}
                           width={38}
@@ -1369,59 +1420,73 @@ export function AutomotiveIndustryClient() {
                         <Tooltip
                           contentStyle={{
                             backgroundColor: "#1A1A20",
-                            border: "1px solid rgba(255,255,255,0.15)",
+                            border: "1px solid rgba(255,255,255,0.12)",
                             borderRadius: "12px",
                             fontSize: "12px",
                             color: "#fff",
                           }}
                         />
                         <Legend wrapperStyle={{ fontSize: "11px" }} />
-                        <Bar dataKey="leads" name="Leads / Month" fill="#F2541B" radius={[8, 8, 0, 0]} />
+                        <Bar
+                          dataKey="leads"
+                          name="Leads / Month"
+                          fill="#F2541B"
+                          radius={[8, 8, 0, 0]}
+                        />
                       </BarChart>
                     </ResponsiveContainer>
                   )
                 ) : (
-                  <div className="flex h-full items-center justify-center rounded-xl bg-white/[0.03] text-xs text-white/40">
+                  <div className="flex h-full items-center justify-center rounded-xl bg-white/[0.02] text-xs text-white/40">
                     Loading automotive benchmarks...
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Right: Interactive ROI Estimator */}
-            <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.04] p-5 lg:col-span-5">
+            {/* Right: Tactile ROI Estimator */}
+            <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.03] p-5 lg:col-span-5">
               <div>
-                <h3 className="text-base font-extrabold text-white">
-                  Dealership &amp; Studio ROI Estimator
+                <h3 className="text-base font-bold text-white">
+                  ROI Estimator
                 </h3>
-                <p className="mt-1 text-xs text-white/55">
-                  Adjust your segment and monthly ad budget to preview expected
-                  funnel volume.
+
+                {/* 1-Click Segment Pills */}
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  {AUTO_SEGMENTS.map((seg) => {
+                    const selected = seg.key === segmentKey;
+                    return (
+                      <button
+                        key={seg.key}
+                        type="button"
+                        onClick={() => setSegmentKey(seg.key)}
+                        className={`cursor-pointer rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                          selected
+                            ? "border-[#F2541B] bg-[#F2541B]/15 text-white"
+                            : "border-white/10 bg-white/[0.02] text-white/60 hover:border-white/25 hover:text-white"
+                        }`}
+                      >
+                        {seg.shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <p className="mt-3 text-[11.5px] leading-relaxed text-white/55">
+                  <span className="font-semibold text-white/80">Winning hook:</span>{" "}
+                  {activeSegment.topHook} ·{" "}
+                  <span className="font-semibold text-[#FF9161]">
+                    {activeSegment.outcome}
+                  </span>
                 </p>
 
-                <label className="mt-4 block text-[11px] font-bold text-white/70 uppercase">
-                  Business Segment
-                </label>
-                <select
-                  value={segmentKey}
-                  onChange={(e) =>
-                    setSegmentKey(e.target.value as (typeof AUTO_SEGMENTS)[number]["key"])
-                  }
-                  className="mt-1.5 h-10 w-full rounded-xl border border-white/15 bg-[#1B1A1E] px-3 text-xs font-semibold text-white focus:border-[#F2541B] focus:outline-none"
-                >
-                  {AUTO_SEGMENTS.map((seg) => (
-                    <option key={seg.key} value={seg.key}>
-                      {seg.title}
-                    </option>
-                  ))}
-                </select>
-
+                {/* Monthly Spend Slider + Quick Presets */}
                 <div className="mt-5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-white/70 uppercase text-[11px]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold tracking-wider text-white/60 uppercase">
                       Monthly Ad Spend
                     </span>
-                    <span className="font-mono text-sm font-extrabold text-[#FF9161]">
+                    <span className="font-mono text-sm font-bold text-[#FF9161] tabular-nums">
                       {formatLkr(budgetLkr)}
                     </span>
                   </div>
@@ -1435,35 +1500,49 @@ export function AutomotiveIndustryClient() {
                     aria-label="Monthly ad spend in LKR"
                     className="mt-2.5 w-full cursor-pointer accent-[#F2541B]"
                   />
-                  <div className="mt-1 flex justify-between font-mono text-[10px] text-white/40">
-                    <span>LKR 0</span>
-                    <span>LKR 1.5M</span>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {BUDGET_PRESETS.map((preset) => (
+                      <button
+                        key={preset.value}
+                        type="button"
+                        onClick={() => setBudgetLkr(preset.value)}
+                        className={`cursor-pointer rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold transition-colors ${
+                          budgetLkr === preset.value
+                            ? "bg-white text-[#121211]"
+                            : "bg-white/[0.06] text-white/60 hover:text-white"
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                {/* Live Output Tiles */}
-                <div className="mt-5 grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-white/10 bg-[#121110] p-3">
-                    <p className="text-[10.5px] text-white/55">Est. Monthly Reach</p>
-                    <p className="mt-1 font-mono text-lg font-extrabold text-white">
-                      {roiEstimate.estReach === 0 ? "0" : `${formatReachShort(roiEstimate.estReach)}+`}
+                {/* Output Tiles */}
+                <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/10 pt-5">
+                  <div>
+                    <p className="text-[11px] text-white/50">Est. monthly reach</p>
+                    <p className="mt-0.5 font-mono text-xl font-extrabold text-white tabular-nums">
+                      {roiEstimate.estReach === 0
+                        ? "0"
+                        : `${formatReachShort(roiEstimate.estReach)}+`}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-white/10 bg-[#121110] p-3">
-                    <p className="text-[10.5px] text-white/55">Qualified Leads</p>
-                    <p className="mt-1 font-mono text-lg font-extrabold text-[#FF9161]">
+                  <div>
+                    <p className="text-[11px] text-white/50">Qualified leads</p>
+                    <p className="mt-0.5 font-mono text-xl font-extrabold text-[#FF9161] tabular-nums">
                       {roiEstimate.estLeads}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-white/10 bg-[#121110] p-3">
-                    <p className="text-[10.5px] text-white/55">Est. Cost / Lead</p>
-                    <p className="mt-1 font-mono text-lg font-extrabold text-white">
+                  <div>
+                    <p className="text-[11px] text-white/50">Est. cost / lead</p>
+                    <p className="mt-0.5 font-mono text-xl font-extrabold text-white tabular-nums">
                       {formatLkr(roiEstimate.estCpl)}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-white/10 bg-[#121110] p-3">
-                    <p className="text-[10.5px] text-white/55">Visits / Bookings</p>
-                    <p className="mt-1 font-mono text-lg font-extrabold text-emerald-400">
+                  <div>
+                    <p className="text-[11px] text-white/50">Visits / bookings</p>
+                    <p className="mt-0.5 font-mono text-xl font-extrabold text-emerald-400 tabular-nums">
                       {roiEstimate.estVisits}
                     </p>
                   </div>
@@ -1488,228 +1567,180 @@ export function AutomotiveIndustryClient() {
         </div>
       </section>
 
-      {/* ─── 4. BUILT FOR EVERY AUTOMOTIVE SEGMENT ─── */}
-      <section className="border-y border-[#E8E5DF] bg-white py-16 sm:py-20">
+      {/* ─── WHO WE WORK WITH (CUSTOMER-FRIENDLY SEGMENTS) ─── */}
+      <section className="border-y border-[#E8E5DF] bg-white py-16 sm:py-22">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <div className="max-w-[580px]">
-            <p className="flex items-center gap-2.5 font-mono text-[11px] font-bold tracking-[0.18em] text-[#524F49] uppercase">
-              <span className="h-[2px] w-7 bg-[#F2541B]" aria-hidden="true" />
-              Specialised Playbooks
+            <p className="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#F2541B] uppercase">
+              Who We Work With
             </p>
-            <h2 className="mt-2.5 text-[1.95rem] leading-[1.08] font-extrabold tracking-[-0.03em] text-[#121211] sm:text-[2.35rem]">
-              Tailored for Every{" "}
-              <span className="text-[#F2541B]">Automotive Business</span>
+            <h2 className="mt-2 text-[1.95rem] leading-[1.08] font-extrabold tracking-[-0.03em] text-[#121211] sm:text-[2.35rem]">
+              Tailored for Your Automotive Business
             </h2>
+            <p className="mt-2.5 text-[14px] leading-relaxed text-[#524F49]">
+              Find your business type below to see exactly what we film, how we
+              reach your buyers, and the results we target.
+            </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {AUTO_SEGMENTS.map((seg) => (
+          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {AUTO_SEGMENTS.map((seg, idx) => (
               <article
                 key={seg.key}
-                className="flex flex-col rounded-2xl border border-[#E8E5DF] bg-[#FAF9F7] p-5 transition-all hover:-translate-y-0.5 hover:border-[#F2541B]/50 hover:bg-white hover:shadow-[0_14px_30px_-18px_rgba(18,16,14,0.16)]"
+                className="flex flex-col rounded-2xl border border-[#E8E5DF] bg-[#FAF9F7]/70 p-6 transition-all hover:border-[#F2541B]/50 hover:bg-white"
               >
-                <span className="flex size-10 items-center justify-center rounded-xl bg-[#FFF3ED] text-[#F2541B]">
-                  <Car className="size-5" aria-hidden="true" />
-                </span>
-                <h3 className="mt-4 text-[16.5px] leading-snug font-extrabold text-[#121211]">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-[#FFF3ED] text-[#F2541B]">
+                    {segmentIcon(seg.key)}
+                  </span>
+                  <span className="font-mono text-[11px] font-semibold text-[#7B766E] tabular-nums">
+                    0{idx + 1}
+                  </span>
+                </div>
+
+                <h3 className="mt-4 text-[16.5px] leading-snug font-bold text-[#121211]">
                   {seg.title}
                 </h3>
-                <div className="mt-3 space-y-2 text-[12.5px] text-[#524F49]">
-                  <p>
-                    <strong className="text-[#121211]">Hook:</strong> {seg.topHook}
-                  </p>
-                  <p>
-                    <strong className="text-[#121211]">Channel:</strong>{" "}
-                    {seg.topChannel}
-                  </p>
-                </div>
-                <p className="mt-auto border-t border-[#ECEAE4] pt-4 text-xs font-extrabold text-[#F2541B]">
-                  {seg.outcome}
+                <p className="mt-2 text-[13px] leading-relaxed text-[#524F49]">
+                  {seg.plainSummary}
                 </p>
+
+                <div className="mt-5 space-y-3 border-t border-[#ECEAE4] pt-4 text-[12px]">
+                  <div>
+                    <p className="text-[10.5px] font-semibold tracking-wider text-[#7B766E] uppercase">
+                      What we film
+                    </p>
+                    <p className="mt-0.5 leading-snug text-[#121211]">
+                      {seg.whatWeShoot}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10.5px] font-semibold tracking-wider text-[#7B766E] uppercase">
+                      How buyers find you
+                    </p>
+                    <p className="mt-0.5 leading-snug text-[#121211]">
+                      {seg.whereBuyersFindYou}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-auto pt-5">
+                  <div className="border-t border-[#ECEAE4] pt-4">
+                    <p className="text-[13px] font-extrabold text-[#F2541B]">
+                      {seg.outcome}
+                    </p>
+                    <p className="mt-1 text-[11px] text-[#7B766E]">
+                      Best fit: {seg.recommendedPlan}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSegmentKey(seg.key);
+                        openQuote(`${seg.title} — Custom Growth Plan`);
+                      }}
+                      className="mt-3.5 inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[#121211] transition-colors hover:text-[#F2541B]"
+                    >
+                      <span>Get a plan for this</span>
+                      <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ─── 5. AUTOMOTIVE MEDIA PACKAGES ─── */}
+      {/* ─── 6. PACKAGES (WITH CLEAN FILTER SWITCHER) ─── */}
       <section
         id="auto-packages"
-        className="mx-auto max-w-[1280px] scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+        className="mx-auto max-w-[1280px] scroll-mt-36 px-4 py-16 sm:px-6 sm:py-22 lg:px-8"
       >
-        <div className="text-center">
-          <p className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.18em] text-[#F2541B] uppercase">
-            <span className="h-[2px] w-6 bg-[#F2541B]" aria-hidden="true" />
-            Automotive Packages
+        <div className="flex flex-col items-center text-center">
+          <p className="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#F2541B] uppercase">
+            Transparent Pricing
           </p>
-          <h2 className="mt-2.5 text-[1.95rem] font-extrabold tracking-[-0.03em] text-[#121211] sm:text-[2.35rem]">
+          <h2 className="mt-2 text-[1.95rem] font-extrabold tracking-[-0.03em] text-[#121211] sm:text-[2.35rem]">
             Plans Ready for Your Showroom
           </h2>
-          <p className="mx-auto mt-2 max-w-[500px] text-[14px] text-[#524F49]">
-            Monthly retainer plans covering production, branding, social
-            management, and paid lead generation. Ad spend is billed directly to
-            your account.
+          <p className="mt-2 max-w-[500px] text-[14px] text-[#524F49]">
+            Choose a monthly growth retainer or book a fast one-day shoot with
+            guaranteed 24-hour delivery.
           </p>
-        </div>
 
-        <div className="mt-9 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {AUTO_PACKAGES.map((pkg) => {
-            const cardClasses =
-              pkg.theme === "featured"
-                ? "cx-media-gold-card border-[#D96926]/50 text-white shadow-[0_24px_48px_-20px_rgba(140,46,5,0.55)]"
-                : pkg.theme === "dark"
-                  ? "cx-media-platinum-card border-[#2E2A27] text-white shadow-[0_24px_48px_-22px_rgba(18,16,14,0.6)]"
-                  : "border-[#E8E5DF] bg-white text-[#121211] shadow-[0_14px_34px_-20px_rgba(18,16,14,0.14)]";
-
-            const btnClasses =
-              pkg.theme === "featured"
-                ? "bg-white text-[#D84310] hover:bg-[#FFF3ED]"
-                : pkg.theme === "dark"
-                  ? "border border-white/45 bg-transparent text-white hover:border-[#F2541B] hover:bg-[#F2541B]"
-                  : "border border-[#F2541B] bg-white text-[#D84310] hover:bg-[#F2541B] hover:text-white";
-
-            return (
-              <article
-                key={pkg.id}
-                className={`relative flex flex-col rounded-2xl border p-6 transition-transform hover:-translate-y-1 sm:p-7 ${cardClasses}`}
+          {/* Minimalist Filter Switcher */}
+          <div
+            role="tablist"
+            aria-label="Filter automotive packages"
+            className="mt-7 inline-flex rounded-full border border-[#E8E5DF] bg-white p-1 text-xs font-semibold"
+          >
+            {(
+              [
+                ["all", "All Packages"],
+                ["monthly", "Monthly Retainers"],
+                ["onetime", "One-Time Day (24h)"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={packageFilter === id}
+                onClick={() => setPackageFilter(id)}
+                className={`cursor-pointer rounded-full px-4 py-2 transition-colors ${
+                  packageFilter === id
+                    ? "bg-[#121211] text-white"
+                    : "text-[#524F49] hover:text-[#121211]"
+                }`}
               >
-                {pkg.badge && (
-                  <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-[#F2541B] px-4 py-1 text-[11px] font-extrabold whitespace-nowrap text-white shadow-[0_6px_16px_rgba(242,84,27,0.5)]">
-                    {pkg.badge}
-                  </span>
-                )}
-                <div className="flex items-start gap-3">
-                  <Crown
-                    className={`mt-0.5 size-7 shrink-0 ${pkg.theme === "light" ? "text-[#A8A29E]" : "text-[#FFA14A]"
-                      }`}
-                  />
-                  <div>
-                    <h3 className="text-[1.35rem] leading-tight font-extrabold">
-                      {pkg.name}
-                    </h3>
-                    <p
-                      className={`text-xs ${pkg.theme === "light" ? "text-[#7B766E]" : "text-white/75"
-                        }`}
-                    >
-                      {pkg.tagline}
-                    </p>
-                  </div>
-                </div>
-                <p
-                  className={`mt-5 border-y py-4 ${pkg.theme === "light" ? "border-[#ECEAE4]" : "border-white/15"
-                    }`}
-                >
-                  <span
-                    className={`text-xs ${pkg.theme === "light" ? "text-[#7B766E]" : "text-white/75"
-                      }`}
-                  >
-                    From{" "}
-                  </span>
-                  <span className="text-[1.35rem] font-extrabold">
-                    {formatLkr(pkg.price)}
-                  </span>
-                  <span
-                    className={`text-xs ${pkg.theme === "light" ? "text-[#7B766E]" : "text-white/70"
-                      }`}
-                  >
-                    {" "}
-                    / Month
-                  </span>
-                </p>
-                <ul className="mt-5 space-y-2.5 text-[13px]">
-                  {pkg.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2.5">
-                      <Check
-                        className={`mt-0.5 size-4 shrink-0 ${pkg.theme === "light" ? "text-[#F2541B]" : "text-[#FF8D47]"
-                          }`}
-                        strokeWidth={2.7}
-                      />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-auto pt-7">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openQuote(
-                        `Automotive ${pkg.name} Plan`,
-                        `${formatLkr(pkg.price)} / mo (${pkg.name})`
-                      )
-                    }
-                    className={`inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-5 text-[13px] font-bold transition-colors ${btnClasses}`}
-                  >
-                    <span>Get Started</span>
-                    <ArrowUpRight className="size-4" />
-                  </button>
-                </div>
-              </article>
-            );
-          })}
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* One-Time Day Packages Subsection */}
-        <div className="mt-14 border-t border-[#E8E5DF] pt-12">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.18em] text-[#F2541B] uppercase">
-                <span className="h-[2px] w-6 bg-[#F2541B]" aria-hidden="true" />
-                One-Time Day Packages
-              </p>
-              <h3 className="mt-2 text-[1.6rem] font-extrabold tracking-[-0.025em] text-[#121211] sm:text-[1.95rem]">
-                Fast One-Day Shoot Packages
-              </h3>
-              <p className="mt-1.5 max-w-[540px] text-[13.5px] text-[#524F49]">
-                Ideal for single vehicle arrivals, quick showroom showcases, or
-                brand promos without a monthly retainer.
-              </p>
-            </div>
+        {/* Monthly Retainer Packages */}
+        {showMonthly && (
+          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {AUTO_PACKAGES.map((pkg) => {
+              const cardClasses =
+                pkg.theme === "featured"
+                  ? "cx-media-gold-card border-[#D96926]/45 text-white"
+                  : pkg.theme === "dark"
+                    ? "cx-media-platinum-card border-[#2E2A27] text-white"
+                    : "border-[#E8E5DF] bg-white text-[#121211]";
 
-            <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-extrabold text-emerald-700 lg:self-auto">
-              <Clock className="size-4" aria-hidden="true" />
-              <span>Guaranteed Delivery Within 24 Hours</span>
-            </span>
-          </div>
-
-          <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {AUTO_ONE_TIME_PACKAGES.map((pkg) => {
-              const isDark = pkg.theme === "dark";
-              const savings = pkg.originalPrice - pkg.discountPrice;
-              const cardClasses = isDark
-                ? "cx-media-platinum-card border-[#2E2A27] text-white shadow-[0_24px_48px_-22px_rgba(18,16,14,0.6)]"
-                : "border-[#E8E5DF] bg-white text-[#121211] shadow-[0_14px_34px_-20px_rgba(18,16,14,0.14)]";
-              const btnClasses = isDark
-                ? "bg-[#F2541B] text-white hover:bg-[#D84310]"
-                : "border border-[#F2541B] bg-white text-[#D84310] hover:bg-[#F2541B] hover:text-white";
+              const btnClasses =
+                pkg.theme === "featured"
+                  ? "bg-white text-[#D84310] hover:bg-[#FFF3ED]"
+                  : pkg.theme === "dark"
+                    ? "border border-white/35 bg-transparent text-white hover:border-[#F2541B] hover:bg-[#F2541B]"
+                    : "border border-[#121211] bg-transparent text-[#121211] hover:bg-[#121211] hover:text-white";
 
               return (
                 <article
                   key={pkg.id}
-                  className={`relative flex flex-col rounded-2xl border p-6 transition-transform hover:-translate-y-1 sm:p-7 ${cardClasses}`}
+                  className={`relative flex flex-col rounded-2xl border p-6 transition-transform hover:-translate-y-0.5 sm:p-7 ${cardClasses}`}
                 >
                   {pkg.badge && (
-                    <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-[#F2541B] px-4 py-1 text-[11px] font-extrabold whitespace-nowrap text-white shadow-[0_6px_16px_rgba(242,84,27,0.5)]">
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#F2541B] px-3.5 py-0.5 text-[10.5px] font-bold whitespace-nowrap text-white">
                       {pkg.badge}
                     </span>
                   )}
 
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <Crown
+                      className={`mt-0.5 size-6 shrink-0 ${
+                        pkg.theme === "light" ? "text-[#A8A29E]" : "text-[#FFA14A]"
+                      }`}
+                    />
                     <div>
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.12em] uppercase ${
-                          isDark
-                            ? "bg-white/10 text-[#FF9161]"
-                            : "bg-[#FFF3ED] text-[#F2541B]"
-                        }`}
-                      >
-                        {pkg.code}
-                      </span>
-                      <h4 className="mt-2 text-[1.25rem] leading-tight font-extrabold sm:text-[1.35rem]">
+                      <h3 className="text-[1.3rem] leading-tight font-extrabold">
                         {pkg.name}
-                      </h4>
+                      </h3>
                       <p
-                        className={`mt-1 text-xs ${
-                          isDark ? "text-white/75" : "text-[#7B766E]"
+                        className={`text-xs ${
+                          pkg.theme === "light" ? "text-[#7B766E]" : "text-white/70"
                         }`}
                       >
                         {pkg.tagline}
@@ -1717,50 +1748,39 @@ export function AutomotiveIndustryClient() {
                     </div>
                   </div>
 
-                  <div
-                    className={`mt-5 flex flex-wrap items-center justify-between gap-3 border-y py-4 ${
-                      isDark ? "border-white/15" : "border-[#ECEAE4]"
+                  <p
+                    className={`mt-5 border-y py-4 tabular-nums ${
+                      pkg.theme === "light" ? "border-[#ECEAE4]" : "border-white/15"
                     }`}
                   >
-                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                      <span
-                        className={`text-sm font-semibold line-through ${
-                          isDark ? "text-white/45" : "text-[#7B766E]"
-                        }`}
-                      >
-                        {formatLkr(pkg.originalPrice)}
-                      </span>
-                      <span className="text-[1.6rem] leading-none font-extrabold">
-                        {formatLkr(pkg.discountPrice)}
-                      </span>
-                      <span
-                        className={`text-xs ${
-                          isDark ? "text-white/70" : "text-[#7B766E]"
-                        }`}
-                      >
-                        / One-Time
-                      </span>
-                    </div>
-
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-1 text-[10.5px] font-extrabold ${
-                        isDark
-                          ? "bg-[#F2541B]/20 text-[#FF9161]"
-                          : "bg-[#FFF3ED] text-[#D84310]"
+                      className={`text-xs ${
+                        pkg.theme === "light" ? "text-[#7B766E]" : "text-white/70"
                       }`}
                     >
-                      Save {formatLkr(savings)}
+                      From{" "}
                     </span>
-                  </div>
+                    <span className="text-[1.4rem] font-extrabold">
+                      {formatLkr(pkg.price)}
+                    </span>
+                    <span
+                      className={`text-xs ${
+                        pkg.theme === "light" ? "text-[#7B766E]" : "text-white/65"
+                      }`}
+                    >
+                      {" "}
+                      / Month
+                    </span>
+                  </p>
 
                   <ul className="mt-5 space-y-2.5 text-[13px]">
                     {pkg.features.map((f) => (
                       <li key={f} className="flex items-start gap-2.5">
                         <Check
                           className={`mt-0.5 size-4 shrink-0 ${
-                            isDark ? "text-[#FF8D47]" : "text-[#F2541B]"
+                            pkg.theme === "light" ? "text-[#F2541B]" : "text-[#FF8D47]"
                           }`}
-                          strokeWidth={2.7}
+                          strokeWidth={2.5}
                           aria-hidden="true"
                         />
                         <span>{f}</span>
@@ -1768,24 +1788,18 @@ export function AutomotiveIndustryClient() {
                     ))}
                   </ul>
 
-                  <div
-                    className={`mt-5 flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-bold ${
-                      isDark
-                        ? "border-emerald-400/25 bg-emerald-500/10 text-emerald-300"
-                        : "border-emerald-200 bg-emerald-50 text-emerald-700"
-                    }`}
-                  >
-                    <Clock className="size-4 shrink-0" aria-hidden="true" />
-                    <span>Guaranteed delivery within 24 hours</span>
-                  </div>
-
-                  <div className="mt-auto pt-6">
+                  <div className="mt-auto pt-7">
                     <button
                       type="button"
-                      onClick={() => openQuote(pkg.name, pkg.budgetOption)}
+                      onClick={() =>
+                        openQuote(
+                          `Automotive ${pkg.name} Plan`,
+                          `${formatLkr(pkg.price)} / mo (${pkg.name})`
+                        )
+                      }
                       className={`inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-5 text-[13px] font-bold transition-colors ${btnClasses}`}
                     >
-                      <span>{pkg.ctaLabel}</span>
+                      <span>Get Started</span>
                       <ArrowUpRight className="size-4" aria-hidden="true" />
                     </button>
                   </div>
@@ -1793,62 +1807,205 @@ export function AutomotiveIndustryClient() {
               );
             })}
           </div>
-        </div>
+        )}
+
+        {/* One-Time Day Packages Subsection */}
+        {showOneTime && (
+          <div
+            className={
+              showMonthly
+                ? "mt-14 border-t border-[#E8E5DF] pt-12"
+                : "mt-10"
+            }
+          >
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <p className="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#F2541B] uppercase">
+                  One-Time Day Packages
+                </p>
+                <h3 className="mt-2 text-[1.55rem] font-extrabold tracking-[-0.025em] text-[#121211] sm:text-[1.85rem]">
+                  Fast One-Day Shoot Packages
+                </h3>
+                <p className="mt-1.5 max-w-[520px] text-[13.5px] text-[#524F49]">
+                  Ideal for single vehicle arrivals, quick showroom showcases, or
+                  brand promos without a monthly retainer.
+                </p>
+              </div>
+
+              <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-700 lg:self-auto">
+                <Clock className="size-4" aria-hidden="true" />
+                <span>Guaranteed Delivery Within 24 Hours</span>
+              </span>
+            </div>
+
+            <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2">
+              {AUTO_ONE_TIME_PACKAGES.map((pkg) => {
+                const isDark = pkg.theme === "dark";
+                const savings = pkg.originalPrice - pkg.discountPrice;
+                const cardClasses = isDark
+                  ? "cx-media-platinum-card border-[#2E2A27] text-white"
+                  : "border-[#E8E5DF] bg-white text-[#121211]";
+                const btnClasses = isDark
+                  ? "bg-[#F2541B] text-white hover:bg-[#D84310]"
+                  : "border border-[#121211] bg-transparent text-[#121211] hover:bg-[#121211] hover:text-white";
+
+                return (
+                  <article
+                    key={pkg.id}
+                    className={`relative flex flex-col rounded-2xl border p-6 transition-transform hover:-translate-y-0.5 sm:p-7 ${cardClasses}`}
+                  >
+                    {pkg.badge && (
+                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#F2541B] px-3.5 py-0.5 text-[10.5px] font-bold whitespace-nowrap text-white">
+                        {pkg.badge}
+                      </span>
+                    )}
+
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <span
+                          className={`font-mono text-[10px] font-semibold tracking-[0.14em] uppercase ${
+                            isDark ? "text-[#FF9161]" : "text-[#F2541B]"
+                          }`}
+                        >
+                          {pkg.code}
+                        </span>
+                        <h4 className="mt-1 text-[1.25rem] leading-tight font-extrabold sm:text-[1.35rem]">
+                          {pkg.name}
+                        </h4>
+                        <p
+                          className={`mt-1 text-xs ${
+                            isDark ? "text-white/70" : "text-[#7B766E]"
+                          }`}
+                        >
+                          {pkg.tagline}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div
+                      className={`mt-5 flex flex-wrap items-center justify-between gap-3 border-y py-4 tabular-nums ${
+                        isDark ? "border-white/15" : "border-[#ECEAE4]"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                        <span
+                          className={`text-sm font-medium line-through ${
+                            isDark ? "text-white/45" : "text-[#7B766E]"
+                          }`}
+                        >
+                          {formatLkr(pkg.originalPrice)}
+                        </span>
+                        <span className="text-[1.6rem] leading-none font-extrabold">
+                          {formatLkr(pkg.discountPrice)}
+                        </span>
+                        <span
+                          className={`text-xs ${
+                            isDark ? "text-white/65" : "text-[#7B766E]"
+                          }`}
+                        >
+                          / One-Time
+                        </span>
+                      </div>
+
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-1 text-[10.5px] font-bold ${
+                          isDark
+                            ? "bg-[#F2541B]/20 text-[#FF9161]"
+                            : "bg-[#FFF3ED] text-[#D84310]"
+                        }`}
+                      >
+                        Save {formatLkr(savings)}
+                      </span>
+                    </div>
+
+                    <ul className="mt-5 space-y-2.5 text-[13px]">
+                      {pkg.features.map((f) => (
+                        <li key={f} className="flex items-start gap-2.5">
+                          <Check
+                            className={`mt-0.5 size-4 shrink-0 ${
+                              isDark ? "text-[#FF8D47]" : "text-[#F2541B]"
+                            }`}
+                            strokeWidth={2.5}
+                            aria-hidden="true"
+                          />
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div
+                      className={`mt-5 flex items-center gap-2 text-xs font-semibold ${
+                        isDark ? "text-emerald-300" : "text-emerald-700"
+                      }`}
+                    >
+                      <Clock className="size-3.5 shrink-0" aria-hidden="true" />
+                      <span>Guaranteed delivery within 24 hours</span>
+                    </div>
+
+                    <div className="mt-auto pt-6">
+                      <button
+                        type="button"
+                        onClick={() => openQuote(pkg.name, pkg.budgetOption)}
+                        className={`inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-5 text-[13px] font-bold transition-colors ${btnClasses}`}
+                      >
+                        <span>{pkg.ctaLabel}</span>
+                        <ArrowUpRight className="size-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </section>
 
-      {/* ─── 6. BOTTOM CTA BANNER ─── */}
-      <section className="mx-auto max-w-[1280px] px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl bg-[#0D0D10] text-white shadow-[0_26px_54px_-22px_rgba(18,16,14,0.45)]">
+      {/* ─── 7. MINIMALIST CLOSING CTA ─── */}
+      <section className="mx-auto max-w-[1280px] px-4 pb-16 sm:px-6 sm:pb-22 lg:px-8">
+        <div className="relative overflow-hidden rounded-3xl bg-[#0E0E11] px-6 py-11 text-white sm:px-11 sm:py-14">
           <img
             src="/media-network/cta-horizon-bg.jpg"
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover opacity-80"
+            className="absolute inset-0 h-full w-full object-cover opacity-35"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#0C0C0E]/95 via-[#0C0C0E]/75 to-[#3A190B]/55"
+            className="absolute inset-0 bg-gradient-to-r from-[#0E0E11] via-[#0E0E11]/88 to-[#2D140A]/55"
           />
-          <div className="relative z-10 flex flex-col items-start justify-between gap-8 px-6 py-10 sm:px-10 lg:flex-row lg:items-center">
-            <h2 className="text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.03em] text-white sm:text-[2.1rem]">
-              Ready to Accelerate Your
-              <br />
-              <span className="text-[#F2541B]">Automotive Brand?</span>
-            </h2>
-
-            <div className="flex items-center gap-4 border-y border-white/15 py-4 sm:gap-7 lg:border-x lg:border-y-0 lg:px-10 lg:py-2">
-              <div className="flex flex-col items-center gap-1">
-                <Clapperboard className="size-6 text-[#F2541B]" />
-                <span className="text-xs font-bold">Shoot</span>
-              </div>
-              <ChevronRight className="size-4 text-white/45" />
-              <div className="flex flex-col items-center gap-1">
-                <Megaphone className="size-6 text-[#F2541B]" />
-                <span className="text-xs font-bold">Market</span>
-              </div>
-              <ChevronRight className="size-4 text-white/45" />
-              <div className="flex flex-col items-center gap-1">
-                <TrendingUp className="size-6 text-[#F2541B]" />
-                <span className="text-xs font-bold">Sell</span>
-              </div>
+          <div className="relative z-10 flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+            <div>
+              <p className="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#FF9161] uppercase">
+                Shoot  →  Market  →  Sell
+              </p>
+              <h2 className="mt-2.5 text-[1.85rem] leading-[1.08] font-extrabold tracking-[-0.03em] text-white sm:text-[2.3rem]">
+                Ready to elevate your{" "}
+                <span className="text-[#F2541B]">showroom?</span>
+              </h2>
+              <p className="mt-2 max-w-[440px] text-[13.5px] text-white/65">
+                Speak directly with our Colombo automotive team for shoot dates,
+                day packages, or monthly retainers.
+              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => openQuote("Automotive Strategy Consultation")}
-                className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[#F2541B] px-7 text-sm font-bold text-white hover:bg-[#D84310]"
+                className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[#F2541B] px-7 text-sm font-bold text-white transition-colors hover:bg-[#D84310]"
               >
                 <span>Book Strategy Call</span>
-                <ArrowUpRight className="size-4" />
+                <ArrowUpRight className="size-4" aria-hidden="true" />
               </button>
-              <Link
-                href="/media-network/dashboard"
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-white/30 bg-white/5 px-6 text-sm font-semibold !text-white hover:border-white"
+              <a
+                href={directWaHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-white/25 bg-white/[0.06] px-6 text-sm font-semibold !text-white transition-colors hover:border-white/60 hover:bg-white/12"
               >
-                <span>Sales Funnel</span>
-                <ArrowUpRight className="size-4" />
-              </Link>
+                <WhatsAppIcon className="size-4 text-[#22C55E]" />
+                <span>Chat on WhatsApp</span>
+              </a>
             </div>
           </div>
         </div>
@@ -1864,14 +2021,13 @@ export function AutomotiveIndustryClient() {
           onClick={() => setActiveReel(null)}
         >
           <div
-            className="relative flex max-h-[94vh] w-full max-w-[780px] flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#121110] p-4 text-white shadow-2xl sm:p-6"
+            className="relative flex max-h-[94vh] w-full max-w-[760px] flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#121110] p-4 text-white shadow-2xl sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
             <div className="flex items-start justify-between gap-3 pb-3">
               <div>
-                <p className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#FF9161] uppercase">
-                  Agency Cut · {activeReel.format} · {activeReel.duration}
+                <p className="font-mono text-[10px] font-semibold tracking-[0.18em] text-[#FF9161] uppercase">
+                  {activeReel.format} · {activeReel.duration}
                 </p>
                 <h3 className="mt-0.5 text-lg font-extrabold text-white sm:text-xl">
                   {activeReel.title}
@@ -1887,7 +2043,6 @@ export function AutomotiveIndustryClient() {
               </button>
             </div>
 
-            {/* Clean Video Frame (no overlay over native controls) */}
             <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-black">
               <video
                 key={activeReel.id}
@@ -1900,7 +2055,6 @@ export function AutomotiveIndustryClient() {
               />
             </div>
 
-            {/* Switcher Pills + CTA */}
             <div className="mt-4 flex flex-col gap-3 border-t border-white/10 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
               <div className="cx-media-no-scrollbar flex gap-2 overflow-x-auto pb-1 sm:pb-0">
                 {AUTO_VIDEO_REELS.map((reel) => {
@@ -1910,10 +2064,11 @@ export function AutomotiveIndustryClient() {
                       key={reel.id}
                       type="button"
                       onClick={() => setActiveReel(reel)}
-                      className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition-colors ${selected
-                        ? "border-[#F2541B] bg-[#F2541B] text-white"
-                        : "border-white/15 bg-white/[0.04] text-white/75 hover:border-white/40 hover:text-white"
-                        }`}
+                      className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                        selected
+                          ? "border-[#F2541B] bg-[#F2541B] text-white"
+                          : "border-white/15 bg-white/[0.04] text-white/75 hover:border-white/40 hover:text-white"
+                      }`}
                     >
                       {reel.title}
                     </button>
@@ -1970,7 +2125,7 @@ export function AutomotiveIndustryClient() {
               </div>
 
               <div className="md:col-span-6">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 font-mono text-[10px] font-bold tracking-[0.12em] text-emerald-300 uppercase">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.12em] text-emerald-300 uppercase">
                   <ShieldCheck className="size-3.5" aria-hidden="true" />
                   {activeProof.tag} · Verified
                 </span>
@@ -1987,7 +2142,7 @@ export function AutomotiveIndustryClient() {
                     <li key={h} className="flex items-start gap-2.5">
                       <Check
                         className="mt-0.5 size-4 shrink-0 text-[#FF9161]"
-                        strokeWidth={2.7}
+                        strokeWidth={2.5}
                         aria-hidden="true"
                       />
                       <span>{h}</span>
@@ -1996,9 +2151,8 @@ export function AutomotiveIndustryClient() {
                 </ul>
 
                 <p className="mt-3 text-[11px] text-white/50">
-                  Client identity anonymized for confidentiality. Figures shown
-                  directly match the unedited Meta Business Suite / Instagram
-                  Insights capture.
+                  Client identity anonymized for confidentiality. Figures match
+                  the unedited Meta Business Suite / Instagram Insights capture.
                 </p>
 
                 <button
