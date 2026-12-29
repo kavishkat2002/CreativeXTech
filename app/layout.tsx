@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { SiteLoader } from "@/components/site-loader";
 import { WhatsAppButton } from "@/components/whatsapp-button";
-import { ChristmasAmbiance } from "@/components/christmas-ambiance";
 import { Toaster } from "@/components/ui/sonner";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
@@ -303,7 +302,7 @@ export default function RootLayout({
           "AI and software engineering company in Sri Lanka building custom AI agents, ERP systems, business automation, cloud platforms, and web and mobile products worldwide.",
         publisher: { "@id": ORG_ID },
         inLanguage: ["en-US", "en-LK"],
-        copyrightYear: new Date().getFullYear(),
+        copyrightYear: Math.max(2027, new Date().getFullYear()),
       },
       {
         "@type": "ItemList",
@@ -410,7 +409,6 @@ export default function RootLayout({
         {children}
         <Toaster position="top-center" />
         <WhatsAppButton />
-        <ChristmasAmbiance />
       </body>
     </html>
   );

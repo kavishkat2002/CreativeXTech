@@ -270,7 +270,7 @@ export default async function LabCaseStudyPage({
             <MapPin className="size-3.5 text-[#EA580C]" aria-hidden="true" />
             <span>Rajagiriya, Colombo, Sri Lanka</span>
           </div>
-          <span>© {new Date().getFullYear()} CreativeX Lab.</span>
+          <span>© {Math.max(2027, new Date().getFullYear())} CreativeX Lab.</span>
         </div>
       </footer>
     </main>

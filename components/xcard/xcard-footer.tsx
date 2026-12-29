@@ -155,7 +155,7 @@ export function XCardFooter() {
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-center text-xs sm:flex-row sm:text-left">
           <p>
-            &copy; {new Date().getFullYear()} CreativeX Technology (Pvt) Ltd. All
+            &copy; {Math.max(2027, new Date().getFullYear())} CreativeX Technology (Pvt) Ltd. All
             rights reserved.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">

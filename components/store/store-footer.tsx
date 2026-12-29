@@ -190,7 +190,7 @@ export function StoreFooter() {
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[#E7E5E4] pt-6 text-xs text-[#78716C] sm:flex-row">
           <p>
-            &copy; {new Date().getFullYear()} CreativeX Technology (Pvt) Ltd. All
+            &copy; {Math.max(2027, new Date().getFullYear())} CreativeX Technology (Pvt) Ltd. All
             rights reserved.
           </p>
           <div className="flex items-center gap-4">

@@ -143,7 +143,7 @@ export function MediaFooter() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 py-5 pr-20 text-[12px] text-white/50 sm:px-6 sm:pr-24 lg:px-8 lg:pr-24">
           <p>
-            © {new Date().getFullYear()} CreativeX Media Network · A division of
+            © {Math.max(2027, new Date().getFullYear())} CreativeX Media Network · A division of
             CreativeX Technology (Pvt) Ltd.
           </p>
           <div className="flex items-center gap-5">

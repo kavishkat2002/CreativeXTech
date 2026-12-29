@@ -699,7 +699,7 @@ export default function LabWebHostingPage() {
         </div>
         <div className="border-t border-[#E7E5E4]">
           <p className="mx-auto max-w-[1200px] px-5 py-4 text-[12px] text-[#78716C] sm:px-6 lg:px-8">
-            © {new Date().getFullYear()} CreativeX Lab. All rights reserved.
+            © {Math.max(2027, new Date().getFullYear())} CreativeX Lab. All rights reserved.
           </p>
         </div>
       </footer>
