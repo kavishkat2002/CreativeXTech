@@ -99,7 +99,8 @@ export interface IndustryMonthlyPackage {
   theme: "light" | "featured" | "dark";
   originalPrice: number;
   price: number;
-  features: string[];
+  highlights: string[];
+  deliverables: string[];
 }
 
 export interface IndustryOneTimePackage {
@@ -114,6 +115,16 @@ export interface IndustryOneTimePackage {
   budgetOption: string;
   ctaLabel: string;
   features: string[];
+}
+
+export interface IndustryPhotographyPackage {
+  title: string;
+  tagline: string;
+  description: string;
+  turnaround: string;
+  deliverables: string[];
+  scopeOptions: string[];
+  idealFor: string;
 }
 
 export interface IndustryPageConfig {
@@ -151,6 +162,7 @@ export interface IndustryPageConfig {
   segments: IndustrySegment[];
   monthlyPackages: IndustryMonthlyPackage[];
   oneTimePackages: IndustryOneTimePackage[];
+  photographyPackage: IndustryPhotographyPackage;
   closingHeadline: string;
   closingAccent: string;
   closingSubtitle: string;
@@ -171,6 +183,636 @@ export const INDUSTRY_PAGE_SLUGS: IndustryPageSlug[] = [
   "hotels-hospitality",
   "interior-exterior",
 ];
+
+export type IndustryMonthlySlug = IndustryPageSlug | "automotive";
+
+export const INDUSTRY_PHOTOGRAPHY_PACKAGES: Record<
+  IndustryMonthlySlug,
+  IndustryPhotographyPackage
+> = {
+  automotive: {
+    title: "Automotive Photography Session",
+    tagline: "Custom Showroom, Studio & Location Stills",
+    description:
+      "Crisp, color-calibrated commercial photography built for dealerships, EV launches, importers, and detailing studios — tailored to your vehicle count, lighting style, and locations.",
+    turnaround: "48h cloud gallery (24h express option)",
+    deliverables: [
+      "Showroom, studio & rolling exterior hero shots",
+      "Cockpit, leather stitching, wheel & ceramic-coat macro series",
+      "Dark-mood or clean-white editorial retouching",
+      "Web, social (4:5 / 9:16), Meta ad & print-ready exports",
+      "Twilight or Colombo location shoot option",
+      "Private high-resolution cloud gallery with commercial rights",
+    ],
+    scopeOptions: [
+      "Half-Day Shoot",
+      "Full-Day Shoot",
+      "Rolling / Location Stills",
+      "Express 24h Proofs",
+    ],
+    idealFor: "Single vehicle listings, showroom stock catalogs, EV reveals & detailing portfolios",
+  },
+  "fashion-clothing": {
+    title: "Fashion & Lookbook Photography Session",
+    tagline: "Custom Editorial, Model & E-Commerce Stills",
+    description:
+      "Clean daylight lookbooks, studio flat-lays, and fabric macro photography tailored to your collection size, colour ways, and online store format.",
+    turnaround: "48h cloud gallery (24h express option)",
+    deliverables: [
+      "On-model lookbook & natural daylight lifestyle stills",
+      "Clean e-commerce flat-lay or ghost-mannequin product shots",
+      "Fabric texture, button, embroidery & stitch close-up macros",
+      "True-to-colour calibration for online shoppers & Meta ads",
+      "4:5 Instagram, vertical story & website banner crops",
+      "Private high-resolution cloud gallery with commercial rights",
+    ],
+    scopeOptions: [
+      "Half-Day Shoot",
+      "Full-Day Lookbook",
+      "Studio Flat-Lay",
+      "Express 24h Proofs",
+    ],
+    idealFor: "Seasonal capsule drops, boutique launches, saree/bridal catalogs & online apparel stores",
+  },
+  "real-estate-land": {
+    title: "Real Estate & Architectural Photography",
+    tagline: "Custom Interior, Twilight & Drone Stills",
+    description:
+      "Bright, straight-line property photography and elevated 4K aerial drone stills that help local and overseas buyers judge space, light, and surroundings accurately.",
+    turnaround: "48h cloud gallery (24h express option)",
+    deliverables: [
+      "Bright natural-light room-by-room architectural stills",
+      "Twilight exterior hero shots with balanced interior glow",
+      "4K aerial drone overview & surrounding landmark stills",
+      "Vertical-line correction, sky balance & clean HDR retouching",
+      "Optimized exports for property portals, PDF brochures & ads",
+      "Private high-resolution cloud gallery with commercial rights",
+    ],
+    scopeOptions: [
+      "Single Residence",
+      "Twilight Exterior",
+      "4K Drone Stills",
+      "Express 24h Proofs",
+    ],
+    idealFor: "Houses, luxury residences, apartments, land plots & developer launch brochures",
+  },
+  construction: {
+    title: "Construction & Corporate Site Photography",
+    tagline: "Custom Progress, Drone & Handover Stills",
+    description:
+      "Structured on-site photography documenting real engineering milestones, safety standards, crew craftsmanship, and completed projects for clients and tenders.",
+    turnaround: "48h cloud gallery (24h express option)",
+    deliverables: [
+      "Consistent monthly or milestone site progress photography",
+      "4K aerial drone site overviews & surrounding context stills",
+      "Executive portraits, engineering team & PPE safety shots",
+      "Completed build & key-handover portfolio photography",
+      "High-resolution files formatted for tender decks, LinkedIn & print",
+      "Organized chronological cloud archive with commercial rights",
+    ],
+    scopeOptions: [
+      "Single Site Visit",
+      "4K Drone Stills",
+      "Team & Safety Portraits",
+      "Completed Handover",
+    ],
+    idealFor: "Milestone tracking, tender capability decks, corporate profiles & finished home portfolios",
+  },
+  "hotels-hospitality": {
+    title: "Resort, Suite & Culinary Photography",
+    tagline: "Custom Stay, Pool, Dining & Experience Stills",
+    description:
+      "Warm, inviting hospitality photography capturing morning light, crisp suites, plated dishes, and genuine atmosphere calibrated to drive direct bookings.",
+    turnaround: "48h cloud gallery (24h express option)",
+    deliverables: [
+      "Golden-hour pool, facade, lobby & landscaped ground stills",
+      "Calm natural-light suite, bathroom & balcony photography",
+      "Appetizing food, coffee, cocktail & dining ambience stills",
+      "4K aerial drone shots showing coastal or scenic surroundings",
+      "Sized exports for Booking.com, Google Maps, menus & web",
+      "Private high-resolution cloud gallery with commercial rights",
+    ],
+    scopeOptions: [
+      "Rooms & Property",
+      "Food & Cocktail Menu",
+      "4K Drone Stills",
+      "Golden-Hour Shoot",
+    ],
+    idealFor: "Boutique hotels, coastal villas, restaurants, cafes & seasonal menu refreshes",
+  },
+  "interior-exterior": {
+    title: "Interior & Exterior Editorial Photography",
+    tagline: "Custom Magazine-Grade Architecture & Design Stills",
+    description:
+      "Straight-line architectural interiors, warm dusk facades, and tactile material close-ups crafted for designers, architects, and furniture showrooms.",
+    turnaround: "48h cloud gallery (24h express option)",
+    deliverables: [
+      "Editorial straight-line room, kitchen, bath & courtyard stills",
+      "Dusk exterior facade & architectural lighting showcases",
+      "Material, timber, stone, joinery & styled decor macro series",
+      "Matched-angle before/after transformation documentation",
+      "High-res exports for portfolio PDFs, Instagram & Pinterest",
+      "Private high-resolution cloud gallery with commercial rights",
+    ],
+    scopeOptions: [
+      "Single Project",
+      "Dusk Facade Shoot",
+      "Material Macro Series",
+      "Before / After Pair",
+    ],
+    idealFor: "Interior portfolios, architecture awards, furniture showrooms & landscaping showcases",
+  },
+};
+
+export const INDUSTRY_MONTHLY_PACKAGES: Record<
+  IndustryMonthlySlug,
+  IndustryMonthlyPackage[]
+> = {
+  automotive: [
+    {
+      id: "silver",
+      name: "Silver",
+      tagline: "Showroom Presence",
+      theme: "light",
+      originalPrice: 30000,
+      price: 26999,
+      highlights: [
+        "Social media management for showrooms",
+        "Showroom & vehicle content production",
+        "Monthly reach & inquiry report",
+      ],
+      deliverables: [
+        "Character-presenting branding or car showcase — 02 videos",
+        "8–10 branded vehicle spec & delivery posts / carousels",
+        "2 edited short-form showroom reels (IG / TikTok / FB)",
+        "Monthly content calendar & scheduled publishing",
+        "Showroom stock & handover capture session",
+        "Monthly reach, engagement & follower summary",
+        "WhatsApp & email creative support",
+      ],
+    },
+    {
+      id: "gold",
+      name: "Gold",
+      tagline: "Test-Drive Growth Engine",
+      badge: "Most Popular",
+      theme: "featured",
+      originalPrice: 45000,
+      price: 38999,
+      highlights: [
+        "Cinema-grade automotive production",
+        "Test-drive & buyer lead ad management",
+        "Live client dashboard & analytics",
+      ],
+      deliverables: [
+        "Character-presenting branding or car showcase — 04 videos",
+        "12–16 high-impact vehicle & showroom creative assets / month",
+        "4 cinema-grade vertical rolling/showroom reels with color & sound",
+        "Active Meta, Google & TikTok test-drive lead campaigns",
+        "Pixel, Conversions API & WhatsApp test-drive routing",
+        "Live client dashboard with CPL & ROAS tracking",
+        "Bi-weekly strategy & inventory optimization call",
+      ],
+    },
+    {
+      id: "platinum",
+      name: "Platinum",
+      tagline: "Flagship Dealership Partner",
+      theme: "dark",
+      originalPrice: 65000,
+      price: 55000,
+      highlights: [
+        "Full-scale rolling, drone & launch shoots",
+        "Automotive creator & reviewer campaigns",
+        "Advanced dashboard & priority support",
+      ],
+      deliverables: [
+        "Dedicated creative producer & auto performance buyer",
+        "Monthly on-location 4K rolling rig & drone shoot day",
+        "20+ multi-format video, photo & launch ad assets / month",
+        "Verified auto reviewer & POV creator coordination",
+        "Showroom branding touchpoints & WhatsApp quote CRO",
+        "Advanced attribution dashboard & priority SLA",
+      ],
+    },
+  ],
+  "fashion-clothing": [
+    {
+      id: "silver",
+      name: "Silver",
+      tagline: "Boutique & Feed Presence",
+      theme: "light",
+      originalPrice: 30000,
+      price: 26999,
+      highlights: [
+        "Social media management for stores",
+        "Basic lookbook & try-on production",
+        "Monthly reach & DM inquiry report",
+      ],
+      deliverables: [
+        "Character-presenting branding or fashion showcase — 02 videos",
+        "8–10 branded new-arrival & size-guide posts / carousels",
+        "2 edited short-form try-on reels (IG / TikTok / FB)",
+        "Monthly drop calendar & scheduled publishing",
+        "Basic mobile/studio rack & flat-lay capture",
+        "Monthly reach, engagement & follower summary",
+        "WhatsApp & email creative support",
+      ],
+    },
+    {
+      id: "gold",
+      name: "Gold",
+      tagline: "Drop & Order Growth Engine",
+      badge: "Most Popular",
+      theme: "featured",
+      originalPrice: 45000,
+      price: 38999,
+      highlights: [
+        "Professional lookbook & reel production",
+        "Collection & catalog sales ad management",
+        "Live order dashboard & analytics",
+      ],
+      deliverables: [
+        "Character-presenting branding or fashion showcase — 04 videos",
+        "12–16 high-impact outfit & styling assets / month",
+        "4 cinema-grade vertical fashion reels with color & sound",
+        "Active Meta & TikTok collection + dynamic catalog ads",
+        "Pixel, Conversions API & COD/WhatsApp order routing",
+        "Live client dashboard with CPL & ROAS tracking",
+        "Bi-weekly drop strategy & winning-style optimization call",
+      ],
+    },
+    {
+      id: "platinum",
+      name: "Platinum",
+      tagline: "Full Apparel Brand Partner",
+      theme: "dark",
+      originalPrice: 65000,
+      price: 55000,
+      highlights: [
+        "Full-day model lookbook & launch shoots",
+        "Fashion creator seeding & promo codes",
+        "Advanced dashboard & priority support",
+      ],
+      deliverables: [
+        "Dedicated creative producer & apparel ad buyer",
+        "Monthly full-day studio/outdoor 4K lookbook shoot day",
+        "20+ multi-format outfit video, photo & catalog assets / month",
+        "Vetted fashion creator seeding & promo-code tracking",
+        "Hang-tag/packaging guidance & online store CRO input",
+        "Advanced attribution dashboard & priority SLA",
+      ],
+    },
+  ],
+  "real-estate-land": [
+    {
+      id: "silver",
+      name: "Silver",
+      tagline: "Listing & Plot Visibility",
+      theme: "light",
+      originalPrice: 30000,
+      price: 26999,
+      highlights: [
+        "Social media management for listings",
+        "Basic property & land capture",
+        "Monthly reach & buyer inquiry report",
+      ],
+      deliverables: [
+        "Character-presenting branding or property showcase — 02 videos",
+        "8–10 floor-plan, price & location highlight carousels",
+        "2 edited short-form residence/land reels (IG / TikTok / FB)",
+        "Monthly listing calendar & scheduled publishing",
+        "Basic on-site property photo & video capture",
+        "Monthly reach, engagement & inquiry summary",
+        "WhatsApp & email creative support",
+      ],
+    },
+    {
+      id: "gold",
+      name: "Gold",
+      tagline: "Buyer & Site-Visit Engine",
+      badge: "Most Popular",
+      theme: "featured",
+      originalPrice: 45000,
+      price: 38999,
+      highlights: [
+        "Professional walkthrough & listing production",
+        "Local & diaspora buyer ad management",
+        "Live buyer dashboard & analytics",
+      ],
+      deliverables: [
+        "Character-presenting branding or property showcase — 04 videos",
+        "12–16 high-impact property & plot creative assets / month",
+        "4 cinema-grade vertical walkthrough reels with color & sound",
+        "Active Meta & Google ads for LK, UK, AU & UAE buyers",
+        "Pixel, Conversions API & WhatsApp brochure/visit routing",
+        "Live client dashboard with CPL & site-visit tracking",
+        "Bi-weekly strategy & listing optimization call",
+      ],
+    },
+    {
+      id: "platinum",
+      name: "Platinum",
+      tagline: "Full Project Launch Partner",
+      theme: "dark",
+      originalPrice: 65000,
+      price: 55000,
+      highlights: [
+        "Full-scale 4K drone & twilight shoots",
+        "Property creator tours & investor scaling",
+        "Advanced dashboard & priority support",
+      ],
+      deliverables: [
+        "Dedicated creative producer & property performance buyer",
+        "Monthly 4K drone land-boundary & twilight walkthrough shoot day",
+        "20+ multi-format aerial, interior & brochure assets / month",
+        "Lifestyle creator property tours & diaspora scaling",
+        "WhatsApp PDF brochure design & landing-page CRO input",
+        "Advanced attribution dashboard & priority SLA",
+      ],
+    },
+  ],
+  construction: [
+    {
+      id: "silver",
+      name: "Silver",
+      tagline: "Active Builder Presence",
+      theme: "light",
+      originalPrice: 30000,
+      price: 26999,
+      highlights: [
+        "Social media management for contractors",
+        "Basic site-progress content capture",
+        "Monthly reach & inquiry report",
+      ],
+      deliverables: [
+        "Character-presenting branding or construction project showcase — 02 videos",
+        "8–10 material-tip, safety & milestone carousels",
+        "2 edited short-form site-progress reels (FB / IG / TikTok)",
+        "Monthly content calendar & LinkedIn/FB publishing",
+        "Basic on-site phone/camera progress capture",
+        "Monthly reach, engagement & inquiry summary",
+        "WhatsApp & email creative support",
+      ],
+    },
+    {
+      id: "gold",
+      name: "Gold",
+      tagline: "Build-Inquiry Growth Engine",
+      badge: "Most Popular",
+      theme: "featured",
+      originalPrice: 45000,
+      price: 38999,
+      highlights: [
+        "Professional site & explainer production",
+        "House & commercial quote ad management",
+        "Live quote dashboard & analytics",
+      ],
+      deliverables: [
+        "Character-presenting branding or construction project showcase — 04 videos",
+        "12–16 high-impact build proof & explainer assets / month",
+        "4 cinema-grade vertical site/handover reels with color & sound",
+        "Active Meta & Google Search quote-generation campaigns",
+        "Pixel, Conversions API & WhatsApp BOQ/inspection routing",
+        "Live client dashboard with CPL & quote-pipeline tracking",
+        "Bi-weekly strategy & lead-quality optimization call",
+      ],
+    },
+    {
+      id: "platinum",
+      name: "Platinum",
+      tagline: "Flagship Contractor Partner",
+      theme: "dark",
+      originalPrice: 65000,
+      price: 55000,
+      highlights: [
+        "Monthly 4K drone & documentary shoots",
+        "Corporate tender & overseas-owner campaigns",
+        "Advanced dashboard & priority support",
+      ],
+      deliverables: [
+        "Dedicated creative producer & B2B/residential buyer",
+        "Monthly 4K drone progress & executive documentary shoot day",
+        "20+ multi-format aerial, crew & handover assets / month",
+        "LinkedIn corporate authority & UK/AU/UAE build-home ads",
+        "Site hoarding, PPE branding & tender PDF deck input",
+        "Advanced attribution dashboard & priority SLA",
+      ],
+    },
+  ],
+  "hotels-hospitality": [
+    {
+      id: "silver",
+      name: "Silver",
+      tagline: "Guest & Dining Visibility",
+      theme: "light",
+      originalPrice: 30000,
+      price: 26999,
+      highlights: [
+        "Social media management for venues",
+        "Basic food, suite & venue capture",
+        "Monthly reach & reservation report",
+      ],
+      deliverables: [
+        "Character-presenting branding or hotel or dining showcase — 02 videos",
+        "8–10 menu, suite, offer & guest-review carousels",
+        "2 edited short-form dining/stay reels (IG / TikTok / FB)",
+        "Monthly seasonal calendar & scheduled publishing",
+        "Basic on-property food & room capture session",
+        "Monthly reach, engagement & reservation summary",
+        "WhatsApp & email creative support",
+      ],
+    },
+    {
+      id: "gold",
+      name: "Gold",
+      tagline: "Direct Booking Growth Engine",
+      badge: "Most Popular",
+      theme: "featured",
+      originalPrice: 45000,
+      price: 38999,
+      highlights: [
+        "Professional resort & culinary production",
+        "Direct-booking ad management (no OTA fee)",
+        "Live booking dashboard & analytics",
+      ],
+      deliverables: [
+        "Character-presenting branding or hotel or dining showcase — 04 videos",
+        "12–16 high-impact stay, pool & dining assets / month",
+        "4 cinema-grade vertical hospitality reels with color & sound",
+        "Active Meta & Google ads for local getaways & tourists",
+        "Pixel, Conversions API & WhatsApp room/table routing",
+        "Live client dashboard with CPL & booking tracking",
+        "Bi-weekly offer & occupancy optimization call",
+      ],
+    },
+    {
+      id: "platinum",
+      name: "Platinum",
+      tagline: "Full Resort Brand Partner",
+      theme: "dark",
+      originalPrice: 65000,
+      price: 55000,
+      highlights: [
+        "Golden-hour cinema, culinary & drone shoots",
+        "Hosted travel & food creator campaigns",
+        "Advanced dashboard & priority support",
+      ],
+      deliverables: [
+        "Dedicated creative producer & hospitality ad buyer",
+        "Monthly golden-hour resort, culinary & 4K drone shoot day",
+        "20+ multi-format stay, food & seasonal offer assets / month",
+        "Curated travel & food creator hosted stay coordination",
+        "Digital menus, 1-tap Google Review NFC & booking CRO input",
+        "Advanced attribution dashboard & priority SLA",
+      ],
+    },
+  ],
+  "interior-exterior": [
+    {
+      id: "silver",
+      name: "Silver",
+      tagline: "Refined Portfolio Presence",
+      theme: "light",
+      originalPrice: 30000,
+      price: 26999,
+      highlights: [
+        "Social media management for studios",
+        "Basic space & showroom capture",
+        "Monthly reach & consult report",
+      ],
+      deliverables: [
+        "Character-presenting branding or interior or exterior showcase — 02 videos",
+        "8–10 before/after, material & lighting-tip carousels",
+        "2 edited short-form reveal/tour reels (IG / TikTok / FB)",
+        "Monthly portfolio calendar & scheduled publishing",
+        "Basic completed-room & showroom capture session",
+        "Monthly reach, engagement & consult summary",
+        "WhatsApp & email creative support",
+      ],
+    },
+    {
+      id: "gold",
+      name: "Gold",
+      tagline: "Consultation Growth Engine",
+      badge: "Most Popular",
+      theme: "featured",
+      originalPrice: 45000,
+      price: 38999,
+      highlights: [
+        "Editorial interior & reveal production",
+        "Homeowner & office consultation ads",
+        "Live consult dashboard & analytics",
+      ],
+      deliverables: [
+        "Character-presenting branding or interior or exterior showcase — 04 videos",
+        "12–16 high-impact interior, facade & craft assets / month",
+        "4 cinema-grade vertical reveal reels with color & sound",
+        "Active Meta & Google Search design-consult campaigns",
+        "Pixel, Conversions API & WhatsApp floor-plan routing",
+        "Live client dashboard with CPL & consult tracking",
+        "Bi-weekly portfolio & lead-quality optimization call",
+      ],
+    },
+    {
+      id: "platinum",
+      name: "Platinum",
+      tagline: "Full Studio Brand Partner",
+      theme: "dark",
+      originalPrice: 65000,
+      price: 55000,
+      highlights: [
+        "Full-day editorial & dusk facade shoots",
+        "Design creator home tours & commissions",
+        "Advanced dashboard & priority support",
+      ],
+      deliverables: [
+        "Dedicated creative producer & design performance buyer",
+        "Monthly full-day editorial interior & dusk facade shoot day",
+        "20+ multi-format room, detail & portfolio assets / month",
+        "Verified Sri Lankan design creator home-tour collaborations",
+        "Portfolio lookbook PDF, sample boards & NFC card input",
+        "Advanced attribution dashboard & priority SLA",
+      ],
+    },
+  ],
+};
+
+export function buildMonthlyPackages(
+  subjectLabel: string
+): IndustryMonthlyPackage[] {
+  return [
+    {
+      id: "silver",
+      name: "Silver",
+      tagline: "Build Your Presence",
+      theme: "light",
+      originalPrice: 30000,
+      price: 26999,
+      highlights: [
+        "Social media management",
+        "Basic content production",
+        "Monthly performance report",
+      ],
+      deliverables: [
+        `Character-presenting branding or ${subjectLabel} showcase — 02 videos`,
+        "8–10 branded feed posts & carousels / month",
+        "2 edited short-form reels (IG / TikTok / FB)",
+        "Monthly content calendar & publishing",
+        "Basic mobile/studio product or location capture",
+        "Monthly reach, engagement & follower summary",
+        "WhatsApp & email creative support",
+      ],
+    },
+    {
+      id: "gold",
+      name: "Gold",
+      tagline: "Grow & Perform",
+      badge: "Most Popular",
+      theme: "featured",
+      originalPrice: 45000,
+      price: 38999,
+      highlights: [
+        "Professional content production",
+        "Advertising campaign management",
+        "Client dashboard & analytics",
+      ],
+      deliverables: [
+        `Character-presenting branding or ${subjectLabel} showcase — 04 videos`,
+        "12–16 high-impact creative assets / month",
+        "4 cinema-grade vertical reels with color & sound",
+        "Active Meta, Google & TikTok paid ad management",
+        "Pixel, Conversions API & WhatsApp lead routing",
+        "Live client dashboard with CPL & ROAS tracking",
+        "Bi-weekly strategy & creative optimization call",
+      ],
+    },
+    {
+      id: "platinum",
+      name: "Platinum",
+      tagline: "Complete Partnership",
+      theme: "dark",
+      originalPrice: 65000,
+      price: 55000,
+      highlights: [
+        "Full-scale production & campaigns",
+        "Influencer collaboration",
+        "Advanced dashboard & priority support",
+      ],
+      deliverables: [
+        "Dedicated creative producer & performance buyer",
+        "Monthly on-location 4K cinema & drone shoot day",
+        "20+ multi-format video, photo & ad assets / month",
+        "Verified creator sourcing & campaign coordination",
+        "Multi-channel ad scaling & landing page CRO input",
+        "Advanced attribution dashboard & priority SLA",
+      ],
+    },
+  ];
+}
+
+export const STANDARD_MONTHLY_PACKAGES: IndustryMonthlyPackage[] =
+  buildMonthlyPackages("brand");
 
 function buildOneTimePackages(
   subjectLabel: string
@@ -559,52 +1201,9 @@ export const INDUSTRY_PAGE_CONFIGS: Record<IndustryPageSlug, IndustryPageConfig>
         cpm: 310,
       },
     ],
-    monthlyPackages: [
-      {
-        id: "silver",
-        name: "Silver",
-        tagline: "Consistent Store Presence",
-        theme: "light",
-        originalPrice: 30000,
-        price: 26999,
-        features: [
-          "Monthly IG, FB & TikTok content management",
-          "5 edited lookbook / try-on reels & 10 posts per month",
-          "New-arrival carousels & size-guide graphics",
-          "Monthly reach & order inquiry summary",
-        ],
-      },
-      {
-        id: "gold",
-        name: "Gold",
-        tagline: "Drop & Order Growth Engine",
-        badge: "Most Popular",
-        theme: "featured",
-        originalPrice: 45000,
-        price: 38999,
-        features: [
-          "8 cinema-grade vertical fashion reels & 15 posts per month",
-          "Active Meta & TikTok collection + WhatsApp order ads",
-          "Catalog retargeting for undecided shoppers",
-          "Live Client & Order Funnel Dashboard",
-        ],
-      },
-      {
-        id: "platinum",
-        name: "Platinum",
-        tagline: "Full Apparel Brand Partner",
-        theme: "dark",
-        originalPrice: 65000,
-        price: 55000,
-        features: [
-          "Dedicated producer + monthly full-day lookbook shoot",
-          "Packaging, hang tags & seasonal launch key visuals",
-          "Vetted fashion creator seeding & promo-code tracking",
-          "Priority SLA, full ROAS attribution & scaling",
-        ],
-      },
-    ],
+    monthlyPackages: INDUSTRY_MONTHLY_PACKAGES["fashion-clothing"],
     oneTimePackages: buildOneTimePackages("fashion"),
+    photographyPackage: INDUSTRY_PHOTOGRAPHY_PACKAGES["fashion-clothing"],
     closingHeadline: "Ready to sell out your next",
     closingAccent: "collection?",
     closingSubtitle:
@@ -957,52 +1556,9 @@ export const INDUSTRY_PAGE_CONFIGS: Record<IndustryPageSlug, IndustryPageConfig>
         cpm: 310,
       },
     ],
-    monthlyPackages: [
-      {
-        id: "silver",
-        name: "Silver",
-        tagline: "Listing Visibility",
-        theme: "light",
-        originalPrice: 30000,
-        price: 26999,
-        features: [
-          "Monthly IG, FB & TikTok listing management",
-          "5 edited property reels & 10 posts per month",
-          "Price, floor-plan & location highlight carousels",
-          "Monthly reach & inquiry summary",
-        ],
-      },
-      {
-        id: "gold",
-        name: "Gold",
-        tagline: "Buyer & Site-Visit Engine",
-        badge: "Most Popular",
-        theme: "featured",
-        originalPrice: 45000,
-        price: 38999,
-        features: [
-          "8 vertical property reels & 15 posts per month",
-          "Local + diaspora Meta & Google buyer lead ads",
-          "Instant WhatsApp brochure & site-visit booking flow",
-          "Live Client & Buyer Funnel Dashboard",
-        ],
-      },
-      {
-        id: "platinum",
-        name: "Platinum",
-        tagline: "Full Project Launch Partner",
-        theme: "dark",
-        originalPrice: 65000,
-        price: 55000,
-        features: [
-          "Dedicated producer + monthly 4K drone & walkthrough shoot",
-          "Project branding, plot maps & WhatsApp PDF brochure",
-          "Creator walkthroughs & multi-country buyer scaling",
-          "Priority SLA, full CRM attribution & reporting",
-        ],
-      },
-    ],
+    monthlyPackages: INDUSTRY_MONTHLY_PACKAGES["real-estate-land"],
     oneTimePackages: buildOneTimePackages("property"),
+    photographyPackage: INDUSTRY_PHOTOGRAPHY_PACKAGES["real-estate-land"],
     closingHeadline: "Ready to sell your next",
     closingAccent: "property faster?",
     closingSubtitle:
@@ -1355,52 +1911,9 @@ export const INDUSTRY_PAGE_CONFIGS: Record<IndustryPageSlug, IndustryPageConfig>
         cpm: 290,
       },
     ],
-    monthlyPackages: [
-      {
-        id: "silver",
-        name: "Silver",
-        tagline: "Active Builder Presence",
-        theme: "light",
-        originalPrice: 30000,
-        price: 26999,
-        features: [
-          "Monthly FB, IG, TikTok & LinkedIn management",
-          "5 edited site-progress reels & 10 posts per month",
-          "Engineering tips & completed-work carousels",
-          "Monthly reach & inquiry summary",
-        ],
-      },
-      {
-        id: "gold",
-        name: "Gold",
-        tagline: "Build-Inquiry Growth Engine",
-        badge: "Most Popular",
-        theme: "featured",
-        originalPrice: 45000,
-        price: 38999,
-        features: [
-          "8 vertical site & explainer reels & 15 posts per month",
-          "Meta & Google Search quote-generation ads",
-          "Instant WhatsApp BOQ / inspection inquiry funnel",
-          "Live Client & Tender Funnel Dashboard",
-        ],
-      },
-      {
-        id: "platinum",
-        name: "Platinum",
-        tagline: "Flagship Contractor Partner",
-        theme: "dark",
-        originalPrice: 65000,
-        price: 55000,
-        features: [
-          "Dedicated producer + monthly 4K drone progress shoot",
-          "Site hoardings, PPE branding & tender PDF deck",
-          "LinkedIn corporate authority & overseas build ads",
-          "Priority SLA, full CRM attribution & reporting",
-        ],
-      },
-    ],
+    monthlyPackages: INDUSTRY_MONTHLY_PACKAGES.construction,
     oneTimePackages: buildOneTimePackages("construction project"),
+    photographyPackage: INDUSTRY_PHOTOGRAPHY_PACKAGES.construction,
     closingHeadline: "Ready to win bigger",
     closingAccent: "construction contracts?",
     closingSubtitle:
@@ -1753,52 +2266,9 @@ export const INDUSTRY_PAGE_CONFIGS: Record<IndustryPageSlug, IndustryPageConfig>
         cpm: 270,
       },
     ],
-    monthlyPackages: [
-      {
-        id: "silver",
-        name: "Silver",
-        tagline: "Guest & Dining Visibility",
-        theme: "light",
-        originalPrice: 30000,
-        price: 26999,
-        features: [
-          "Monthly IG, FB & TikTok venue management",
-          "5 edited food/stay reels & 10 posts per month",
-          "Menu highlights, event promos & review cards",
-          "Monthly reach & reservation inquiry summary",
-        ],
-      },
-      {
-        id: "gold",
-        name: "Gold",
-        tagline: "Direct Booking Growth Engine",
-        badge: "Most Popular",
-        theme: "featured",
-        originalPrice: 45000,
-        price: 38999,
-        features: [
-          "8 vertical resort / dining reels & 15 posts per month",
-          "Local & tourist Meta + Google direct-booking ads",
-          "Instant WhatsApp room / table booking funnel",
-          "Live Client & Booking Funnel Dashboard",
-        ],
-      },
-      {
-        id: "platinum",
-        name: "Platinum",
-        tagline: "Full Resort Brand Partner",
-        theme: "dark",
-        originalPrice: 65000,
-        price: 55000,
-        features: [
-          "Dedicated producer + monthly drone & culinary shoot",
-          "Menus, NFC review stands & guest welcome branding",
-          "Curated travel & food creator hosted stay campaigns",
-          "Priority SLA, full booking attribution & scaling",
-        ],
-      },
-    ],
+    monthlyPackages: INDUSTRY_MONTHLY_PACKAGES["hotels-hospitality"],
     oneTimePackages: buildOneTimePackages("hotel or dining"),
+    photographyPackage: INDUSTRY_PHOTOGRAPHY_PACKAGES["hotels-hospitality"],
     closingHeadline: "Ready to fill more",
     closingAccent: "rooms & tables directly?",
     closingSubtitle:
@@ -2151,52 +2621,9 @@ export const INDUSTRY_PAGE_CONFIGS: Record<IndustryPageSlug, IndustryPageConfig>
         cpm: 390,
       },
     ],
-    monthlyPackages: [
-      {
-        id: "silver",
-        name: "Silver",
-        tagline: "Refined Portfolio Presence",
-        theme: "light",
-        originalPrice: 30000,
-        price: 26999,
-        features: [
-          "Monthly IG, FB & TikTok portfolio management",
-          "5 edited reveal / tour reels & 10 posts per month",
-          "Before/after carousels & simple design tips",
-          "Monthly reach & consultation summary",
-        ],
-      },
-      {
-        id: "gold",
-        name: "Gold",
-        tagline: "Consultation Growth Engine",
-        badge: "Most Popular",
-        theme: "featured",
-        originalPrice: 45000,
-        price: 38999,
-        features: [
-          "8 vertical space & reveal reels & 15 posts per month",
-          "Meta & Google Search consultation lead ads",
-          "Instant WhatsApp floor-plan / booking funnel",
-          "Live Client & Consultation Funnel Dashboard",
-        ],
-      },
-      {
-        id: "platinum",
-        name: "Platinum",
-        tagline: "Full Studio Brand Partner",
-        theme: "dark",
-        originalPrice: 65000,
-        price: 55000,
-        features: [
-          "Dedicated producer + monthly full-day editorial shoot",
-          "Portfolio lookbook PDF, sample boards & NFC cards",
-          "Design creator home tours & high-value ad scaling",
-          "Priority SLA, full CRM attribution & reporting",
-        ],
-      },
-    ],
+    monthlyPackages: INDUSTRY_MONTHLY_PACKAGES["interior-exterior"],
     oneTimePackages: buildOneTimePackages("interior or exterior"),
+    photographyPackage: INDUSTRY_PHOTOGRAPHY_PACKAGES["interior-exterior"],
     closingHeadline: "Ready to attract higher-value",
     closingAccent: "design clients?",
     closingSubtitle:

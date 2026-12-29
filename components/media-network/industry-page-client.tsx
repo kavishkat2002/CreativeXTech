@@ -70,7 +70,7 @@ type SectionNavId =
   | "industry-stats"
   | "industry-segments"
   | "industry-packages";
-type PackageFilter = "onetime" | "monthly";
+type PackageFilter = "onetime" | "monthly" | "photography";
 
 const SECTION_NAV: Array<{ id: SectionNavId; label: string }> = [
   { id: "industry-formats", label: "Formats" },
@@ -255,6 +255,13 @@ export function IndustryPageClient({ slug }: { slug: IndustryPageSlug }) {
   const [segmentKey, setSegmentKey] = useState<string>(config.segments[0].key);
   const [budgetLkr, setBudgetLkr] = useState<number>(350000);
   const [packageFilter, setPackageFilter] = useState<PackageFilter>("onetime");
+  const [selectedPhotoScopes, setSelectedPhotoScopes] = useState<string[]>([]);
+
+  const togglePhotoScope = (scope: string) => {
+    setSelectedPhotoScopes((prev) =>
+      prev.includes(scope) ? prev.filter((s) => s !== scope) : [...prev, scope]
+    );
+  };
 
   // Quote modal
   const [quoteOpen, setQuoteOpen] = useState(false);
@@ -428,6 +435,7 @@ export function IndustryPageClient({ slug }: { slug: IndustryPageSlug }) {
 
   const showMonthly = packageFilter === "monthly";
   const showOneTime = packageFilter === "onetime";
+  const showPhotography = packageFilter === "photography";
 
   return (
     <div className="bg-[#F8F7F4] text-[#121211]">
@@ -1485,12 +1493,13 @@ export function IndustryPageClient({ slug }: { slug: IndustryPageSlug }) {
           <div
             role="tablist"
             aria-label="Filter packages"
-            className="mt-7 inline-flex rounded-full border border-[#E8E5DF] bg-white p-1 text-xs font-semibold"
+            className="mt-7 inline-flex flex-wrap justify-center gap-1 rounded-2xl border border-[#E8E5DF] bg-white p-1 text-xs font-semibold sm:rounded-full"
           >
             {(
               [
                 ["onetime", "One-Time Day (24h)"],
                 ["monthly", "Monthly Retainers"],
+                ["photography", "Photography Session"],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -1783,22 +1792,62 @@ export function IndustryPageClient({ slug }: { slug: IndustryPageSlug }) {
                     </span>
                   </div>
 
-                  <ul className="mt-5 space-y-2.5 text-[13px]">
-                    {pkg.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2.5">
+                  <ul className="mt-5 space-y-2 text-[13px] font-semibold">
+                    {pkg.highlights.map((h) => (
+                      <li key={h} className="flex items-start gap-2.5">
                         <Check
                           className={`mt-0.5 size-4 shrink-0 ${
                             pkg.theme === "light"
                               ? "text-[#F2541B]"
                               : "text-[#FF8D47]"
                           }`}
-                          strokeWidth={2.5}
+                          strokeWidth={2.7}
                           aria-hidden="true"
                         />
-                        <span>{f}</span>
+                        <span>{h}</span>
                       </li>
                     ))}
                   </ul>
+
+                  <div
+                    className={`mt-4 border-t pt-4 ${
+                      pkg.theme === "light"
+                        ? "border-[#ECEAE4]"
+                        : "border-white/15"
+                    }`}
+                  >
+                    <p
+                      className={`font-mono text-[10px] font-semibold tracking-[0.14em] uppercase ${
+                        pkg.theme === "light"
+                          ? "text-[#7B766E]"
+                          : "text-white/60"
+                      }`}
+                    >
+                      Included Deliverables
+                    </p>
+                    <ul
+                      className={`mt-2.5 space-y-2 text-[12.5px] ${
+                        pkg.theme === "light"
+                          ? "text-[#524F49]"
+                          : "text-white/80"
+                      }`}
+                    >
+                      {pkg.deliverables.map((d) => (
+                        <li key={d} className="flex items-start gap-2">
+                          <Check
+                            className={`mt-0.5 size-3.5 shrink-0 ${
+                              pkg.theme === "light"
+                                ? "text-[#F2541B]/80"
+                                : "text-[#FF9161]/90"
+                            }`}
+                            strokeWidth={2.4}
+                            aria-hidden="true"
+                          />
+                          <span>{d}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
 
                   <div className="mt-auto pt-7">
                     <button
@@ -1820,9 +1869,135 @@ export function IndustryPageClient({ slug }: { slug: IndustryPageSlug }) {
             })}
           </div>
         )}
-      </section>
+        {/* Custom Photography Session Package */}
+        {showPhotography && (
+          <div className="mt-10 overflow-hidden rounded-3xl border border-[#E8E5DF] bg-white p-6 sm:p-8 lg:p-10">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-7">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF3ED] px-3 py-1 font-mono text-[10px] font-bold tracking-[0.14em] text-[#F2541B] uppercase">
+                  <Camera className="size-3.5" aria-hidden="true" />
+                  Custom Package
+                </span>
+                <h3 className="mt-3 text-[1.6rem] leading-tight font-extrabold tracking-[-0.025em] text-[#121211] sm:text-[1.95rem]">
+                  {config.photographyPackage.title}
+                </h3>
+                <p className="mt-1 text-xs font-semibold text-[#7B766E]">
+                  {config.photographyPackage.tagline}
+                </p>
+                <p className="mt-3 max-w-[540px] text-[14px] leading-relaxed text-[#524F49]">
+                  {config.photographyPackage.description}
+                </p>
 
-      {/* ─── 7. MINIMALIST CLOSING CTA ─── */}
+                <ul className="mt-6 grid grid-cols-1 gap-2.5 text-[13px] text-[#121211] sm:grid-cols-2">
+                  {config.photographyPackage.deliverables.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check
+                        className="mt-0.5 size-4 shrink-0 text-[#F2541B]"
+                        strokeWidth={2.5}
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <p className="mt-6 border-t border-[#ECEAE4] pt-4 text-[12px] text-[#524F49]">
+                  <span className="font-bold text-[#121211]">Ideal for:</span>{" "}
+                  {config.photographyPackage.idealFor}
+                </p>
+              </div>
+
+              <div className="flex flex-col rounded-2xl bg-[#121110] p-6 text-white sm:p-7 lg:col-span-5">
+                <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#FF9161] uppercase">
+                  Custom Quote
+                </p>
+                <p className="mt-1.5 text-[1.65rem] leading-none font-extrabold">
+                  Tailored Pricing
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-white/65">
+                  Quoted transparently based on shoot duration, location, and
+                  final image count.
+                </p>
+
+                <div className="mt-5 border-t border-white/12 pt-4">
+                  <p className="font-mono text-[10px] font-semibold tracking-[0.14em] text-white/60 uppercase">
+                    Select What You Need (Optional)
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {config.photographyPackage.scopeOptions.map((opt) => {
+                      const active = selectedPhotoScopes.includes(opt);
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => togglePhotoScope(opt)}
+                          className={`cursor-pointer rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors ${
+                            active
+                              ? "border-[#F2541B] bg-[#F2541B] text-white"
+                              : "border-white/15 bg-white/[0.04] text-white/75 hover:border-white/40 hover:text-white"
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-white/85">
+                  <Clock className="size-3.5 text-[#FF9161]" aria-hidden="true" />
+                  <span>{config.photographyPackage.turnaround}</span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const scopeSuffix =
+                      selectedPhotoScopes.length > 0
+                        ? ` (${selectedPhotoScopes.join(", ")})`
+                        : "";
+                    openQuote(
+                      `${config.photographyPackage.title}${scopeSuffix}`,
+                      "Custom Photography Session"
+                    );
+                  }}
+                  className="mt-6 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#F2541B] px-5 text-[13px] font-bold text-white transition-colors hover:bg-[#D84310]"
+                >
+                  <span>Request Custom Photography Quote</span>
+                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                </button>
+
+                <a
+                  href={directWaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2.5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-5 text-xs font-semibold !text-white/90 transition-colors hover:border-white/45"
+                >
+                  <WhatsAppIcon className="size-3.5 text-[#22C55E]" />
+                  <span>Discuss on WhatsApp</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Quiet stills-only shortcut when viewing video/retainer tabs */}
+        {!showPhotography && (
+          <div className="mt-8 text-center">
+            <button
+              type="button"
+              onClick={() => setPackageFilter("photography")}
+              className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#524F49] transition-colors hover:text-[#F2541B]"
+            >
+              <Camera className="size-3.5 text-[#F2541B]" aria-hidden="true" />
+              <span>
+                Looking for stills only? Explore Custom Photography Session
+              </span>
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </section>
       <section className="mx-auto max-w-[1280px] px-4 pb-16 sm:px-6 sm:pb-22 lg:px-8">
         <div className="relative overflow-hidden rounded-3xl bg-[#0E0E11] px-6 py-11 text-white sm:px-11 sm:py-14">
           <img
@@ -1996,6 +2171,7 @@ export function IndustryPageClient({ slug }: { slug: IndustryPageSlug }) {
                         <option>LKR 26,999 / mo (Silver)</option>
                         <option>LKR 38,999 / mo (Gold)</option>
                         <option>LKR 55,000 / mo (Platinum)</option>
+                        <option>Custom Photography Session</option>
                         <option>One-time Launch Shoot</option>
                         <option>Custom Enterprise Retainer</option>
                       </select>

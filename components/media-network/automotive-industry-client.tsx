@@ -7,6 +7,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   BarChart3,
+  Camera,
   Car,
   Check,
   CheckCircle2,
@@ -45,12 +46,16 @@ import {
 
 import { CONTACT_PHONE } from "@/lib/seo";
 import { formatLkr } from "@/lib/media-network";
+import {
+  INDUSTRY_MONTHLY_PACKAGES,
+  INDUSTRY_PHOTOGRAPHY_PACKAGES,
+} from "@/lib/media-industry-pages";
 import { addMediaLead, useIsClient } from "@/lib/media-dashboard-store";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
 
 type PillarId = "content" | "brand" | "social" | "digital";
 type SectionNavId = "auto-reels" | "auto-pillars" | "verified-proof" | "auto-stats" | "auto-packages";
-type PackageFilter = "onetime" | "monthly";
+type PackageFilter = "onetime" | "monthly" | "photography";
 
 interface AutoPillar {
   id: PillarId;
@@ -511,51 +516,8 @@ const BUDGET_PRESETS = [
   { label: "LKR 1.5M", value: 1500000 },
 ];
 
-const AUTO_PACKAGES = [
-  {
-    id: "silver",
-    name: "Silver",
-    tagline: "Showroom Presence",
-    theme: "light" as const,
-    originalPrice: 30000,
-    price: 26999,
-    features: [
-      "Monthly IG, FB & TikTok content management",
-      "5 edited showroom / vehicle reels & 10 posts per month",
-      "Spec comparison carousels & delivery posts",
-      "Monthly reach & engagement summary",
-    ],
-  },
-  {
-    id: "gold",
-    name: "Gold",
-    tagline: "Test-Drive Growth Engine",
-    badge: "Most Popular",
-    theme: "featured" as const,
-    originalPrice: 45000,
-    price: 38999,
-    features: [
-      "8 cinema-grade vertical auto reels & 15 posts per month",
-      "Active Meta, Google & TikTok lead campaigns",
-      "Instant WhatsApp test-drive booking funnel",
-      "Live Client & Sales Lead Funnel Dashboard",
-    ],
-  },
-  {
-    id: "platinum",
-    name: "Platinum",
-    tagline: "Full Launch Partner",
-    theme: "dark" as const,
-    originalPrice: 65000,
-    price: 55000,
-    features: [
-      "Dedicated producer + monthly 4K rolling/drone shoot",
-      "Dealership branding & launch key visuals",
-      "Auto reviewer & creator seeding coordination",
-      "Priority SLA, full CRM attribution & scaling",
-    ],
-  },
-];
+const AUTO_MONTHLY_PACKAGES = INDUSTRY_MONTHLY_PACKAGES.automotive;
+const AUTO_PHOTOGRAPHY_PACKAGE = INDUSTRY_PHOTOGRAPHY_PACKAGES.automotive;
 
 const AUTO_ONE_TIME_PACKAGES = [
   {
@@ -703,6 +665,13 @@ export function AutomotiveIndustryClient() {
   const [segmentKey, setSegmentKey] = useState<(typeof AUTO_SEGMENTS)[number]["key"]>("dealership");
   const [budgetLkr, setBudgetLkr] = useState<number>(350000);
   const [packageFilter, setPackageFilter] = useState<PackageFilter>("onetime");
+  const [selectedPhotoScopes, setSelectedPhotoScopes] = useState<string[]>([]);
+
+  const togglePhotoScope = (scope: string) => {
+    setSelectedPhotoScopes((prev) =>
+      prev.includes(scope) ? prev.filter((s) => s !== scope) : [...prev, scope]
+    );
+  };
 
   // Modals & Reels state
   const [quoteOpen, setQuoteOpen] = useState(false);
@@ -957,6 +926,7 @@ export function AutomotiveIndustryClient() {
 
   const showMonthly = packageFilter === "monthly";
   const showOneTime = packageFilter === "onetime";
+  const showPhotography = packageFilter === "photography";
 
   return (
     <div className="bg-[#F8F7F4] text-[#121211]">
@@ -1053,9 +1023,8 @@ export function AutomotiveIndustryClient() {
 
       {/* ─── STICKY IN-PAGE SECTION NAV ─── */}
       <div
-        className={`sticky top-0 z-[45] border-b border-[#E8E5DF] bg-[#F8F7F4]/95 backdrop-blur-md transition-shadow duration-300 ${
-          pastHero ? "shadow-[0_6px_24px_-14px_rgba(18,16,14,0.22)]" : ""
-        }`}
+        className={`sticky top-0 z-[45] border-b border-[#E8E5DF] bg-[#F8F7F4]/95 backdrop-blur-md transition-shadow duration-300 ${pastHero ? "shadow-[0_6px_24px_-14px_rgba(18,16,14,0.22)]" : ""
+          }`}
       >
         <div className="mx-auto flex h-[52px] max-w-[1280px] items-center justify-between gap-2.5 px-3.5 sm:h-14 sm:gap-4 sm:px-6 lg:px-8">
           <nav
@@ -1068,11 +1037,10 @@ export function AutomotiveIndustryClient() {
                 <a
                   key={item.id}
                   href={`#${item.id}`}
-                  className={`shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-colors sm:px-3.5 sm:text-xs ${
-                    isActive
-                      ? "bg-[#121211] !text-white"
-                      : "!text-[#524F49] hover:bg-[#ECEAE4] hover:!text-[#121211]"
-                  }`}
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-colors sm:px-3.5 sm:text-xs ${isActive
+                    ? "bg-[#121211] !text-white"
+                    : "!text-[#524F49] hover:bg-[#ECEAE4] hover:!text-[#121211]"
+                    }`}
                 >
                   {item.label}
                 </a>
@@ -2232,12 +2200,13 @@ export function AutomotiveIndustryClient() {
           <div
             role="tablist"
             aria-label="Filter automotive packages"
-            className="mt-7 inline-flex rounded-full border border-[#E8E5DF] bg-white p-1 text-xs font-semibold"
+            className="mt-7 inline-flex flex-wrap justify-center gap-1 rounded-2xl border border-[#E8E5DF] bg-white p-1 text-xs font-semibold sm:rounded-full"
           >
             {(
               [
                 ["onetime", "One-Time Day (24h)"],
                 ["monthly", "Monthly Retainers"],
+                ["photography", "Photography Session"],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -2260,7 +2229,7 @@ export function AutomotiveIndustryClient() {
         {/* Monthly Retainer Packages */}
         {showMonthly && (
           <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {AUTO_PACKAGES.map((pkg) => {
+            {AUTO_MONTHLY_PACKAGES.map((pkg) => {
               const cardClasses =
                 pkg.theme === "featured"
                   ? "cx-media-gold-card border-[#D96926]/45 text-white"
@@ -2338,19 +2307,57 @@ export function AutomotiveIndustryClient() {
                     </span>
                   </div>
 
-                  <ul className="mt-5 space-y-2.5 text-[13px]">
-                    {pkg.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2.5">
+                  <ul className="mt-5 space-y-2 text-[13px] font-semibold">
+                    {pkg.highlights.map((h) => (
+                      <li key={h} className="flex items-start gap-2.5">
                         <Check
-                          className={`mt-0.5 size-4 shrink-0 ${pkg.theme === "light" ? "text-[#F2541B]" : "text-[#FF8D47]"
+                          className={`mt-0.5 size-4 shrink-0 ${pkg.theme === "light"
+                            ? "text-[#F2541B]"
+                            : "text-[#FF8D47]"
                             }`}
-                          strokeWidth={2.5}
+                          strokeWidth={2.7}
                           aria-hidden="true"
                         />
-                        <span>{f}</span>
+                        <span>{h}</span>
                       </li>
                     ))}
                   </ul>
+
+                  <div
+                    className={`mt-4 border-t pt-4 ${pkg.theme === "light"
+                      ? "border-[#ECEAE4]"
+                      : "border-white/15"
+                      }`}
+                  >
+                    <p
+                      className={`font-mono text-[10px] font-semibold tracking-[0.14em] uppercase ${pkg.theme === "light"
+                        ? "text-[#7B766E]"
+                        : "text-white/60"
+                        }`}
+                    >
+                      Included Deliverables
+                    </p>
+                    <ul
+                      className={`mt-2.5 space-y-2 text-[12.5px] ${pkg.theme === "light"
+                        ? "text-[#524F49]"
+                        : "text-white/80"
+                        }`}
+                    >
+                      {pkg.deliverables.map((d) => (
+                        <li key={d} className="flex items-start gap-2">
+                          <Check
+                            className={`mt-0.5 size-3.5 shrink-0 ${pkg.theme === "light"
+                              ? "text-[#F2541B]/80"
+                              : "text-[#FF9161]/90"
+                              }`}
+                            strokeWidth={2.4}
+                            aria-hidden="true"
+                          />
+                          <span>{d}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
 
                   <div className="mt-auto pt-7">
                     <button
@@ -2538,6 +2545,134 @@ export function AutomotiveIndustryClient() {
                 );
               })}
             </div>
+          </div>
+        )}
+        {/* Custom Photography Session Package */}
+        {showPhotography && (
+          <div className="mt-10 overflow-hidden rounded-3xl border border-[#E8E5DF] bg-white p-6 sm:p-8 lg:p-10">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-7">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF3ED] px-3 py-1 font-mono text-[10px] font-bold tracking-[0.14em] text-[#F2541B] uppercase">
+                  <Camera className="size-3.5" aria-hidden="true" />
+                  Custom Package
+                </span>
+                <h3 className="mt-3 text-[1.6rem] leading-tight font-extrabold tracking-[-0.025em] text-[#121211] sm:text-[1.95rem]">
+                  {AUTO_PHOTOGRAPHY_PACKAGE.title}
+                </h3>
+                <p className="mt-1 text-xs font-semibold text-[#7B766E]">
+                  {AUTO_PHOTOGRAPHY_PACKAGE.tagline}
+                </p>
+                <p className="mt-3 max-w-[540px] text-[14px] leading-relaxed text-[#524F49]">
+                  {AUTO_PHOTOGRAPHY_PACKAGE.description}
+                </p>
+
+                <ul className="mt-6 grid grid-cols-1 gap-2.5 text-[13px] text-[#121211] sm:grid-cols-2">
+                  {AUTO_PHOTOGRAPHY_PACKAGE.deliverables.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check
+                        className="mt-0.5 size-4 shrink-0 text-[#F2541B]"
+                        strokeWidth={2.5}
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <p className="mt-6 border-t border-[#ECEAE4] pt-4 text-[12px] text-[#524F49]">
+                  <span className="font-bold text-[#121211]">Ideal for:</span>{" "}
+                  {AUTO_PHOTOGRAPHY_PACKAGE.idealFor}
+                </p>
+              </div>
+
+              <div className="flex flex-col rounded-2xl bg-[#121110] p-6 text-white sm:p-7 lg:col-span-5">
+                <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#FF9161] uppercase">
+                  Custom Quote
+                </p>
+                <p className="mt-1.5 text-[1.65rem] leading-none font-extrabold">
+                  Tailored Pricing
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-white/65">
+                  Quoted transparently based on vehicle count, location, and
+                  final image count.
+                </p>
+
+                <div className="mt-5 border-t border-white/12 pt-4">
+                  <p className="font-mono text-[10px] font-semibold tracking-[0.14em] text-white/60 uppercase">
+                    Select What You Need (Optional)
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {AUTO_PHOTOGRAPHY_PACKAGE.scopeOptions.map((opt) => {
+                      const active = selectedPhotoScopes.includes(opt);
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => togglePhotoScope(opt)}
+                          className={`cursor-pointer rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors ${
+                            active
+                              ? "border-[#F2541B] bg-[#F2541B] text-white"
+                              : "border-white/15 bg-white/[0.04] text-white/75 hover:border-white/40 hover:text-white"
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-white/85">
+                  <Clock className="size-3.5 text-[#FF9161]" aria-hidden="true" />
+                  <span>{AUTO_PHOTOGRAPHY_PACKAGE.turnaround}</span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const scopeSuffix =
+                      selectedPhotoScopes.length > 0
+                        ? ` (${selectedPhotoScopes.join(", ")})`
+                        : "";
+                    openQuote(
+                      `${AUTO_PHOTOGRAPHY_PACKAGE.title}${scopeSuffix}`,
+                      "Custom Photography Session"
+                    );
+                  }}
+                  className="mt-6 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#F2541B] px-5 text-[13px] font-bold text-white transition-colors hover:bg-[#D84310]"
+                >
+                  <span>Request Custom Photography Quote</span>
+                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                </button>
+
+                <a
+                  href={directWaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2.5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-5 text-xs font-semibold !text-white/90 transition-colors hover:border-white/45"
+                >
+                  <WhatsAppIcon className="size-3.5 text-[#22C55E]" />
+                  <span>Discuss on WhatsApp</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Quiet stills-only shortcut when viewing video/retainer tabs */}
+        {!showPhotography && (
+          <div className="mt-8 text-center">
+            <button
+              type="button"
+              onClick={() => setPackageFilter("photography")}
+              className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#524F49] transition-colors hover:text-[#F2541B]"
+            >
+              <Camera className="size-3.5 text-[#F2541B]" aria-hidden="true" />
+              <span>
+                Looking for stills only? Explore Custom Photography Session
+              </span>
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </button>
           </div>
         )}
       </section>
@@ -2875,6 +3010,7 @@ export function AutomotiveIndustryClient() {
                         <option>LKR 26,999 / mo (Silver)</option>
                         <option>LKR 38,999 / mo (Gold)</option>
                         <option>LKR 55,000 / mo (Platinum)</option>
+                        <option>Custom Photography Session</option>
                         <option>LKR 7,000 — One-Time Day Package 01</option>
                         <option>LKR 8,500 — One-Time Day Package 02</option>
                         <option>One-time Launch Shoot</option>
