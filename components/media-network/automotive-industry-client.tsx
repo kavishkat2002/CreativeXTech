@@ -783,7 +783,7 @@ export function AutomotiveIndustryClient() {
       ([entry]) => {
         setPastHero(!entry.isIntersecting);
       },
-      { rootMargin: "-74px 0px 0px 0px", threshold: 0 }
+      { rootMargin: "-68px 0px 0px 0px", threshold: 0 }
     );
     observer.observe(heroEl);
     return () => observer.disconnect();
@@ -1053,14 +1053,14 @@ export function AutomotiveIndustryClient() {
 
       {/* ─── STICKY IN-PAGE SECTION NAV ─── */}
       <div
-        className={`sticky top-[68px] z-30 border-b border-[#E8E5DF] bg-[#F8F7F4]/95 backdrop-blur-md transition-shadow duration-300 sm:top-[74px] lg:top-0 lg:z-[45] ${
-          pastHero ? "lg:shadow-[0_6px_24px_-14px_rgba(18,16,14,0.22)]" : ""
+        className={`sticky top-0 z-[45] border-b border-[#E8E5DF] bg-[#F8F7F4]/95 backdrop-blur-md transition-shadow duration-300 ${
+          pastHero ? "shadow-[0_6px_24px_-14px_rgba(18,16,14,0.22)]" : ""
         }`}
       >
-        <div className="mx-auto flex h-12 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-14 lg:px-8">
+        <div className="mx-auto flex h-[52px] max-w-[1280px] items-center justify-between gap-2.5 px-3.5 sm:h-14 sm:gap-4 sm:px-6 lg:px-8">
           <nav
             aria-label="Automotive page sections"
-            className="cx-media-no-scrollbar flex items-center gap-1 overflow-x-auto sm:gap-2"
+            className="cx-media-no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto sm:gap-2"
           >
             {SECTION_NAV.map((item) => {
               const isActive = activeSection === item.id;
@@ -1068,16 +1068,37 @@ export function AutomotiveIndustryClient() {
                 <a
                   key={item.id}
                   href={`#${item.id}`}
-                  className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${isActive
-                    ? "bg-[#121211] !text-white"
-                    : "!text-[#524F49] hover:bg-[#ECEAE4] hover:!text-[#121211]"
-                    }`}
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-colors sm:px-3.5 sm:text-xs ${
+                    isActive
+                      ? "bg-[#121211] !text-white"
+                      : "!text-[#524F49] hover:bg-[#ECEAE4] hover:!text-[#121211]"
+                  }`}
                 >
                   {item.label}
                 </a>
               );
             })}
           </nav>
+
+          {/* Mobile compact actions */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:hidden">
+            <a
+              href={directWaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat on WhatsApp"
+              className="inline-flex size-8 items-center justify-center rounded-full border border-[#E8E5DF] bg-white transition-colors hover:border-[#16A34A]/60"
+            >
+              <WhatsAppIcon className="size-3.5 text-[#16A34A]" />
+            </a>
+            <button
+              type="button"
+              onClick={() => openQuote("Automotive Quick Booking")}
+              className="inline-flex h-8 cursor-pointer items-center rounded-full bg-[#F2541B] px-3 text-[11px] font-bold text-white transition-colors hover:bg-[#D84310]"
+            >
+              Book
+            </button>
+          </div>
 
           <div className="hidden shrink-0 items-center gap-2 sm:flex">
             <a
@@ -1104,7 +1125,7 @@ export function AutomotiveIndustryClient() {
       {/* ─── 2. REAL AGENCY CUTS (REELS SHOWCASE) ─── */}
       <section
         id="auto-reels"
-        className="scroll-mt-32 lg:scroll-mt-16 bg-[#0A0A0D] py-16 text-white sm:py-22"
+        className="scroll-mt-16 bg-[#0A0A0D] py-16 text-white sm:py-22"
       >
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -1244,7 +1265,7 @@ export function AutomotiveIndustryClient() {
       {/* ─── 3. MINIMALIST 4-PILLAR SERVICES ─── */}
       <section
         id="auto-pillars"
-        className="mx-auto max-w-[1280px] scroll-mt-32 lg:scroll-mt-16 px-4 py-16 sm:px-6 sm:py-22 lg:px-8"
+        className="mx-auto max-w-[1280px] scroll-mt-16 px-4 py-16 sm:px-6 sm:py-22 lg:px-8"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -1668,7 +1689,7 @@ export function AutomotiveIndustryClient() {
       {/* ─── 4. VERIFIED AUTOMOTIVE GROWTH PROOF ─── */}
       <section
         id="verified-proof"
-        className="scroll-mt-32 lg:scroll-mt-16 border-y border-[#E8E5DF] bg-white py-16 sm:py-22"
+        className="scroll-mt-16 border-y border-[#E8E5DF] bg-white py-16 sm:py-22"
       >
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -1821,7 +1842,7 @@ export function AutomotiveIndustryClient() {
       {/* ─── 5. BENCHMARKS & INTERACTIVE ROI ESTIMATOR ─── */}
       <section
         id="auto-stats"
-        className="mx-auto max-w-[1280px] scroll-mt-32 lg:scroll-mt-16 px-4 py-16 sm:px-6 sm:py-22 lg:px-8"
+        className="mx-auto max-w-[1280px] scroll-mt-16 px-4 py-16 sm:px-6 sm:py-22 lg:px-8"
       >
         <div className="overflow-hidden rounded-3xl bg-[#101012] p-6 text-white sm:p-9 lg:p-11">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
@@ -2193,7 +2214,7 @@ export function AutomotiveIndustryClient() {
       {/* ─── 6. PACKAGES (WITH CLEAN FILTER SWITCHER) ─── */}
       <section
         id="auto-packages"
-        className="mx-auto max-w-[1280px] scroll-mt-32 lg:scroll-mt-16 px-4 py-16 sm:px-6 sm:py-22 lg:px-8"
+        className="mx-auto max-w-[1280px] scroll-mt-16 px-4 py-16 sm:px-6 sm:py-22 lg:px-8"
       >
         <div className="flex flex-col items-center text-center">
           <p className="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#F2541B] uppercase">
@@ -2284,15 +2305,13 @@ export function AutomotiveIndustryClient() {
                   </div>
 
                   <div
-                    className={`mt-5 flex flex-wrap items-center justify-between gap-2.5 border-y py-4 tabular-nums ${
-                      pkg.theme === "light" ? "border-[#ECEAE4]" : "border-white/15"
-                    }`}
+                    className={`mt-5 flex flex-wrap items-center justify-between gap-2.5 border-y py-4 tabular-nums ${pkg.theme === "light" ? "border-[#ECEAE4]" : "border-white/15"
+                      }`}
                   >
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                       <span
-                        className={`text-xs font-medium line-through ${
-                          pkg.theme === "light" ? "text-[#7B766E]" : "text-white/55"
-                        }`}
+                        className={`text-xs font-medium line-through ${pkg.theme === "light" ? "text-[#7B766E]" : "text-white/55"
+                          }`}
                       >
                         {formatLkr(pkg.originalPrice)}
                       </span>
@@ -2300,22 +2319,20 @@ export function AutomotiveIndustryClient() {
                         {formatLkr(pkg.price)}
                       </span>
                       <span
-                        className={`text-xs ${
-                          pkg.theme === "light" ? "text-[#7B766E]" : "text-white/65"
-                        }`}
+                        className={`text-xs ${pkg.theme === "light" ? "text-[#7B766E]" : "text-white/65"
+                          }`}
                       >
                         / Month
                       </span>
                     </div>
 
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${
-                        pkg.theme === "featured"
-                          ? "bg-white/20 text-white"
-                          : pkg.theme === "dark"
-                            ? "bg-[#F2541B]/20 text-[#FF9161]"
-                            : "bg-[#FFF3ED] text-[#D84310]"
-                      }`}
+                      className={`inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${pkg.theme === "featured"
+                        ? "bg-white/20 text-white"
+                        : pkg.theme === "dark"
+                          ? "bg-[#F2541B]/20 text-[#FF9161]"
+                          : "bg-[#FFF3ED] text-[#D84310]"
+                        }`}
                     >
                       Save {formatLkr(pkg.originalPrice - pkg.price)}
                     </span>
@@ -2479,11 +2496,10 @@ export function AutomotiveIndustryClient() {
                     </ul>
 
                     <div
-                      className={`mt-5 flex items-center gap-3.5 rounded-2xl border p-3.5 ${
-                        isDark
-                          ? "border-[#D99B26]/35 bg-[#D99B26]/[0.09] text-white"
-                          : "border-[#E5D3AD] bg-[#FDF9F0] text-[#121211]"
-                      }`}
+                      className={`mt-5 flex items-center gap-3.5 rounded-2xl border p-3.5 ${isDark
+                        ? "border-[#D99B26]/35 bg-[#D99B26]/[0.09] text-white"
+                        : "border-[#E5D3AD] bg-[#FDF9F0] text-[#121211]"
+                        }`}
                     >
                       <GuaranteedDeliverySeal
                         size="md"
@@ -2491,9 +2507,8 @@ export function AutomotiveIndustryClient() {
                       />
                       <div className="min-w-0">
                         <p
-                          className={`font-mono text-[9.5px] font-bold tracking-[0.16em] uppercase ${
-                            isDark ? "text-[#F6CE6F]" : "text-[#B07612]"
-                          }`}
+                          className={`font-mono text-[9.5px] font-bold tracking-[0.16em] uppercase ${isDark ? "text-[#F6CE6F]" : "text-[#B07612]"
+                            }`}
                         >
                           24-Hour Delivery Guarantee
                         </p>
@@ -2501,9 +2516,8 @@ export function AutomotiveIndustryClient() {
                           Guaranteed delivery within 24 hours
                         </p>
                         <p
-                          className={`mt-0.5 text-[11px] leading-snug ${
-                            isDark ? "text-white/65" : "text-[#524F49]"
-                          }`}
+                          className={`mt-0.5 text-[11px] leading-snug ${isDark ? "text-white/65" : "text-[#524F49]"
+                            }`}
                         >
                           Final edited videos delivered within 24h of shoot wrap
                         </p>

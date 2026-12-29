@@ -52,6 +52,31 @@ export function MediaFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/media-network/industries/fashion-clothing" className="transition-colors hover:text-[#F2541B]">
+                Fashion &amp; Clothing
+              </Link>
+            </li>
+            <li>
+              <Link href="/media-network/industries/real-estate-land" className="transition-colors hover:text-[#F2541B]">
+                Real Estate &amp; Land
+              </Link>
+            </li>
+            <li>
+              <Link href="/media-network/industries/construction" className="transition-colors hover:text-[#F2541B]">
+                Construction Media
+              </Link>
+            </li>
+            <li>
+              <Link href="/media-network/industries/hotels-hospitality" className="transition-colors hover:text-[#F2541B]">
+                Hotels &amp; Hospitality
+              </Link>
+            </li>
+            <li>
+              <Link href="/media-network/industries/interior-exterior" className="transition-colors hover:text-[#F2541B]">
+                Interior &amp; Exterior
+              </Link>
+            </li>
+            <li>
               <Link href="/media-network#services" className="transition-colors hover:text-[#F2541B]">
                 Media Services
               </Link>

@@ -196,6 +196,7 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
   {
     id: "fashion-clothing",
     title: "Fashion & Clothing",
+    href: "/media-network/industries/fashion-clothing",
     image: "/media-network/industry-fashion.jpg",
     icon: "shirt",
     tagline: "Seasonal lookbooks, e-commerce catalogs & creator drops.",
@@ -215,6 +216,7 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
   {
     id: "real-estate-land",
     title: "Real Estate & Land",
+    href: "/media-network/industries/real-estate-land",
     image: "/media-network/industry-real-estate.jpg",
     icon: "home",
     tagline: "Twilight villa films, aerial land maps & qualified buyer leads.",
@@ -234,6 +236,7 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
   {
     id: "construction",
     title: "Construction",
+    href: "/media-network/industries/construction",
     image: "/media-network/industry-construction.jpg",
     icon: "layers",
     tagline: "Progress documentaries, corporate brand films & B2B trust.",
@@ -253,6 +256,7 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
   {
     id: "hotels-hospitality",
     title: "Hotels & Hospitality",
+    href: "/media-network/industries/hotels-hospitality",
     image: "/media-network/industry-hospitality.jpg",
     icon: "building",
     tagline: "Direct booking visuals, culinary reels & travel creator stays.",
@@ -272,6 +276,7 @@ export const INDUSTRY_VERTICALS: IndustryVertical[] = [
   {
     id: "interior-exterior",
     title: "Interior & Exterior",
+    href: "/media-network/industries/interior-exterior",
     image: "/media-network/industry-interiors.jpg",
     icon: "sofa",
     tagline: "Architectural portfolios, before/after transformations & client leads.",
