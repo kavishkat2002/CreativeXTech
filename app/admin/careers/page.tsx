@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   AlertCircle,
   CheckCircle2,
+  Download,
   Edit,
   ExternalLink,
   FileText,
@@ -32,7 +33,54 @@ type ATSFilterVerdict = "all" | "shortlisted" | "review" | "filtered_out";
 
 export default function AdminCareersPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("jobs");
+  const [downloadingCv, setDownloadingCv] = useState(false);
   const [jobs, setJobs] = useState<JobPost[]>([]);
+
+  const handleDownloadCV = async (app: JobApplication) => {
+    const safeName = (app.applicant_name || "candidate")
+      .trim()
+      .replace(/[^a-zA-Z0-9_-]+/g, "_");
+    const filename = app.resume_filename || `${safeName}_CV.pdf`;
+
+    if (app.resume_url) {
+      setDownloadingCv(true);
+      try {
+        const res = await fetch(app.resume_url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(blobUrl);
+        return;
+      } catch {
+        // Fallback: open direct URL in new tab if CORS blocks blob fetch
+        window.open(app.resume_url, "_blank", "noopener,noreferrer");
+        return;
+      } finally {
+        setDownloadingCv(false);
+      }
+    }
+
+    if (app.resume_text) {
+      const txtName = filename.replace(/\.[^.]+$/, "") + "_extracted.txt";
+      const blob = new Blob([app.resume_text], {
+        type: "text/plain;charset=utf-8",
+      });
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = txtName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(blobUrl);
+    }
+  };
   const [applications, setApplications] = useState<JobApplication[]>([]);
   const [loading, setLoading] = useState(true);
   const [dbError, setDbError] = useState<string>("");
@@ -1136,10 +1184,68 @@ export default function AdminCareersPage() {
                             Portfolio ↗
                           </a>
                         )}
-                        {activeSelectedApp.resume_filename && (
-                          <span style={{ color: "#666" }}>
-                            CV: {activeSelectedApp.resume_filename}
-                          </span>
+                        {(activeSelectedApp.resume_filename ||
+                          activeSelectedApp.resume_url ||
+                          activeSelectedApp.resume_text) && (
+                          <div
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "8px",
+                              flexWrap: "wrap",
+                            }}
+                          >
+                            <button
+                              type="button"
+                              disabled={downloadingCv}
+                              onClick={() => handleDownloadCV(activeSelectedApp)}
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "5px",
+                                padding: "4px 10px",
+                                background: activeSelectedApp.resume_url
+                                  ? "#111827"
+                                  : "#f4f4f5",
+                                color: activeSelectedApp.resume_url
+                                  ? "#ffffff"
+                                  : "#18181b",
+                                border: activeSelectedApp.resume_url
+                                  ? "1px solid #111827"
+                                  : "1px solid #d4d4d8",
+                                borderRadius: "6px",
+                                fontSize: "12px",
+                                fontWeight: 600,
+                                cursor: downloadingCv ? "wait" : "pointer",
+                              }}
+                              title={
+                                activeSelectedApp.resume_url
+                                  ? `Download ${activeSelectedApp.resume_filename || "CV"}`
+                                  : "Original file not in storage — download extracted CV text"
+                              }
+                            >
+                              <Download size={13} />
+                              {downloadingCv
+                                ? "Downloading..."
+                                : activeSelectedApp.resume_url
+                                  ? `Download CV (${activeSelectedApp.resume_filename || "File"})`
+                                  : `Download CV Text (${activeSelectedApp.resume_filename || "Extracted"})`}
+                            </button>
+                            {activeSelectedApp.resume_url && (
+                              <a
+                                href={activeSelectedApp.resume_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                style={{
+                                  color: "#0066cc",
+                                  fontWeight: 600,
+                                  textDecoration: "none",
+                                }}
+                              >
+                                Preview CV ↗
+                              </a>
+                            )}
+                          </div>
                         )}
                       </div>
                     </div>
