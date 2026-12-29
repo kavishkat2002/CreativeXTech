@@ -22,7 +22,6 @@ import {
   Play,
   Share2,
   Shield,
-  ShieldCheck,
   Sparkles,
   Store,
   TrendingUp,
@@ -1544,9 +1543,13 @@ export function AutomotiveIndustryClient() {
                 <p className="font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#524F49] uppercase">
                   Verified Results
                 </p>
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 uppercase">
-                  <ShieldCheck className="size-3" aria-hidden="true" />
-                  Meta Verified
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#1849F0]/20 bg-[#EFF4FF] py-1 pr-3 pl-1.5 font-mono text-[10.5px] font-bold tracking-[0.12em] text-[#1849F0] uppercase">
+                  <img
+                    src="/media-network/meta-verified-badge.png"
+                    alt="Meta Verified"
+                    className="size-6 shrink-0 object-contain"
+                  />
+                  <span>Meta Verified</span>
                 </span>
               </div>
               <h2 className="mt-2 text-[1.95rem] leading-[1.08] font-extrabold tracking-[-0.03em] text-[#121211] sm:text-[2.35rem]">
@@ -2511,9 +2514,13 @@ export function AutomotiveIndustryClient() {
               </div>
 
               <div className="md:col-span-6">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.12em] text-emerald-300 uppercase">
-                  <ShieldCheck className="size-3.5" aria-hidden="true" />
-                  {activeProof.tag} · Verified
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#4F7CFF]/35 bg-[#1849F0]/20 py-1 pr-3 pl-1.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-[#A5C0FF] uppercase">
+                  <img
+                    src="/media-network/meta-verified-badge.png"
+                    alt="Meta Verified"
+                    className="size-5 shrink-0 object-contain"
+                  />
+                  <span>{activeProof.tag} · Verified</span>
                 </span>
 
                 <h3 className="mt-3 text-xl leading-tight font-extrabold text-white sm:text-2xl">
