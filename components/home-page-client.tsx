@@ -17,6 +17,7 @@ import { supabaseBrowserClient } from "@/lib/supabase-client";
 
 const partnerLogos = [
   { name: "CreativeX Lab", src: "/partners/creativex-lab.png" },
+  { name: "CreativeX Media", src: "/partners/creativex-media.png" },
   { name: "XCard", src: "/partners/xcard.png" },
   { name: "Creative Store", src: "/partners/creative-store.png" },
   { name: "SHENZEE Store", src: "/partners/shenzee.png" },
