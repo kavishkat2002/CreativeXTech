@@ -4,6 +4,13 @@ html:has(.cx-media-shell) {
   scroll-behavior: smooth;
 }
 
+@media (min-width: 1024px) {
+  html[data-cx-auto-nav="pinned"] .cx-media-main-header {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 .cx-media-shell {
   --media-bg: #f8f7f4;
   --media-surface: #ffffff;

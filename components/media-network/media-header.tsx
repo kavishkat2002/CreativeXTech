@@ -45,7 +45,7 @@ export function MediaHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E8E5DF] bg-white/95 backdrop-blur-md">
+    <header className="cx-media-main-header sticky top-0 z-40 border-b border-[#E8E5DF] bg-white/95 backdrop-blur-md transition-opacity duration-300">
       <div className="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between gap-4 px-4 sm:h-[74px] sm:px-6 lg:px-8">
         {/* Dual Brand Lockup: CreativeX Technology | ▶ Media Network */}
         <Link
