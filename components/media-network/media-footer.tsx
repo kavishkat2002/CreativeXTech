@@ -1,8 +1,9 @@
 import React from "react";
 import Link from "next/link";
-import { Mail, MapPin, Phone, Play } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 
 import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/seo";
+import { MediaLogo } from "@/components/media-network/media-logo";
 
 export function MediaFooter() {
   return (
@@ -10,24 +11,7 @@ export function MediaFooter() {
       <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-10 px-4 py-14 sm:px-6 md:grid-cols-12 lg:px-8">
         {/* Brand Column */}
         <div className="md:col-span-4">
-          <div className="flex items-center gap-3">
-            <img
-              src="/brand/creativex-logo-light.png"
-              alt="CreativeX Technology"
-              width={132}
-              height={32}
-              className="h-7 w-auto object-contain"
-            />
-            <span className="h-6 w-px bg-white/20" aria-hidden="true" />
-            <span className="inline-flex items-center gap-1.5">
-              <span className="flex size-6 items-center justify-center rounded-full border border-[#F2541B] text-[#F2541B]">
-                <Play className="ml-0.5 size-3 fill-[#F2541B]" aria-hidden="true" />
-              </span>
-              <span className="text-sm font-bold tracking-tight text-white">
-                Media Network
-              </span>
-            </span>
-          </div>
+          <MediaLogo variant="light" imgClassName="h-9 w-auto object-contain" />
           <p className="mt-4 max-w-[300px] text-[13px] leading-relaxed text-white/60">
             Professional media production, performance advertising, and verified
             creator campaigns built for ambitious brands across Sri Lanka and

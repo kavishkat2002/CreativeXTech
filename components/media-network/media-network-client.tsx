@@ -170,13 +170,22 @@ export function MediaNetworkClient() {
     [selectedServiceId]
   );
 
+  const selectedServiceIndex = useMemo(
+    () => Math.max(0, MEDIA_SERVICES.findIndex((s) => s.id === selectedService.id)),
+    [selectedService.id]
+  );
+
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const industries = INDUSTRY_VERTICALS.filter(
       (i) => !q || i.title.toLowerCase().includes(q) || i.tagline.toLowerCase().includes(q)
     );
     const services = MEDIA_SERVICES.filter(
-      (s) => !q || s.title.toLowerCase().includes(q) || s.shortCopy.toLowerCase().includes(q)
+      (s) =>
+        !q ||
+        s.title.toLowerCase().includes(q) ||
+        s.tagline.toLowerCase().includes(q) ||
+        s.shortCopy.toLowerCase().includes(q)
     );
     const packages = MEDIA_PACKAGES.filter(
       (p) => !q || p.name.toLowerCase().includes(q) || p.tagline.toLowerCase().includes(q)
@@ -487,85 +496,143 @@ export function MediaNetworkClient() {
         <h2 className="mt-2.5 text-[1.95rem] leading-[1.08] font-extrabold tracking-[-0.03em] text-[#121211] sm:text-[2.3rem]">
           End-to-End Media Services
         </h2>
+        <p className="mt-2 max-w-[600px] text-[14.5px] leading-relaxed text-[#524F49]">
+          Pick a service to see what’s included, how fast we deliver, and how to get started.
+        </p>
 
-        {/* 6 Clean Service Tiles */}
-        <div className="mt-7 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
-          {MEDIA_SERVICES.map((service) => {
-            const isActive = service.id === selectedServiceId;
-            return (
-              <button
-                key={service.id}
-                type="button"
-                onClick={() => setSelectedServiceId(service.id)}
-                className={`group flex cursor-pointer flex-col items-center justify-center rounded-2xl border px-3.5 py-6 text-center transition-all ${
-                  isActive
-                    ? "border-[#F2541B] bg-[#FFF3ED] shadow-[0_12px_26px_-16px_rgba(242,84,27,0.45)]"
-                    : "border-[#ECEAE4] bg-white shadow-[0_8px_24px_-18px_rgba(18,16,14,0.16)] hover:-translate-y-0.5 hover:border-[#F2541B]/45"
-                }`}
-              >
-                <MediaIcon
-                  name={service.icon}
-                  className={`size-9 transition-transform group-hover:scale-105 ${
-                    isActive ? "text-[#D84310]" : "text-[#F2541B]"
+        {/* Minimalist Split Selector + Detail Panel */}
+        <div className="mt-7 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
+          {/* Left Service Selector */}
+          <div
+            role="tablist"
+            aria-label="Media services"
+            className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-1 lg:gap-2"
+          >
+            {MEDIA_SERVICES.map((service) => {
+              const isActive = service.id === selectedServiceId;
+              return (
+                <button
+                  key={service.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setSelectedServiceId(service.id)}
+                  className={`group flex cursor-pointer items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition-all sm:px-4 sm:py-3.5 ${
+                    isActive
+                      ? "border-[#F2541B] bg-[#FFF6F1] shadow-[0_10px_24px_-18px_rgba(242,84,27,0.45)]"
+                      : "border-[#ECEAE4] bg-white hover:border-[#D6D0C5] hover:bg-[#FCFBF9]"
                   }`}
-                  strokeWidth={1.65}
-                />
-                <span className="mt-3.5 text-[13.5px] leading-snug font-bold text-[#121211]">
-                  {service.title}
+                >
+                  <span
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                      isActive
+                        ? "bg-[#F2541B] text-white"
+                        : "bg-[#FFF3ED] text-[#F2541B] group-hover:bg-[#FFE6DA]"
+                    }`}
+                  >
+                    <MediaIcon name={service.icon} className="size-4.5" strokeWidth={1.85} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] leading-snug font-bold text-[#121211] sm:text-[13.5px]">
+                      {service.title}
+                    </span>
+                    <span className="mt-0.5 hidden truncate text-[12px] text-[#6E6A63] lg:block">
+                      {service.tagline}
+                    </span>
+                  </span>
+                  <ChevronRight
+                    className={`hidden size-4 shrink-0 transition-transform lg:block ${
+                      isActive
+                        ? "translate-x-0.5 text-[#F2541B]"
+                        : "text-[#B8B2A7] group-hover:translate-x-0.5 group-hover:text-[#524F49]"
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right Focused Detail Panel */}
+          <div
+            role="tabpanel"
+            className="flex flex-col justify-between rounded-3xl border border-[#E8E5DF] bg-white p-6 shadow-[0_18px_42px_-28px_rgba(18,16,14,0.16)] sm:p-8 lg:col-span-7"
+          >
+            <div>
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex items-center gap-3.5">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF3ED] text-[#F2541B]">
+                    <MediaIcon name={selectedService.icon} className="size-5.5" strokeWidth={1.85} />
+                  </span>
+                  <div>
+                    <p className="font-mono text-[10.5px] font-bold tracking-[0.14em] text-[#7B766E] uppercase">
+                      {String(selectedServiceIndex + 1).padStart(2, "0")} /{" "}
+                      {String(MEDIA_SERVICES.length).padStart(2, "0")}
+                    </p>
+                    <h3 className="text-2xl leading-tight font-extrabold tracking-[-0.02em] text-[#121211]">
+                      {selectedService.title}
+                    </h3>
+                  </div>
+                </div>
+
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ECEAE4] bg-[#FAF9F7] px-3 py-1.5 text-xs font-semibold text-[#121211]">
+                  <Clock className="size-3.5 text-[#F2541B]" aria-hidden="true" />
+                  {selectedService.turnaround}
                 </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Selected Service Scope Detail Panel */}
-        <div className="mt-5 grid grid-cols-1 items-center gap-6 rounded-2xl border border-[#E8E5DF] bg-white p-6 shadow-[0_14px_34px_-22px_rgba(18,16,14,0.14)] sm:p-7 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#FFF3ED] px-3 py-1 text-[11px] font-bold text-[#F2541B]">
-              <MediaIcon name={selectedService.icon} className="size-3.5" />
-              <span>Active Scope</span>
-            </div>
-            <h3 className="mt-3 text-2xl font-extrabold tracking-[-0.02em] text-[#121211]">
-              {selectedService.title}
-            </h3>
-            <p className="mt-2 text-[14px] leading-relaxed text-[#524F49]">
-              {selectedService.shortCopy}
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[#7B766E]">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#121211]">
-                <Clock className="size-3.5 text-[#F2541B]" aria-hidden="true" />
-                {selectedService.turnaround}
-              </span>
-              <span className="hidden h-3.5 w-px bg-[#E8E5DF] sm:block" />
-              <span>Ideal for: {selectedService.idealFor}</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:col-span-5">
-            {selectedService.deliverables.map((item) => (
-              <div
-                key={item}
-                className="flex items-start gap-2.5 rounded-xl border border-[#F0EDE8] bg-[#FAF9F7] p-3 text-[12.5px] leading-snug text-[#121211]"
-              >
-                <Check
-                  className="mt-0.5 size-4 shrink-0 text-[#F2541B]"
-                  strokeWidth={2.5}
-                  aria-hidden="true"
-                />
-                <span>{item}</span>
               </div>
-            ))}
-          </div>
 
-          <div className="lg:col-span-2 lg:flex lg:justify-end">
-            <button
-              type="button"
-              onClick={() => openQuoteModal(`Service: ${selectedService.title}`)}
-              className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#121211] px-5 text-xs font-bold text-white transition-colors hover:bg-[#F2541B] lg:w-auto lg:whitespace-nowrap"
-            >
-              <span>Book Service</span>
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </button>
+              <p className="mt-4 text-[14.5px] leading-relaxed text-[#524F49]">
+                {selectedService.shortCopy}
+              </p>
+
+              <div className="mt-6 border-t border-[#F0EDE8] pt-5">
+                <p className="font-mono text-[10.5px] font-bold tracking-[0.16em] text-[#7B766E] uppercase">
+                  What’s Included
+                </p>
+                <ul className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {selectedService.deliverables.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2.5 text-[13.5px] leading-snug text-[#121211]"
+                    >
+                      <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#FFF3ED] text-[#F2541B]">
+                        <Check className="size-3" strokeWidth={2.75} aria-hidden="true" />
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div>
+              <div className="mt-6 rounded-2xl bg-[#FAF9F7] px-4 py-3 text-[13px] text-[#524F49]">
+                <span className="font-semibold text-[#121211]">Best for: </span>
+                {selectedService.idealFor}
+              </div>
+
+              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                <button
+                  type="button"
+                  onClick={() => openQuoteModal(`Service: ${selectedService.title}`)}
+                  className="inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#121211] px-6 text-xs font-bold whitespace-nowrap text-white transition-colors hover:bg-[#F2541B]"
+                >
+                  <span>Book {selectedService.title}</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </button>
+                <a
+                  href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
+                    `Hi CreativeX Media Network, I'd like to ask about ${selectedService.title}.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#E2DDD4] bg-white px-5 text-xs font-bold whitespace-nowrap text-[#121211] transition-colors hover:border-[#25D366] hover:bg-[#F3FCF6]"
+                >
+                  <WhatsAppIcon className="size-4 text-[#25D366]" aria-hidden="true" />
+                  <span>Ask on WhatsApp</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

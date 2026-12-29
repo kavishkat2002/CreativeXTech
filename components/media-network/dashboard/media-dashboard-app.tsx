@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { MediaLogo } from "@/components/media-network/media-logo";
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,7 +13,6 @@ import {
   LayoutDashboard,
   Megaphone,
   Menu,
-  Play,
   Plus,
   RotateCcw,
   Search,
@@ -303,15 +303,9 @@ export function MediaDashboardApp() {
     <div className="flex h-full flex-col">
       {/* Brand Header */}
       <div className="flex items-center gap-2.5 border-b border-white/10 px-5 py-4">
-        <img
-          src="/brand/creativex-logo-light.png"
-          alt="CreativeX"
-          className="h-6 w-auto object-contain"
-        />
-        <span className="h-5 w-px bg-white/20" />
-        <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#FF9161]">
-          <Play className="size-3 fill-[#F2541B] text-[#F2541B]" />
-          Media OS
+        <MediaLogo variant="light" imgClassName="h-7 w-auto object-contain" />
+        <span className="rounded-md border border-[#F2541B]/40 bg-[#F2541B]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#FF9161] uppercase">
+          OS
         </span>
       </div>
 

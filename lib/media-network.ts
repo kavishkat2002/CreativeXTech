@@ -50,6 +50,7 @@ export interface IndustryVertical {
 export interface MediaService {
   id: string;
   title: string;
+  tagline: string;
   icon: MediaIconName;
   shortCopy: string;
   deliverables: string[];
@@ -299,92 +300,98 @@ export const MEDIA_SERVICES: MediaService[] = [
   {
     id: "video-production",
     title: "Video Production",
+    tagline: "Brand films, commercials & short reels",
     icon: "video",
     shortCopy:
-      "Cinema-grade brand films, product commercials, event recaps, and high-retention vertical reels shot on 4K cinema rigs.",
+      "Scroll-stopping brand films, product commercials, and short vertical reels — planned, filmed, and edited for you.",
     deliverables: [
-      "Creative concept, storyboard & script direction",
-      "4K multi-cam cinema shoot with studio lighting",
-      "Sound design, color grading & licensed music",
-      "Cutdowns sized for Reels, TikTok, YouTube & TVC",
+      "Story concept, script & shot planning",
+      "4K cinema filming with lighting & audio",
+      "Color grading, sound design & licensed music",
+      "Ready-to-post cuts for Reels, TikTok & YouTube",
     ],
     turnaround: "5–10 business days",
-    idealFor: "Product launches, brand films, dealerships, and resort campaigns",
+    idealFor: "Product launches, showrooms, resorts & brand films",
   },
   {
     id: "photography-drone",
     title: "Photography & Drone",
+    tagline: "Product, location & aerial visuals",
     icon: "camera",
     shortCopy:
-      "Editorial commercial photography paired with licensed aerial drone stills and FPV flythroughs for standout brand visuals.",
+      "Clean commercial photography and licensed 4K drone aerials that make your products, spaces, and sites stand out.",
     deliverables: [
-      "Product, fashion lookbook & architectural stills",
-      "4K aerial drone video & panoramic site mapping",
-      "Color-calibrated retouching for print & web",
-      "Full commercial usage rights & organized cloud gallery",
+      "Product, showroom, fashion & property photos",
+      "4K aerial drone video & wide site views",
+      "Professional retouching for web, social & print",
+      "Organized cloud gallery with full usage rights",
     ],
     turnaround: "3–5 business days",
-    idealFor: "Real estate, construction sites, hotels, interiors, and e-commerce",
+    idealFor: "Real estate, hotels, interiors, construction & online stores",
   },
   {
     id: "digital-advertising",
     title: "Digital Advertising",
+    tagline: "Meta, Google & TikTok lead ads",
     icon: "megaphone",
     shortCopy:
-      "Full-funnel paid media campaigns across Meta, Google, YouTube, and TikTok engineered for measurable leads and ROAS.",
+      "Targeted paid ads across Instagram, Facebook, Google, and TikTok designed to bring real WhatsApp inquiries and sales.",
     deliverables: [
-      "Audience architecture, pixel & Conversions API setup",
-      "A/B creative testing across hooks, formats & offers",
-      "Daily bid, budget & CPL/ROAS optimization",
-      "Live attribution dashboard & monthly ROI reviews",
+      "Audience targeting, tracking & WhatsApp lead setup",
+      "Ad creative testing to find winning hooks & offers",
+      "Daily budget monitoring to lower cost per lead",
+      "Simple live dashboard & monthly results review",
     ],
-    turnaround: "Campaign live in 4–7 days",
-    idealFor: "Businesses ready to scale WhatsApp leads, calls, and online sales",
+    turnaround: "Live in 4–7 days",
+    idealFor: "Businesses wanting steady WhatsApp leads, bookings & sales",
   },
   {
     id: "social-media-management",
     title: "Social Media Management",
+    tagline: "Monthly posts, reels & page growth",
     icon: "layout-grid",
     shortCopy:
-      "Consistent brand storytelling across Instagram, Facebook, TikTok, and LinkedIn with planning, design, copy, and scheduling.",
+      "We plan, design, edit, and publish your Instagram, Facebook, TikTok, and LinkedIn content every month so your brand stays active.",
     deliverables: [
-      "Monthly content calendar & creative direction",
-      "Branded carousels, static posts & reel editing",
-      "Bilingual-ready captions (English & Sinhala) & hashtags",
-      "Community inbox hygiene & monthly growth reporting",
+      "Monthly content calendar & creative plan",
+      "Branded posts, carousels & short edited reels",
+      "Clear English & Sinhala captions with scheduling",
+      "Monthly reach, engagement & follower summary",
     ],
-    turnaround: "Ongoing monthly cadence",
-    idealFor: "SMEs and growing brands building daily trust and audience recall",
+    turnaround: "Monthly ongoing",
+    idealFor: "Growing brands that want consistent posting without the hassle",
   },
   {
     id: "influencer-campaigns",
     title: "Influencer Campaigns",
+    tagline: "Trusted Sri Lankan creator promos",
     icon: "users",
     shortCopy:
-      "End-to-end creator matchmaking, briefing, contracting, and performance tracking across Sri Lanka's verified creator pool.",
+      "We match your brand with vetted Sri Lankan creators and handle everything from shortlisting to final posting and results.",
     deliverables: [
-      "Audience-vetted shortlist matched to your niche",
-      "Negotiation, usage rights & campaign brief management",
-      "Coordinated launch waves & product seeding logistics",
-      "Reach, engagement & promo-code conversion reporting",
+      "Handpicked creator shortlist matched to your audience",
+      "Pricing negotiation, briefs & usage rights handled",
+      "Coordinated launch posts & product delivery",
+      "Clear report on views, engagement & code sales",
     ],
-    turnaround: "7–14 days to launch wave",
-    idealFor: "Fashion drops, hospitality stays, FMCG launches, and local retail",
+    turnaround: "7–14 days to launch",
+    idealFor: "Fashion drops, hotels, restaurants & local retail launches",
   },
   {
     id: "campaign-strategy",
     title: "Campaign Strategy",
+    tagline: "Clear 90-day launch & growth plan",
     icon: "layers",
     shortCopy:
-      "Quarterly growth roadmaps uniting brand positioning, creative angles, channel budgets, and conversion landing pages.",
+      "A practical 90-day marketing roadmap aligning your message, content plan, ad budget, and landing pages before you spend.",
     deliverables: [
-      "Competitor creative audit & audience persona mapping",
-      "Quarterly campaign calendar & hero concept themes",
-      "Channel budget split & KPI forecasting model",
-      "Alignment with CreativeX Lab web & SEO funnels",
+      "Competitor review & ideal customer profile",
+      "90-day campaign calendar & main creative angles",
+      "Recommended ad budget split & lead targets",
+      "Website, WhatsApp & conversion funnel alignment",
     ],
     turnaround: "7–10 business days",
-    idealFor: "New market launches, rebrands, and multi-branch growth teams",
+    idealFor: "New brand launches, rebrands & multi-branch businesses",
   },
 ];
 

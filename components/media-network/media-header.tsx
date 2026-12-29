@@ -6,12 +6,12 @@ import {
   ArrowUpRight,
   CircleUserRound,
   Menu,
-  Play,
   Search,
 } from "lucide-react";
 
 import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/seo";
 import { WhatsAppIcon } from "@/components/lab/whatsapp-icon";
+import { MediaLogo } from "@/components/media-network/media-logo";
 import {
   Sheet,
   SheetClose,
@@ -46,36 +46,8 @@ export function MediaHeader() {
   return (
     <header className="cx-media-main-header sticky top-0 z-40 border-b border-[#E8E5DF] bg-white/95 backdrop-blur-md transition-opacity duration-300">
       <div className="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between gap-4 px-4 sm:h-[74px] sm:px-6 lg:px-8">
-        {/* Dual Brand Lockup: CreativeX Technology | ▶ Media Network */}
-        <Link
-          href="/media-network"
-          aria-label="CreativeX Media Network Home"
-          className="inline-flex shrink-0 items-center gap-3 sm:gap-3.5"
-        >
-          <img
-            src="/brand/creativex-logo-dark.png"
-            alt="CreativeX Technology"
-            width={136}
-            height={34}
-            className="h-7 w-auto object-contain sm:h-8"
-          />
-          <span
-            aria-hidden="true"
-            className="h-6 w-px bg-[#D5D0C7] sm:h-7"
-          />
-          <span className="inline-flex items-center gap-2">
-            <span className="flex size-7 items-center justify-center rounded-full border-2 border-[#F2541B] text-[#F2541B] sm:size-[30px]">
-              <Play
-                className="ml-0.5 size-3.5 fill-[#F2541B]"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
-            </span>
-            <span className="text-[14.5px] font-extrabold tracking-[-0.02em] text-[#121211] sm:text-[17px]">
-              Media Network
-            </span>
-          </span>
-        </Link>
+        {/* Unified Brand Mark: CreativeX Media */}
+        <MediaLogo variant="dark" />
 
         {/* Center Desktop Navigation */}
         <nav
@@ -152,13 +124,12 @@ export function MediaHeader() {
               className="cx-media-shell w-[310px] border-l border-[#E8E5DF] bg-white p-0 text-[#121211]"
             >
               <SheetHeader className="border-b border-[#E8E5DF] p-5 text-left">
-                <SheetTitle className="flex items-center gap-2.5 text-[#121211]">
-                  <span className="flex size-7 items-center justify-center rounded-full border-2 border-[#F2541B] text-[#F2541B]">
-                    <Play className="ml-0.5 size-3.5 fill-[#F2541B]" />
-                  </span>
-                  <span className="text-base font-extrabold tracking-[-0.02em]">
-                    Media Network
-                  </span>
+                <SheetTitle className="flex items-center text-[#121211]">
+                  <MediaLogo
+                    variant="dark"
+                    asLink={false}
+                    imgClassName="h-8 w-auto object-contain"
+                  />
                 </SheetTitle>
                 <SheetDescription className="text-xs text-[#7B766E]">
                   Digital Media, Advertising &amp; Creator Agency by CreativeX
