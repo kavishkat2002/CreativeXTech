@@ -25,7 +25,6 @@ import {
 const NAV_ITEMS = [
   { label: "Industries", href: "/media-network#industries" },
   { label: "Services", href: "/media-network#services" },
-  { label: "Packages", href: "/media-network#packages" },
   { label: "Creators", href: "/media-network#creators" },
   { label: "Client Hub", href: "/media-network/dashboard" },
 ];

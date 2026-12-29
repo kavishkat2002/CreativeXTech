@@ -153,10 +153,10 @@ export function MediaCreatorNetwork({
         </div>
 
         {/* ─── PREVIEW CARDS + COMING SOON GLASS OVERLAY ─── */}
-        <div className="relative mt-7">
+        <div className="relative mt-7 overflow-hidden rounded-3xl">
           <div
             aria-hidden="true"
-            className="pointer-events-none select-none grid grid-cols-1 gap-5 opacity-85 sm:grid-cols-2 lg:grid-cols-4"
+            className="pointer-events-none grid scale-[1.03] grid-cols-1 gap-5 opacity-70 blur-[18px] saturate-75 select-none sm:grid-cols-2 lg:grid-cols-4"
           >
             {visibleCreators.map((cat) => (
               <article
@@ -266,7 +266,7 @@ export function MediaCreatorNetwork({
           </div>
 
           {/* Frosted Scrim + Centered Obsidian Coming Soon Card */}
-          <div className="absolute inset-0 z-10 flex items-center justify-center rounded-3xl bg-[#F8F7F4]/30 p-4 backdrop-blur-[2px]">
+          <div className="absolute inset-0 z-10 flex items-center justify-center rounded-3xl border border-[#E8E5DF]/70 bg-[#F8F7F4]/55 p-4 backdrop-blur-xl">
             <div className="w-full max-w-[540px] rounded-3xl border border-white/15 bg-[#121110]/95 p-6 text-center text-white shadow-[0_32px_70px_-24px_rgba(12,11,10,0.72)] backdrop-blur-md sm:p-8">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#F2541B]/45 bg-[#F2541B]/15 px-3.5 py-1 font-mono text-[10.5px] font-bold tracking-[0.16em] text-[#FF9161] uppercase">
                 <Sparkles className="size-3.5" aria-hidden="true" />
@@ -291,7 +291,7 @@ export function MediaCreatorNetwork({
                       "Creator Campaign Only"
                     )
                   }
-                  className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F2541B] px-6 text-xs font-bold text-white shadow-[0_12px_24px_-10px_rgba(242,84,27,0.75)] transition-all hover:-translate-y-0.5 hover:bg-[#D84310] sm:w-auto"
+                  className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F2541B] px-6 text-xs font-bold whitespace-nowrap text-white shadow-[0_12px_24px_-10px_rgba(242,84,27,0.75)] transition-all hover:-translate-y-0.5 hover:bg-[#D84310] sm:w-auto"
                 >
                   <span>Join Brand Early Access</span>
                   <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -305,7 +305,7 @@ export function MediaCreatorNetwork({
                       "Creator Campaign Only"
                     )
                   }
-                  className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.06] px-6 text-xs font-bold text-white transition-colors hover:border-[#F2541B] hover:bg-white/10 sm:w-auto"
+                  className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.06] px-6 text-xs font-bold whitespace-nowrap text-white transition-colors hover:border-[#F2541B] hover:bg-white/10 sm:w-auto"
                 >
                   <span>Apply as a Creator</span>
                   <ArrowUpRight className="size-4" aria-hidden="true" />

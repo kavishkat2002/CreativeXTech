@@ -82,11 +82,6 @@ export function MediaFooter() {
               </Link>
             </li>
             <li>
-              <Link href="/media-network#packages" className="transition-colors hover:text-[#F2541B]">
-                Media Packages
-              </Link>
-            </li>
-            <li>
               <Link href="/media-network#creators" className="transition-colors hover:text-[#F2541B]">
                 Creator Network
               </Link>

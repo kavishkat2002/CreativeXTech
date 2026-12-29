@@ -230,7 +230,7 @@ export function MediaNetworkClient() {
     if (action === "quote-production") {
       openQuoteModal("Book a Production Shoot (One-time / Per-day)", "One-time / Per-day shoot");
     } else if (action === "scroll-packages") {
-      document.getElementById("packages")?.scrollIntoView({ behavior: "smooth" });
+      document.getElementById("industries")?.scrollIntoView({ behavior: "smooth" });
     } else if (action === "scroll-creators") {
       document.getElementById("creators")?.scrollIntoView({ behavior: "smooth" });
     } else if (action === "scroll-dashboard") {
@@ -573,7 +573,7 @@ export function MediaNetworkClient() {
       {/* ─── 5. MEDIA PACKAGES ─── */}
       <section
         id="packages"
-        className="mx-auto max-w-[1280px] scroll-mt-24 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+        className="mx-auto hidden max-w-[1280px] scroll-mt-24 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
       >
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
           {/* Left Intro Column */}
