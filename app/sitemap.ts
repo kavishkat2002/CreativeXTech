@@ -11,6 +11,7 @@ import { SITE_URL } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 const CORE_LAST_MODIFIED = new Date("2026-12-10T00:00:00.000Z");
+const MEDIA_LAST_MODIFIED = new Date("2026-12-30T00:00:00.000Z");
 const siteFallbackDate = new Date("2026-09-12T00:00:00.000Z");
 
 /**
@@ -36,13 +37,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/careers/talent-pool", date: CORE_LAST_MODIFIED },
     { path: "/contact", date: CORE_LAST_MODIFIED },
     { path: "/lab", date: CORE_LAST_MODIFIED },
-    { path: "/media-network", date: CORE_LAST_MODIFIED },
-    { path: "/media-network/industries/automotive", date: CORE_LAST_MODIFIED },
-    { path: "/media-network/industries/fashion-clothing", date: CORE_LAST_MODIFIED },
-    { path: "/media-network/industries/real-estate-land", date: CORE_LAST_MODIFIED },
-    { path: "/media-network/industries/construction", date: CORE_LAST_MODIFIED },
-    { path: "/media-network/industries/hotels-hospitality", date: CORE_LAST_MODIFIED },
-    { path: "/media-network/industries/interior-exterior", date: CORE_LAST_MODIFIED },
+    { path: "/media-network", date: MEDIA_LAST_MODIFIED },
+    { path: "/media-network/industries/automotive", date: MEDIA_LAST_MODIFIED },
+    { path: "/media-network/industries/fashion-clothing", date: MEDIA_LAST_MODIFIED },
+    { path: "/media-network/industries/real-estate-land", date: MEDIA_LAST_MODIFIED },
+    { path: "/media-network/industries/construction", date: MEDIA_LAST_MODIFIED },
+    { path: "/media-network/industries/hotels-hospitality", date: MEDIA_LAST_MODIFIED },
+    { path: "/media-network/industries/interior-exterior", date: MEDIA_LAST_MODIFIED },
     { path: "/lab/web-design", date: CORE_LAST_MODIFIED },
     { path: "/lab/ecommerce", date: CORE_LAST_MODIFIED },
     { path: "/lab/web-hosting", date: CORE_LAST_MODIFIED },

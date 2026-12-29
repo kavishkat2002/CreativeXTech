@@ -11,6 +11,7 @@ import {
   Car,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Clapperboard,
   Clock,
@@ -46,6 +47,7 @@ import {
 
 import { CONTACT_PHONE } from "@/lib/seo";
 import { formatLkr } from "@/lib/media-network";
+import { AUTOMOTIVE_FAQS } from "@/lib/media-industry-seo";
 import {
   INDUSTRY_MONTHLY_PACKAGES,
   INDUSTRY_PHOTOGRAPHY_PACKAGES,
@@ -2675,6 +2677,48 @@ export function AutomotiveIndustryClient() {
             </button>
           </div>
         )}
+      </section>
+
+      {/* ─── FREQUENTLY ASKED QUESTIONS (AEO / GEO) ─── */}
+      <section
+        id="faq"
+        className="mx-auto max-w-[1280px] scroll-mt-20 px-4 pb-16 sm:px-6 lg:px-8"
+      >
+        <div className="mb-8 text-center">
+          <p className="inline-flex items-center gap-2 font-mono text-[10.5px] font-semibold tracking-[0.2em] text-[#F2541B] uppercase">
+            <span className="h-[2px] w-6 bg-[#F2541B]" aria-hidden="true" />
+            FAQ
+          </p>
+          <h2 className="mt-2.5 text-[1.75rem] font-extrabold tracking-[-0.03em] text-[#121211] sm:text-[2.1rem]">
+            Questions About Automotive Media
+          </h2>
+          <p className="mx-auto mt-2 max-w-[640px] text-[13.5px] leading-relaxed text-[#524F49]">
+            Island-wide Sri Lanka dealership shoots &amp; campaigns — Colombo,
+            Rajagiriya, Dehiwala, Negombo, Gampaha, Kandy, Galle &amp;
+            Kurunegala.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+          {AUTOMOTIVE_FAQS.map((faq, idx) => (
+            <details
+              key={faq.question}
+              open={idx < 2}
+              className="group overflow-hidden rounded-2xl border border-[#E8E5DF] bg-white"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-[14px] font-bold text-[#121211] transition-colors hover:text-[#F2541B] [&::-webkit-details-marker]:hidden">
+                <span>{faq.question}</span>
+                <ChevronDown
+                  className="size-4 shrink-0 text-[#F2541B] transition-transform duration-200 group-open:rotate-180"
+                  aria-hidden="true"
+                />
+              </summary>
+              <p className="border-t border-[#F0EDE8] px-5 pt-3 pb-4 text-[13px] leading-relaxed text-[#524F49]">
+                {faq.answer}
+              </p>
+            </details>
+          ))}
+        </div>
       </section>
 
       {/* ─── 7. MINIMALIST CLOSING CTA ─── */}

@@ -128,7 +128,7 @@ A: Creativex Technology builds custom ERP as an alternative to SAP, NetSuite, Od
 
 - [Home](${baseUrl}/): Company overview, capabilities, technologies, verified projects, and contact details.
 - [CreativeX Lab](${baseUrl}/lab): Digital innovation studio for SMEs in Sri Lanka — websites, e-commerce stores, managed web hosting, SEO & AEO services, website maintenance, business systems, and digital marketing.
-- [CreativeX Media Network](${baseUrl}/media-network): Standalone digital media, advertising, video production, drone photography, social media management, and verified creator agency in Sri Lanka (plans from LKR 30,000/month).
+- [CreativeX Media](${baseUrl}/media-network): Standalone digital media, advertising, 4K video production, drone photography, social media management, and verified creator agency in Sri Lanka (24-hour shoot packages from LKR 7,000 & monthly retainers from LKR 26,999).
 - [CreativeOS](${baseUrl}/creativeos): Multi-tasking Work Operating System with workflow automation and predictive analytics, engineered for Sri Lankan Startups, Mid-Range SMEs, and Enterprises.
 - [CreativeX Store](${baseUrl}/store): Robotics, IoT gateways, AI surveillance, edge compute, POS hardware, and CreativeOS licenses with Colombo dispatch and B2B quotes.
 - [Hardware Catalog](${baseUrl}/store/products): Filterable catalog of robotics, IoT, IT hardware, and security products ([JSON Feed](${baseUrl}/store/catalog.json)).
@@ -162,11 +162,26 @@ CreativeX Lab (a division of CreativeX Technology (Pvt) Ltd, Rajagiriya, Colombo
 - [Client eAgreement](${baseUrl}/lab/e-agreement): Digital onboarding and project service agreement form.
 - [CreativeX Lab Privacy Policy](${baseUrl}/lab/privacy-policy) | [CreativeX Lab Terms & Conditions](${baseUrl}/lab/terms)
 
-## CreativeX Media Network — Digital Media, Advertising & Creator Agency (Sri Lanka)
+## CreativeX Media — Digital Media, Advertising & Creator Agency (Sri Lanka)
 
-CreativeX Media Network (a division of CreativeX Technology (Pvt) Ltd) delivers commercial video production, photography & drone, digital advertising (Meta, Google, TikTok, YouTube), social media management, campaign strategy, and verified influencer collaborations across 6 core industry verticals (Automotive, Fashion & Clothing, Real Estate & Land, Construction, Hotels & Hospitality, and Interior & Exterior).
+CreativeX Media (also known as CreativeX Media Network, a division of CreativeX Technology (Pvt) Ltd, Rajagiriya, Colombo, Sri Lanka) delivers 4K commercial video production, character-presenting showcase reels, photography & drone videography, digital advertising (Meta, Google, TikTok, YouTube), social media management, campaign strategy, and verified influencer collaborations across 6 core Sri Lankan industry verticals.
 
-- [CreativeX Media Network Website](${baseUrl}/media-network): Full agency showcase with industry playbooks, interactive client dashboard preview, verified creator network, and transparent LKR packages — Silver (LKR 30,000/mo), Gold (LKR 45,000/mo, Most Popular), and Platinum (LKR 65,000/mo).
+- [CreativeX Media Hub](${baseUrl}/media-network): Full agency showcase with services, verified creator network, and interactive client dashboard preview.
+- [Automotive Marketing & Car Reels](${baseUrl}/media-network/industries/automotive): Showroom films, 4K rolling shots, character-presenting car showcase reels, dealership branding & test-drive lead funnels (4.1× lead lift, 4.6× benchmark ROAS).
+- [Fashion & Clothing Marketing](${baseUrl}/media-network/industries/fashion-clothing): Studio & lifestyle lookbooks, try-on reels, flat-lay/ghost mannequin e-commerce catalogs & creator drops (3.8× avg. ROAS).
+- [Real Estate & Land Marketing](${baseUrl}/media-network/industries/real-estate-land): Twilight home & residence walkthroughs, 4K drone land mapping with boundary graphics & local + UK/AU/UAE diaspora buyer ads (3.4× more booked site visits).
+- [Construction Marketing & Site Drone](${baseUrl}/media-network/industries/construction): Monthly aerial drone progress tracking, site documentaries, builder branding & homeowner/B2B inquiry ads.
+- [Hotels, Villas & Hospitality Marketing](${baseUrl}/media-network/industries/hotels-hospitality): Golden-hour resort films, culinary reels, hosted travel creator stays & commission-free direct booking ads (+52% direct booking lift).
+- [Interior & Exterior Design Marketing](${baseUrl}/media-network/industries/interior-exterior): Editorial architectural & facade photography, before/after reveal reels & homeowner consultation ads.
+
+### CreativeX Media Exact LKR Pricing (Sri Lanka)
+- **One-Time Day Package 01:** LKR 7,000 (regular LKR 8,500) — Character-presenting branding or showcase (01 video) + 2 short vertical reels, guaranteed delivery within 24 hours.
+- **One-Time Day Package 02:** LKR 8,500 (regular LKR 10,000) — Character-presenting branding or showcase (02 videos) + 3 short vertical reels, guaranteed delivery within 24 hours.
+- **Silver Monthly Retainer (Build Your Presence):** LKR 26,999/mo (regular LKR 30,000) — Social media management, 8–10 posts (10 posts / 5 reels for Automotive), 2 edited reels, character-presenting showcase (02 videos), and monthly performance report.
+- **Gold Monthly Retainer (Grow & Perform):** LKR 38,999/mo (regular LKR 45,000) — 12–16 high-impact assets (15 posts / 8 reels for Automotive), 4 cinema reels, character-presenting showcase (04 videos), active Meta/Google/TikTok ads, Pixel/CAPI & WhatsApp lead routing, and live client dashboard.
+- **Platinum Monthly Retainer (Complete Partnership):** LKR 55,000/mo (regular LKR 65,000) — Dedicated producer & media buyer, monthly on-location 4K cinema & drone shoot day, 20+ assets, verified creator collaborations, multi-channel scaling, and priority SLA.
+- **Custom Industry Photography Session:** Tailored quote per industry based on shoot duration, location, and final retouched image count.
+- **Island-Wide Sri Lanka Coverage:** Colombo, Rajagiriya, Dehiwala, Battaramulla, Gampaha, Negombo, Kandy, Galle, Bentota, Mirissa, Ella, Sigiriya, Matara, and Kurunegala (plus remote ads/editing for UAE, UK, Australia & Singapore).
 
 ### CreativeX Lab Case Studies
 ${labCaseStudyLines}

@@ -604,34 +604,44 @@ export const SHOWREEL_ITEMS: ShowreelItem[] = [
 
 export const MEDIA_FAQS: MediaFaq[] = [
   {
-    question: "Are paid advertising budgets included in the monthly package price?",
+    question: "How much do CreativeX Media packages cost in Sri Lanka?",
     answer:
-      "Package retainers cover strategy, content production, campaign setup, daily optimization, and reporting. Your actual ad spend on Meta, Google, TikTok, or YouTube is paid directly from your own ad account for 100% billing transparency.",
+      "CreativeX Media offers One-Time Day Shoot Packages starting at LKR 7,000 (discounted from LKR 8,500) for 1 character-presenting showcase video and 2 short reels, and LKR 8,500 (discounted from LKR 10,000) for 2 presenting videos and 3 short reels — both with guaranteed delivery within 24 hours. Monthly digital marketing & content retainers are Silver at LKR 26,999/month (regular LKR 30,000), Gold at LKR 38,999/month (regular LKR 45,000), and Platinum at LKR 55,000/month (regular LKR 65,000). Custom industry photography sessions are quoted transparently by scope.",
   },
   {
-    question: "Can we book a one-time video or drone production without a monthly plan?",
+    question: "Do you really guarantee 24-hour delivery on One-Time Day Packages?",
     answer:
-      "Yes. You can book per-day or project-based commercial shoots for product launches, property walkthroughs, fashion lookbooks, corporate films, and events. Select 'Book a Production' to receive a tailored shot list and quote.",
+      "Yes. Both One-Time Day Packages (LKR 7,000 and LKR 8,500) include guaranteed delivery of your final edited showcase videos and short vertical reels (formatted for Instagram Reels, TikTok, and Facebook) within 24 hours of shoot wrap across Colombo and island-wide bookings.",
+  },
+  {
+    question: "Which areas in Sri Lanka does CreativeX Media cover?",
+    answer:
+      "Our headquarters is at 166 / B Perera Mawatha, Rajagiriya (Colombo 10100). Our video, drone, and commercial photography crews operate island-wide across Colombo, Rajagiriya, Dehiwala, Battaramulla, Gampaha, Negombo, Kandy, Galle, Matara, and Kurunegala. Our paid ads, editing, and social media teams also serve international clients in the UAE, UK, Australia, and Singapore.",
+  },
+  {
+    question: "Are paid advertising budgets included in the monthly package price?",
+    answer:
+      "Monthly retainers cover strategy, content production, campaign setup, daily optimization, and reporting. Your actual ad spend on Meta (Facebook & Instagram), Google, TikTok, or YouTube is paid directly from your own ad account for 100% billing transparency and ownership.",
+  },
+  {
+    question: "Which industries does CreativeX Media specialize in?",
+    answer:
+      "CreativeX Media runs dedicated production and digital marketing studios for six core Sri Lankan verticals: Automotive & Car Dealerships, Fashion & Clothing Brands, Real Estate & Land (homes, residences & apartments), Construction Companies, Hotels, Villas & Hospitality, and Interior & Exterior Design Studios.",
   },
   {
     question: "How does CreativeX vet influencers in the Creator Network?",
     answer:
-      "We verify audience location authenticity, real engagement consistency, content quality, and brand safety before recommending any creator. You approve the exact shortlist, deliverables, and usage rights before anything goes live.",
+      "We verify audience location authenticity (focusing on real Sri Lankan reach), engagement consistency, content quality, and brand safety before recommending any creator. You approve the exact shortlist, deliverables, and usage rights before anything goes live.",
   },
   {
     question: "Do we receive ownership of the finished photos and videos?",
     answer:
-      "Yes. Every delivered commercial photo, reel, and campaign film includes commercial usage rights for your owned channels and paid advertising. Raw project files and ungraded masters can be licensed as an optional add-on.",
+      "Yes. Every delivered commercial photo, reel, and campaign film includes full commercial usage rights for your owned channels and paid advertising. Raw project files and ungraded masters can be licensed as an optional add-on.",
   },
   {
     question: "What does the Client Dashboard show?",
     answer:
-      "Gold and Platinum clients get a centralized reporting hub tracking active ad spend, cost per lead, ROAS, monthly reach, production calendar milestones, pending content approvals, and creator campaign attribution.",
-  },
-  {
-    question: "Do you work with international brands or only Sri Lankan businesses?",
-    answer:
-      "Our production crews operate island-wide across Sri Lanka (Colombo, Kandy, Galle, Negombo, and Southern Coast), while our digital advertising, social management, and editing teams serve clients across the UAE, UK, Australia, and Singapore.",
+      "Gold and Platinum clients get a centralized reporting hub tracking active ad spend, cost per lead (CPL), ROAS, monthly reach, production calendar milestones, pending content approvals, and WhatsApp lead funnel attribution in real time.",
   },
 ];
 

@@ -167,6 +167,8 @@ export interface IndustryPageConfig {
   closingAccent: string;
   closingSubtitle: string;
   whatsappGreeting: string;
+  geoCoverageNote: string;
+  faqs: Array<{ question: string; answer: string }>;
 }
 
 export const SHARED_BUDGET_PRESETS = [
@@ -875,15 +877,23 @@ export const INDUSTRY_PAGE_CONFIGS: Record<IndustryPageSlug, IndustryPageConfig>
       { value: "LKR 240", label: "Avg. order inquiry CPL" },
     ],
     seoTitle:
-      "Fashion & Clothing Content, Branding & Digital Marketing in Sri Lanka | CreativeX Media Network",
+      "Fashion & Clothing Digital Marketing, Lookbooks & Reels Sri Lanka | CreativeX Media",
     seoDescription:
-      "Practical fashion video production, lookbook shoots, try-on reels, boutique branding, and profitable Meta & TikTok clothing sales ads in Sri Lanka.",
+      "Fashion photography, lookbook shoots, try-on reels, boutique branding & Meta/TikTok clothing sales ads in Colombo & Sri Lanka. 24-hour day shoots from LKR 7,000 & retainers from LKR 26,999/mo.",
     keywords: [
       "fashion marketing agency Sri Lanka",
-      "clothing brand content creation Colombo",
+      "clothing brand marketing Colombo",
       "lookbook photoshoot Sri Lanka",
-      "try-on reels production",
-      "CreativeX Media Network Fashion",
+      "fashion photography Colombo",
+      "try-on reels production Sri Lanka",
+      "boutique social media marketing Sri Lanka",
+      "ecommerce clothing ads Sri Lanka",
+      "apparel brand content creation Colombo",
+      "TikTok fashion reels Sri Lanka",
+      "Instagram clothing store ads Colombo",
+      "fashion influencer marketing Sri Lanka",
+      "ghost mannequin photography Sri Lanka",
+      "CreativeX Media Fashion",
     ],
     serviceType:
       "Fashion Photography, Lookbook Video Production, Apparel Branding & Social Commerce Advertising",
@@ -1209,7 +1219,40 @@ export const INDUSTRY_PAGE_CONFIGS: Record<IndustryPageSlug, IndustryPageConfig>
     closingSubtitle:
       "Chat with our Colombo studio for a fast 24-hour day shoot or a monthly fashion growth plan.",
     whatsappGreeting:
-      "Hello CreativeX Media Network — I'd like to discuss a fashion / clothing shoot or campaign.",
+      "Hello CreativeX Media — I'd like to discuss a fashion / clothing shoot or campaign.",
+    geoCoverageNote:
+      "Island-wide Sri Lanka fashion shoots & campaigns — Colombo, Rajagiriya, Dehiwala, Kandy, Galle, Negombo & nationwide.",
+    faqs: [
+      {
+        question:
+          "How much do fashion & clothing shoots and marketing packages cost in Sri Lanka?",
+        answer:
+          "One-Time Day Shoot Packages start at LKR 7,000 (regular LKR 8,500) for 1 character-presenting fashion showcase video and 2 short reels, and LKR 8,500 (regular LKR 10,000) for 2 presenting videos and 3 short reels — guaranteed delivered within 24 hours. Monthly fashion marketing retainers are Silver LKR 26,999/mo, Gold LKR 38,999/mo, and Platinum LKR 55,000/mo.",
+      },
+      {
+        question:
+          "Do you shoot lookbooks, flat-lays & e-commerce catalog photos for Sri Lankan clothing brands?",
+        answer:
+          "Yes. Our Custom Fashion Photography Session covers on-model studio & lifestyle lookbooks, ghost mannequin & flat-lay catalog shots, fabric macro details, and e-commerce-ready retouched imagery quoted transparently by garment count and location.",
+      },
+      {
+        question:
+          "Are character-presenting fashion showcase videos included in monthly plans?",
+        answer:
+          "Yes. Silver includes 02 character-presenting branding or fashion showcase videos per month, and Gold includes 04 presenting videos per month alongside edited try-on reels, Meta/TikTok ads, and reporting.",
+      },
+      {
+        question:
+          "Can you run Meta, Instagram & TikTok sales ads to sell new clothing drops fast?",
+        answer:
+          "Yes. We build dynamic catalog ads, Click-to-WhatsApp order flows, and retargeting funnels tailored for Sri Lankan boutiques and online apparel stores, tracked live with cost per inquiry and ROAS reporting.",
+      },
+      {
+        question: "Which locations in Sri Lanka do your fashion crews cover?",
+        answer:
+          "We operate from Colombo (Rajagiriya) and shoot island-wide across Colombo, Dehiwala, Battaramulla, Negombo, Gampaha, Kandy, Galle, and Matara — either in-studio, in your boutique, or on outdoor location.",
+      },
+    ],
   },
 
   "real-estate-land": {
@@ -1230,15 +1273,23 @@ export const INDUSTRY_PAGE_CONFIGS: Record<IndustryPageSlug, IndustryPageConfig>
       { value: "LK + Global", label: "UK, AU & UAE buyer ads" },
     ],
     seoTitle:
-      "Real Estate & Land Content, Drone & Digital Marketing in Sri Lanka | CreativeX Media Network",
+      "Real Estate & Land Video Production, Drone & Marketing Sri Lanka | CreativeX Media",
     seoDescription:
-      "Practical property walkthrough videos, 4K drone land mapping, twilight photography, and qualified local & diaspora buyer lead campaigns in Sri Lanka.",
+      "Property walkthrough films, 4K drone land mapping, twilight residence photography & qualified local + diaspora buyer lead ads in Sri Lanka. 24h shoots from LKR 7,000 & retainers from LKR 26,999/mo.",
     keywords: [
       "real estate marketing agency Sri Lanka",
       "property video production Colombo",
       "drone land mapping video Sri Lanka",
-      "apartment lead generation ads",
-      "CreativeX Media Network Real Estate",
+      "real estate photography Sri Lanka",
+      "apartment lead generation ads Sri Lanka",
+      "land sale marketing Sri Lanka",
+      "property walkthrough reels Colombo",
+      "diaspora real estate ads Sri Lanka",
+      "twilight house photography Colombo",
+      "residential project marketing Sri Lanka",
+      "4K aerial drone survey Sri Lanka",
+      "property broker social media Sri Lanka",
+      "CreativeX Media Real Estate",
     ],
     serviceType:
       "Real Estate Video Production, Aerial Drone Land Mapping, Property Branding & Buyer Lead Generation",
@@ -1564,7 +1615,41 @@ export const INDUSTRY_PAGE_CONFIGS: Record<IndustryPageSlug, IndustryPageConfig>
     closingSubtitle:
       "Book a quick 24-hour listing shoot or launch targeted local & overseas buyer campaigns.",
     whatsappGreeting:
-      "Hello CreativeX Media Network — I'd like to discuss a real estate / land video shoot or buyer campaign.",
+      "Hello CreativeX Media — I'd like to discuss a real estate / land video shoot or buyer campaign.",
+    geoCoverageNote:
+      "Island-wide Sri Lanka property & drone coverage — Colombo, Rajagiriya, Battaramulla, Dehiwala, Gampaha, Negombo, Kandy, Galle & Kurunegala.",
+    faqs: [
+      {
+        question:
+          "How much do real estate video & drone marketing packages cost in Sri Lanka?",
+        answer:
+          "One-Time Day Shoot Packages start at LKR 7,000 (regular LKR 8,500) for 1 presenter-led residence/land showcase video and 2 short vertical reels, and LKR 8,500 (regular LKR 10,000) for 2 presenting videos and 3 short reels — guaranteed delivered within 24 hours. Monthly real estate marketing retainers are Silver LKR 26,999/mo, Gold LKR 38,999/mo, and Platinum LKR 55,000/mo.",
+      },
+      {
+        question:
+          "Do you provide 4K drone aerials & boundary graphics for land plots in Sri Lanka?",
+        answer:
+          "Yes. Our crews capture licensed 4K drone video, overhead aerial stills, access-road context, and clean plotted boundary overlays so buyers can evaluate exact plot size, neighborhood landmarks, and proximity before visiting.",
+      },
+      {
+        question:
+          "Can you generate qualified Sri Lankan diaspora property leads from the UK, AU & UAE?",
+        answer:
+          "Yes. On Gold and Platinum retainers we run targeted Meta, Google Search, and WhatsApp lead campaigns reaching both local Colombo buyers and overseas Sri Lankan investors in the UK, Australia, UAE, and Singapore.",
+      },
+      {
+        question:
+          "What types of properties do you shoot in Sri Lanka?",
+        answer:
+          "We shoot homes, modern residences, luxury apartments, condominiums, commercial spaces, and bare residential or agricultural land plots — with walkthrough films, twilight photography, and Custom Property Photography Sessions.",
+      },
+      {
+        question:
+          "How fast are property listing videos and edited photos delivered?",
+        answer:
+          "One-Time Day Package reels and presenting videos are guaranteed delivered within 24 hours of shoot wrap. Custom twilight & aerial photography galleries are delivered color-calibrated and web/MLS-ready within 3–5 business days.",
+      },
+    ],
   },
 
   construction: {
@@ -1585,15 +1670,23 @@ export const INDUSTRY_PAGE_CONFIGS: Record<IndustryPageSlug, IndustryPageConfig>
       { value: "98%", label: "On-time reporting" },
     ],
     seoTitle:
-      "Construction Content, Site Drone & Digital Marketing in Sri Lanka | CreativeX Media Network",
+      "Construction Marketing, Site Drone Video & Branding Sri Lanka | CreativeX Media",
     seoDescription:
-      "Practical monthly drone progress films, site documentaries, builder branding, and B2B/homeowner inquiry campaigns for Sri Lankan construction companies.",
+      "Monthly 4K drone site progress videos, construction documentaries, builder branding & homeowner/B2B inquiry ads in Sri Lanka. 24-hour shoots from LKR 7,000 & retainers from LKR 26,999/mo.",
     keywords: [
       "construction marketing agency Sri Lanka",
       "construction site drone video Colombo",
       "builder branding Sri Lanka",
-      "engineering documentary production",
-      "CreativeX Media Network Construction",
+      "engineering documentary production Sri Lanka",
+      "construction company social media Sri Lanka",
+      "site progress video Sri Lanka",
+      "time lapse construction video Colombo",
+      "home builder lead generation Sri Lanka",
+      "architect and contractor marketing Colombo",
+      "B2B LinkedIn construction marketing Sri Lanka",
+      "corporate capability film Sri Lanka",
+      "structural engineering photography Sri Lanka",
+      "CreativeX Media Construction",
     ],
     serviceType:
       "Construction Site Drone Tracking, Progress Documentaries, Corporate Builder Branding & Lead Generation",
@@ -1919,7 +2012,40 @@ export const INDUSTRY_PAGE_CONFIGS: Record<IndustryPageSlug, IndustryPageConfig>
     closingSubtitle:
       "Start with a 24-hour site showcase shoot or monthly drone progress & inquiry management.",
     whatsappGreeting:
-      "Hello CreativeX Media Network — I'd like to discuss a construction site shoot or marketing plan.",
+      "Hello CreativeX Media — I'd like to discuss a construction site shoot or marketing plan.",
+    geoCoverageNote:
+      "Island-wide Sri Lanka site documentation — Colombo, Gampaha, Kurunegala, Kandy, Galle, Matara & commercial project sites.",
+    faqs: [
+      {
+        question:
+          "How much do construction video, drone & marketing packages cost in Sri Lanka?",
+        answer:
+          "One-Time Day Shoot Packages start at LKR 7,000 (regular LKR 8,500) for 1 site showcase presenting video and 2 short reels, and LKR 8,500 (regular LKR 10,000) for 2 presenting videos and 3 short reels — guaranteed within 24 hours. Monthly retainers are Silver LKR 26,999/mo, Gold LKR 38,999/mo, and Platinum LKR 55,000/mo with Custom Site Photography Sessions available.",
+      },
+      {
+        question:
+          "Can you capture monthly aerial drone progress tracking for active building sites?",
+        answer:
+          "Yes. We schedule structured monthly flyovers capturing repeatable angles, milestone timestamps, and progress reels you can share with homeowners, corporate boards, banks, and LinkedIn tender audiences.",
+      },
+      {
+        question:
+          "How do you help construction companies win more home-building inquiries in Sri Lanka?",
+        answer:
+          "We turn real site proof — slab pours, structural steel, waterproofing, safety standards, and completed handovers — into trust-building reels and geo-targeted Meta, Google, and WhatsApp lead ads that attract serious project owners.",
+      },
+      {
+        question:
+          "Do you shoot completed handover photography for builder portfolios and tenders?",
+        answer:
+          "Yes. Our Custom Construction Photography Session covers site progress documentation, team & safety portraits, corporate capability decks, and finished structural exterior/interior photography.",
+      },
+      {
+        question: "Do your crews follow active site safety standards?",
+        answer:
+          "Yes. Our Colombo-based production and drone crews coordinate with your site engineer prior to every shoot and operate in full compliance with site PPE and safety briefings across Sri Lanka.",
+      },
+    ],
   },
 
   "hotels-hospitality": {
@@ -1940,15 +2066,23 @@ export const INDUSTRY_PAGE_CONFIGS: Record<IndustryPageSlug, IndustryPageConfig>
       { value: "LKR 320", label: "Avg. booking inquiry CPL" },
     ],
     seoTitle:
-      "Hotels, Villas & Hospitality Marketing in Sri Lanka | CreativeX Media Network",
+      "Hotel, Villa & Hospitality Marketing Agency Sri Lanka | CreativeX Media",
     seoDescription:
-      "Golden-hour resort video production, culinary reels, hosted travel creator stays, and direct-booking Meta & Google ads for Sri Lankan hotels and villas.",
+      "Golden-hour hotel & villa video production, culinary reels, travel creator stays & commission-free direct booking ads in Colombo, Galle & Sri Lanka. 24h shoots from LKR 7,000 & retainers from LKR 26,999/mo.",
     keywords: [
       "hotel marketing agency Sri Lanka",
       "villa video production Galle",
-      "hospitality social media Sri Lanka",
-      "direct booking ads hotel",
-      "CreativeX Media Network Hospitality",
+      "hospitality digital marketing Sri Lanka",
+      "resort photography Sri Lanka",
+      "direct booking ads hotel Sri Lanka",
+      "restaurant social media marketing Colombo",
+      "travel influencer campaigns Sri Lanka",
+      "boutique hotel branding Sri Lanka",
+      "food and beverage photography Colombo",
+      "southern coast villa drone video",
+      "cafe reels production Colombo",
+      "commission free hotel bookings Sri Lanka",
+      "CreativeX Media Hospitality",
     ],
     serviceType:
       "Hotel & Resort Video Production, Culinary Content, Travel Creator Campaigns & Direct Booking Ads",
@@ -2274,7 +2408,41 @@ export const INDUSTRY_PAGE_CONFIGS: Record<IndustryPageSlug, IndustryPageConfig>
     closingSubtitle:
       "Book a fast 24-hour venue shoot or start growing commission-free direct bookings every month.",
     whatsappGreeting:
-      "Hello CreativeX Media Network — I'd like to discuss a hotel, villa, or restaurant shoot or campaign.",
+      "Hello CreativeX Media — I'd like to discuss a hotel, villa, or restaurant shoot or campaign.",
+    geoCoverageNote:
+      "Island-wide Sri Lanka hospitality crews — Colombo, Galle, Bentota, Mirissa, Arugam Bay, Ella, Kandy, Sigiriya & Negombo.",
+    faqs: [
+      {
+        question:
+          "How much do hotel, villa & restaurant marketing packages cost in Sri Lanka?",
+        answer:
+          "One-Time Day Shoot Packages start at LKR 7,000 (regular LKR 8,500) for 1 showcase presenting video and 2 short vertical reels, and LKR 8,500 (regular LKR 10,000) for 2 presenting videos and 3 short reels — guaranteed within 24 hours. Monthly retainers are Silver LKR 26,999/mo, Gold LKR 38,999/mo, and Platinum LKR 55,000/mo, plus Custom Hospitality Photography Sessions.",
+      },
+      {
+        question:
+          "How do you increase direct bookings and reduce OTA commission fees?",
+        answer:
+          "We pair golden-hour resort films, suite tours, and culinary reels with Meta, Google Search, and WhatsApp direct-booking ad funnels reaching both local weekend travelers and inbound tourist markets (UK, Europe, UAE, India, Australia).",
+      },
+      {
+        question:
+          "Do you travel to Galle, Mirissa, Ella, Kandy & Sigiriya for resort shoots?",
+        answer:
+          "Yes. Our film, drone, and hospitality photography crews cover every major tourism hub across Sri Lanka, including Colombo, Negombo, Galle, Bentota, Mirissa, Ella, Kandy, Sigiriya, and the East Coast.",
+      },
+      {
+        question:
+          "Can you manage travel creators and food influencers for our hotel or restaurant?",
+        answer:
+          "Yes. Through our Creator Network we shortlist, vet, brief, and track Sri Lankan and international travel & culinary creators with transparent reach, engagement, and booking-link reporting.",
+      },
+      {
+        question:
+          "What does the Custom Hospitality Photography Session include?",
+        answer:
+          "Golden-hour & twilight exterior shots, suite & room interiors, infinity pools, styled culinary & cocktail photography, spa/wellness atmosphere, and guest-experience imagery retouched for Booking, Agoda, websites, and print.",
+      },
+    ],
   },
 
   "interior-exterior": {
@@ -2295,15 +2463,23 @@ export const INDUSTRY_PAGE_CONFIGS: Record<IndustryPageSlug, IndustryPageConfig>
       { value: "LKR 380", label: "Avg. consult lead CPL" },
     ],
     seoTitle:
-      "Interior & Exterior Design Marketing & Photography in Sri Lanka | CreativeX Media Network",
+      "Interior & Exterior Design Photography & Marketing Sri Lanka | CreativeX Media",
     seoDescription:
-      "Editorial interior & facade photography, before/after reveal reels, studio branding, and homeowner consultation ads for Sri Lankan designers and architects.",
+      "Editorial interior & architectural photography, before/after reveal reels, design studio branding & consultation lead ads in Colombo & Sri Lanka. 24h shoots from LKR 7,000 & retainers from LKR 26,999/mo.",
     keywords: [
       "interior design marketing Sri Lanka",
       "architectural photography Colombo",
-      "before and after renovation reels",
-      "furniture showroom marketing Sri Lanka",
-      "CreativeX Media Network Interiors",
+      "interior photography Sri Lanka",
+      "before and after renovation reels Sri Lanka",
+      "furniture showroom marketing Colombo",
+      "exterior facade photography Sri Lanka",
+      "landscape design marketing Sri Lanka",
+      "kitchen and wardrobe showroom ads Colombo",
+      "design studio branding Sri Lanka",
+      "homeowner consultation lead ads Sri Lanka",
+      "architect portfolio photography Colombo",
+      "luxury interior video walkthrough Sri Lanka",
+      "CreativeX Media Interiors",
     ],
     serviceType:
       "Architectural & Interior Photography, Reveal Reels, Design Studio Branding & Consultation Lead Generation",
@@ -2629,6 +2805,40 @@ export const INDUSTRY_PAGE_CONFIGS: Record<IndustryPageSlug, IndustryPageConfig>
     closingSubtitle:
       "Book a fast 24-hour space showcase shoot or build a consistent portfolio & inquiry engine.",
     whatsappGreeting:
-      "Hello CreativeX Media Network — I'd like to discuss an interior / exterior shoot or marketing plan.",
+      "Hello CreativeX Media — I'd like to discuss an interior / exterior shoot or marketing plan.",
+    geoCoverageNote:
+      "Island-wide Sri Lanka architectural & interior shoots — Colombo, Rajagiriya, Battaramulla, Dehiwala, Kandy, Galle & Negombo.",
+    faqs: [
+      {
+        question:
+          "How much do interior & architectural photography and marketing packages cost in Sri Lanka?",
+        answer:
+          "One-Time Day Shoot Packages start at LKR 7,000 (regular LKR 8,500) for 1 presenter-led space showcase video and 2 short vertical reels, and LKR 8,500 (regular LKR 10,000) for 2 presenting videos and 3 short reels — guaranteed within 24 hours. Monthly retainers are Silver LKR 26,999/mo, Gold LKR 38,999/mo, and Platinum LKR 55,000/mo, plus Custom Architectural Photography Sessions.",
+      },
+      {
+        question:
+          "Do you shoot magazine-grade interior & exterior architectural stills?",
+        answer:
+          "Yes. Our Custom Interior & Exterior Photography Session captures balanced natural/ambient lighting, crisp vertical architectural lines, furniture & lighting material macros, twilight facades, and landscaping details for portfolios, awards, and websites.",
+      },
+      {
+        question:
+          "Do before-and-after renovation reveal reels actually attract homeowner inquiries?",
+        answer:
+          "Yes. Reveal reels paired with clear project scope notes and targeted Meta Click-to-WhatsApp ads consistently deliver the highest save rates and qualified consultation requests for Sri Lankan interior designers, architects, and pantry/furniture showrooms.",
+      },
+      {
+        question:
+          "Who do you typically work with in Sri Lanka?",
+        answer:
+          "We partner with interior design studios, architectural practices, bespoke furniture & lighting showrooms, modular kitchen/wardrobe specialists, tiling & surface brands, and landscape/exterior contractors across Sri Lanka.",
+      },
+      {
+        question:
+          "How fast are edited interior photos and walkthrough reels delivered?",
+        answer:
+          "One-Time Day Package reels and walkthroughs are guaranteed delivered within 24 hours of shoot wrap. Retouched editorial architectural photo galleries are delivered within 3–5 business days with full commercial usage rights.",
+      },
+    ],
   },
 };
