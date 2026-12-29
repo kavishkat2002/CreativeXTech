@@ -196,7 +196,7 @@ export function buildLabHubGraph() {
         "@type": "Service",
         "@id": `${LAB_URL}#service`,
         name: "CreativeX Lab Digital & Software Services",
-        serviceType: "Web Design, E-Commerce, Web Hosting, SEO & AEO, Website Maintenance, and Business Systems",
+        serviceType: "Web Design, E-Commerce, Web Hosting, SEO & AEO, Website Maintenance, Business Systems, and Digital Marketing",
         provider: { "@id": ORG_ID },
         areaServed: [
           { "@type": "Country", name: "Sri Lanka" },
@@ -252,6 +252,14 @@ export function buildLabHubGraph() {
                 "@type": "Service",
                 name: "Business Systems",
                 url: `${SITE_URL}/lab/business-systems`,
+              },
+            },
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "Digital Marketing & Media Production (CreativeX Media Network)",
+                url: `${SITE_URL}/media-network`,
               },
             },
           ],

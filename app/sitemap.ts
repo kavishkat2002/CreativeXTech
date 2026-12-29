@@ -36,6 +36,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/careers/talent-pool", date: CORE_LAST_MODIFIED },
     { path: "/contact", date: CORE_LAST_MODIFIED },
     { path: "/lab", date: CORE_LAST_MODIFIED },
+    { path: "/media-network", date: CORE_LAST_MODIFIED },
+    { path: "/media-network/industries/automotive", date: CORE_LAST_MODIFIED },
     { path: "/lab/web-design", date: CORE_LAST_MODIFIED },
     { path: "/lab/ecommerce", date: CORE_LAST_MODIFIED },
     { path: "/lab/web-hosting", date: CORE_LAST_MODIFIED },
@@ -69,11 +71,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   };
 
-  const highPriorityRoutes = new Set(["/", "/store", "/xcard", "/lab"]);
+  const highPriorityRoutes = new Set(["/", "/store", "/xcard", "/lab", "/media-network"]);
   const enterpriseStoreRoutes = new Set([
     "/xcard/teams",
     "/xcard/custom-solutions",
     "/store/products",
+    "/media-network/industries/automotive",
     "/lab/web-design",
     "/lab/ecommerce",
     "/lab/web-hosting",

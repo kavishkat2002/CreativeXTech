@@ -14,6 +14,7 @@ const SERVICE_OPTIONS = [
   "SEO & AEO Services",
   "Website Maintenance & Security",
   "Business Systems (CRM / POS / HR / ERP)",
+  "Digital Marketing & Media (CreativeX Media Network)",
   "Custom Software / AI Automation",
 ];
 

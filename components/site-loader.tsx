@@ -99,7 +99,9 @@ export function SiteLoader() {
   const [progress, setProgress] = useState(0);
 
   const isStoreOrXCard =
-    pathname?.startsWith("/store") || pathname?.startsWith("/xcard");
+    pathname?.startsWith("/store") ||
+    pathname?.startsWith("/xcard") ||
+    pathname?.startsWith("/media-network");
 
   useEffect(() => {
     if (isStoreOrXCard) {

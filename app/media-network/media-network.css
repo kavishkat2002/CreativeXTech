@@ -1,0 +1,67 @@
+/* Scoped Light Theme & Editorial Accents for CreativeX Media Network */
+
+.cx-media-shell {
+  --media-bg: #f8f7f4;
+  --media-surface: #ffffff;
+  --media-surface-soft: #f2efe9;
+  --media-ink: #121211;
+  --media-ink-secondary: #524f49;
+  --media-ink-muted: #7b766e;
+  --media-border: #e8e5df;
+  --media-border-strong: #d5d0c7;
+  --media-accent: #f2541b;
+  --media-accent-hover: #d84310;
+  --media-accent-soft: #fff3ed;
+
+  /* Override root dark-theme tokens locally so portals/UI stay light */
+  --background: #f8f7f4;
+  --foreground: #121211;
+  --card: #ffffff;
+  --card-foreground: #121211;
+  --popover: #ffffff;
+  --popover-foreground: #121211;
+  --primary: #f2541b;
+  --primary-foreground: #ffffff;
+  --secondary: #f2efe9;
+  --secondary-foreground: #121211;
+  --muted: #f2efe9;
+  --muted-foreground: #7b766e;
+  --accent: #fff3ed;
+  --accent-foreground: #121211;
+  --border: #e8e5df;
+  --input: #d5d0c7;
+  --ring: #f2541b;
+
+  color-scheme: light;
+  background-color: var(--media-bg);
+  color: var(--media-ink);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  overflow-x: clip;
+}
+
+.cx-media-shell ::selection {
+  background: #f2541b;
+  color: #ffffff;
+}
+
+.cx-media-gold-card {
+  background: linear-gradient(155deg, #ba460b 0%, #8c2e05 55%, #5c1b04 100%);
+}
+
+.cx-media-platinum-card {
+  background: linear-gradient(155deg, #1d1b19 0%, #0d0c0b 100%);
+}
+
+.cx-media-hero-swoosh {
+  background:
+    radial-gradient(ellipse 60% 70% at 96% 84%, rgba(242, 84, 27, 0.85) 0%, rgba(196, 62, 12, 0.42) 38%, rgba(12, 11, 10, 0) 72%);
+}
+
+.cx-media-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.cx-media-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

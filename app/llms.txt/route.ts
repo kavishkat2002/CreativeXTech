@@ -127,7 +127,8 @@ A: Creativex Technology builds custom ERP as an alternative to SAP, NetSuite, Od
 ## Primary Hubs & Landing Pages
 
 - [Home](${baseUrl}/): Company overview, capabilities, technologies, verified projects, and contact details.
-- [CreativeX Lab](${baseUrl}/lab): Digital innovation studio for SMEs in Sri Lanka — websites, e-commerce stores, managed web hosting, SEO & AEO services, website maintenance, and business systems.
+- [CreativeX Lab](${baseUrl}/lab): Digital innovation studio for SMEs in Sri Lanka — websites, e-commerce stores, managed web hosting, SEO & AEO services, website maintenance, business systems, and digital marketing.
+- [CreativeX Media Network](${baseUrl}/media-network): Standalone digital media, advertising, video production, drone photography, social media management, and verified creator agency in Sri Lanka (plans from LKR 30,000/month).
 - [CreativeOS](${baseUrl}/creativeos): Multi-tasking Work Operating System with workflow automation and predictive analytics, engineered for Sri Lankan Startups, Mid-Range SMEs, and Enterprises.
 - [CreativeX Store](${baseUrl}/store): Robotics, IoT gateways, AI surveillance, edge compute, POS hardware, and CreativeOS licenses with Colombo dispatch and B2B quotes.
 - [Hardware Catalog](${baseUrl}/store/products): Filterable catalog of robotics, IoT, IT hardware, and security products ([JSON Feed](${baseUrl}/store/catalog.json)).
@@ -160,6 +161,12 @@ CreativeX Lab (a division of CreativeX Technology (Pvt) Ltd, Rajagiriya, Colombo
 - [Request a Free Quote](${baseUrl}/lab/quote): Online quotation request for websites, e-commerce stores, hosting, SEO, maintenance, or business systems.
 - [Client eAgreement](${baseUrl}/lab/e-agreement): Digital onboarding and project service agreement form.
 - [CreativeX Lab Privacy Policy](${baseUrl}/lab/privacy-policy) | [CreativeX Lab Terms & Conditions](${baseUrl}/lab/terms)
+
+## CreativeX Media Network — Digital Media, Advertising & Creator Agency (Sri Lanka)
+
+CreativeX Media Network (a division of CreativeX Technology (Pvt) Ltd) delivers commercial video production, photography & drone, digital advertising (Meta, Google, TikTok, YouTube), social media management, campaign strategy, and verified influencer collaborations across 6 core industry verticals (Automotive, Fashion & Clothing, Real Estate & Land, Construction, Hotels & Hospitality, and Interior & Exterior).
+
+- [CreativeX Media Network Website](${baseUrl}/media-network): Full agency showcase with industry playbooks, interactive client dashboard preview, verified creator network, and transparent LKR packages — Silver (LKR 30,000/mo), Gold (LKR 45,000/mo, Most Popular), and Platinum (LKR 65,000/mo).
 
 ### CreativeX Lab Case Studies
 ${labCaseStudyLines}

@@ -30,6 +30,7 @@ const navigation = [
 const footerNavigation = [
   { label: "CreativeOS", section: "creativeos" },
   { label: "CreativeX Lab", section: "lab" },
+  { label: "Media Network", section: "media-network" },
   { label: "Creative Store", section: "store" },
   { label: "Insights", section: "blog" },
   { label: "Careers", section: "careers" },
@@ -45,6 +46,7 @@ function sectionHref(section: string, homePage: boolean) {
   if (section === "solutions") return "/solutions";
   if (section === "projects") return "/projects";
   if (section === "lab") return "/lab";
+  if (section === "media-network") return "/media-network";
   if (section === "blog") return "/blog";
   if (section === "careers") return "/careers";
   if (section === "about") return "/about";
